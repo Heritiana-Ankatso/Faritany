@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Faritany</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%231e46b4'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header>
+      <div id="score1" class="score p1"></div>
+      <div id="status" role="status"></div>
+      <div id="score2" class="score p2"></div>
+    </header>
+    <main><canvas id="board" aria-label="Faritany board"></canvas></main>
+    <footer>
+      <button id="undo">Undo</button>
+      <button id="stop">Stop</button>
+      <button id="fit">Whole page</button>
+      <button id="new">New game</button>
+    </footer>
+    <dialog id="setup">
+      <form method="dialog">
+        <label>Board
+          <select name="size">
+            <option value="small">Small (13 × 13)</option>
+            <option value="medium" selected>Medium (20 × 24)</option>
+            <option value="large">Exercise-book page (32 × 39)</option>
+          </select>
+        </label>
+        <label>After a capture
+          <select name="again">
+            <option value="no" selected>Turns alternate</option>
+            <option value="yes">The capturer plays again</option>
+          </select>
+        </label>
+        <p>Starting a new game discards the current one.</p>
+        <menu>
+          <button value="cancel">Cancel</button>
+          <button value="start">Start</button>
+        </menu>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
