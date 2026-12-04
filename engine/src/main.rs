@@ -65,7 +65,8 @@ fn protocol() {
                 },
                 _ => respond(&mut out, false, "usage: play X Y"),
             },
-            "genmove" => {
+            "genmove" | "bestmove" => {
+                let apply = parts[0] == "genmove";
                 if board.over {
                     respond(&mut out, false, "game over");
                     continue;
@@ -74,7 +75,9 @@ fn protocol() {
                 match r.best {
                     Some(i) => {
                         let (x, y) = board.xy(i);
-                        let _ = board.play(i);
+                        if apply {
+                            let _ = board.play(i);
+                        }
                         let info: Vec<String> = r
                             .top
                             .iter()
