@@ -16,7 +16,13 @@ const [file, who] = process.argv.slice(2);
 const recs = readFileSync(file, 'utf8')
   .split('\n')
   .filter((l) => l.trim())
-  .map((l) => JSON.parse(l));
+  .flatMap((l) => {
+    try {
+      return [JSON.parse(l)];
+    } catch {
+      return [];
+    }
+  });
 
 /** Enemy dots `p` would take by playing at i now (with p to move). */
 function gain(g: Game, i: number, p: Player): number {

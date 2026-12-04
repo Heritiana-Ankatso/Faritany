@@ -456,7 +456,17 @@ async function main() {
   // Resume: skip game ids already in the output file.
   const done = new Set<number>();
   if (existsSync(out)) {
-    for (const l of readFileSync(out, 'utf8').split('\n')) if (l.trim()) done.add(JSON.parse(l).id);
+    const text = readFileSync(out, 'utf8');
+    for (const l of text.split('\n')) {
+      if (!l.trim()) continue;
+      try {
+        done.add(JSON.parse(l).id);
+      } catch {
+        console.error(`skipping a broken line in ${out} (its game will be replayed)`);
+      }
+    }
+    // A run cut short may leave a half-written last line: start on a new line.
+    if (text.length && !text.endsWith('\n')) appendFileSync(out, '\n');
   }
   let next = 0;
   const worker = async (k: number) => {

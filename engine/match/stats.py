@@ -27,7 +27,15 @@ def fmt(p):
 
 
 def summarize(path):
-    recs = [json.loads(l) for l in open(path) if l.strip()]
+    recs = []
+    for l in open(path):
+        if l.strip():
+            try:
+                recs.append(json.loads(l))
+            except ValueError:
+                print(f"{path}: skipped a broken line", file=sys.stderr)
+    # A game replayed after a resume keeps its last record.
+    recs = list({r["id"]: r for r in recs}.values())
     if not recs:
         return None
     names = sorted({recs[0]["blue"], recs[0]["red"]})

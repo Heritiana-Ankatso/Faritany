@@ -9,7 +9,13 @@ const [file, idArg, everyArg] = process.argv.slice(2);
 const rec = readFileSync(file, 'utf8')
   .split('\n')
   .filter((l) => l.trim())
-  .map((l) => JSON.parse(l))
+  .flatMap((l) => {
+    try {
+      return [JSON.parse(l)];
+    } catch {
+      return [];
+    }
+  })
   .find((r) => r.id === Number(idArg));
 if (!rec) throw new Error('no such game');
 const [w, h] = rec.size;
