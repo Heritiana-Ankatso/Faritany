@@ -1,0 +1,206 @@
+//! Text protocol (see engine/README.md) and helper commands.
+//!
+//!   faritany-engine                 read protocol commands on stdin
+//!   faritany-engine randgames N S   print N random games (seed S) for the
+//!                                   cross-check with the TypeScript core
+//!   faritany-engine bench W H MS    speed of one search on a small opening
+
+use faritany_engine::board::{other, Board};
+use faritany_engine::search::{candidates, search, Config, Rng};
+use std::io::{self, BufRead, Write};
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    match args.get(1).map(|s| s.as_str()) {
+        Some("randgames") => {
+            let n: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(100);
+            let seed: u64 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
+            randgames(n, seed);
+        }
+        Some("bench") => {
+            let w = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(20);
+            let h = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(24);
+            let ms = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(1000);
+            bench(w, h, ms);
+        }
+        _ => protocol(),
+    }
+}
+
+fn respond(out: &mut impl Write, ok: bool, text: &str) {
+    let _ = write!(out, "{}{}{}\n\n", if ok { "=" } else { "?" }, if text.is_empty() { "" } else { " " }, text);
+    let _ = out.flush();
+}
+
+fn protocol() {
+    let stdin = io::stdin();
+    let mut out = io::stdout();
+    let mut cfg = Config::default();
+    let mut board = Board::new(20, 24, false);
+    for line in stdin.lock().lines() {
+        let Ok(line) = line else { break };
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        if parts.is_empty() {
+            continue;
+        }
+        let num = |k: usize| parts.get(k).and_then(|s| s.parse::<u64>().ok());
+        match parts[0] {
+            "name" => respond(&mut out, true, "faritany-draft"),
+            "version" => respond(&mut out, true, env!("CARGO_PKG_VERSION")),
+            "newgame" => match (num(1), num(2)) {
+                (Some(w), Some(h)) if (3..=99).contains(&w) && (3..=99).contains(&h) => {
+                    let again = num(3).unwrap_or(0) == 1;
+                    board = Board::new(w as usize, h as usize, again);
+                    respond(&mut out, true, "");
+                }
+                _ => respond(&mut out, false, "usage: newgame W H [0|1]"),
+            },
+            "play" => match (num(1), num(2)) {
+                (Some(x), Some(y)) => match board.index(x as usize, y as usize) {
+                    Some(i) => match board.play(i) {
+                        Ok(_) => respond(&mut out, true, ""),
+                        Err(e) => respond(&mut out, false, &e),
+                    },
+                    None => respond(&mut out, false, "off the board"),
+                },
+                _ => respond(&mut out, false, "usage: play X Y"),
+            },
+            "genmove" => {
+                if board.over {
+                    respond(&mut out, false, "game over");
+                    continue;
+                }
+                let r = search(&board, &cfg);
+                match r.best {
+                    Some(i) => {
+                        let (x, y) = board.xy(i);
+                        let _ = board.play(i);
+                        let info: Vec<String> = r
+                            .top
+                            .iter()
+                            .map(|&(m, v, w)| {
+                                let (mx, my) = board.xy(m);
+                                format!("{},{}:{}:{:.2}", mx, my, v, w)
+                            })
+                            .collect();
+                        eprintln!("playouts {} top {}", r.playouts, info.join(" "));
+                        respond(&mut out, true, &format!("{} {}", x, y));
+                    }
+                    None => respond(&mut out, false, "no move"),
+                }
+            }
+            "set" => {
+                let v = num(2);
+                let ok = match (parts.get(1).copied(), v) {
+                    (Some("time"), Some(v)) => {
+                        cfg.time_ms = v;
+                        true
+                    }
+                    (Some("playouts"), Some(v)) => {
+                        cfg.playouts = v;
+                        true
+                    }
+                    (Some("threads"), Some(v)) if v >= 1 => {
+                        cfg.threads = v as usize;
+                        true
+                    }
+                    (Some("seed"), Some(v)) => {
+                        cfg.seed = v;
+                        true
+                    }
+                    (Some("radius"), Some(v)) => {
+                        cfg.radius = v as usize;
+                        true
+                    }
+                    _ => false,
+                };
+                respond(&mut out, ok, if ok { "" } else { "usage: set time|playouts|threads|seed|radius N" });
+            }
+            "score" => respond(&mut out, true, &format!("{} {}", board.score[1], board.score[2])),
+            "turn" => respond(&mut out, true, &board.turn.to_string()),
+            "showboard" => {
+                let pic = board.picture();
+                respond(&mut out, true, &format!("\n{}", pic.trim_end()));
+            }
+            "quit" => {
+                respond(&mut out, true, "");
+                break;
+            }
+            _ => respond(&mut out, false, "unknown command"),
+        }
+    }
+}
+
+/// Random games for the cross-check, biased towards captures and traps.
+/// Output: `G w h again` then one `M i state` line per move, where state is
+/// `Board::state_string`. Each move is also checked against the full scan.
+fn randgames(n: usize, seed: u64) {
+    let mut rng = Rng::new(seed);
+    let mut out = io::BufWriter::new(io::stdout());
+    let mut checked = 0u64;
+    for _ in 0..n {
+        let big = rng.below(10) == 0;
+        let w = 3 + rng.below(if big { 37 } else { 14 });
+        let h = 3 + rng.below(if big { 37 } else { 14 });
+        let again = rng.below(2) == 1;
+        let mut b = Board::new(w, h, again);
+        let mut full = b.clone();
+        full.full_scan = true;
+        writeln!(out, "G {} {} {}", w, h, again as u8).unwrap();
+        let mut hist: Vec<usize> = Vec::new();
+        while !b.over {
+            let free: Vec<usize> = (0..b.len()).filter(|&i| b.is_free(i)).collect();
+            let r = rng.below(100);
+            let mut pick = None;
+            if r < 40 {
+                let caps: Vec<usize> = free.iter().copied().filter(|&i| b.captures_at(i, b.turn) > 0).collect();
+                if !caps.is_empty() {
+                    pick = Some(caps[rng.below(caps.len())]);
+                }
+            }
+            if pick.is_none() && r < 55 {
+                // Walk into an enemy loop on purpose.
+                let mut bb = b.clone();
+                let traps: Vec<usize> = free.iter().copied().filter(|&i| bb.in_enemy_enclosure(i)).collect();
+                if !traps.is_empty() {
+                    pick = Some(traps[rng.below(traps.len())]);
+                }
+            }
+            if pick.is_none() && r < 90 {
+                let near = candidates(&b, 1);
+                pick = Some(near[rng.below(near.len())]);
+            }
+            let i = pick.unwrap_or_else(|| free[rng.below(free.len())]);
+            let before = b.picture();
+            hist.push(i);
+            b.play(i).unwrap();
+            full.play(i).unwrap();
+            let s = b.state_string();
+            if s != full.state_string() {
+                out.flush().unwrap();
+                eprintln!("local and full scan differ: {}x{} again {} moves {:?}\nbefore\n{}local\n{}full\n{}", w, h, again, hist, before, b.picture(), full.picture());
+                std::process::exit(1);
+            }
+            checked += 1;
+            writeln!(out, "M {} {}", i, s).unwrap();
+        }
+    }
+    out.flush().unwrap();
+    eprintln!("{} games, {} moves, local scan equals full scan", n, checked);
+    let _ = other(1);
+}
+
+fn bench(w: usize, h: usize, ms: u64) {
+    let mut b = Board::new(w, h, false);
+    let mut rng = Rng::new(7);
+    for _ in 0..12 {
+        let c = candidates(&b, 1);
+        let i = c[rng.below(c.len())];
+        b.play(i).unwrap();
+    }
+    let cfg = Config { time_ms: ms, ..Config::default() };
+    let t = std::time::Instant::now();
+    let r = search(&b, &cfg);
+    let el = t.elapsed().as_secs_f64();
+    println!("{} playouts in {:.2}s = {:.0}/s, best {:?}", r.playouts, el, r.playouts as f64 / el, r.best.map(|i| b.xy(i)));
+}
