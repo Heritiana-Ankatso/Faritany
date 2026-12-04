@@ -16,7 +16,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { appendFileSync, createWriteStream, existsSync, readFileSync, type WriteStream } from 'node:fs';
 import { resolve } from 'node:path';
-import { newGame, play, isLegal, score, type Game, type Player } from '../../packages/rules/src/index.ts';
+import { newGame, play, isLegal, score, other, type Game, type Player } from '../../packages/rules/src/index.ts';
 
 type Args = Record<string, string>;
 function parseArgs(argv: string[]): Args {
@@ -282,22 +282,26 @@ class KataGo implements Engine {
       await this.proc.gtp(`kata-set-param maxTime ${ms / 1000}`, 5000);
       this.ms = ms;
     }
-    // kata-search_analyze searches without playing and lists the candidate moves.
-    const r = await this.proc.gtp(`kata-search_analyze ${this.pl(p)} minmoves 12`, ms + 30000);
+    // kata-search_analyze searches without playing and lists the candidate
+    // moves. Grounding (a pass that ends the game in international Dots) does
+    // not exist in Faritany, so it is removed from the whole search tree for
+    // both players with `avoid ... ground <depth>`.
+    const avoid = 'avoid P1 ground 100000 avoid P2 ground 100000';
+    const r = await this.proc.gtp(`kata-search_analyze ${this.pl(p)} minmoves 12 ${avoid}`, ms + 30000);
     if (!r.ok) throw new Error(`katago: ${r.text}`);
     const lines = [r.text, ...r.extra].join('\n').split('\n');
     const info = lines.filter((l) => l.startsWith('info')).pop() ?? '';
-    const chosen = (lines.find((l) => l.startsWith('play')) ?? '').split(/\s+/)[1] ?? '';
     const ranked: { m: string; order: number }[] = [];
     for (const seg of info.split(/(?=info move )/)) {
       const mm = /info move (\S+) .*?order (\d+)/.exec(seg);
       if (mm) ranked.push({ m: mm[1], order: Number(mm[2]) });
     }
     ranked.sort((a, b) => a.order - b.order);
-    const names = [chosen, ...ranked.map((x) => x.m)];
-    const moves = names.map((n) => this.parse(n)).filter((m): m is Move => m !== null);
-    // Grounding (a pass) has no place in Faritany: the best other move is taken.
-    const note = /^\d+-\d+$/.test(chosen) ? undefined : `katago chose ${chosen || '(nothing)'}`;
+    // The final "play" line can still say "ground" with avoid in force; the
+    // ranked list (order 0 first) is the search result without grounding.
+    const moves = ranked.map((x) => this.parse(x.m)).filter((m): m is Move => m !== null);
+    const top = ranked[0]?.m ?? '';
+    const note = /^\d+-\d+$/.test(top) ? undefined : `katago chose ${top || '(nothing)'}`;
     return { moves, note };
   }
   close() {
@@ -416,9 +420,13 @@ async function playGame(id: number, blue: Engine, red: Engine, w: number, h: num
     }
     if (legal.length === 0 && prop.note) {
       // The engine only offered a move Faritany does not have (KataGo's
-      // grounding): play a random legal move for it and log it.
-      const free: number[] = [];
+      // grounding, or nothing at the very end): play a random legal move for it
+      // and log it.
+      // Prefer points where the new dot is not caught in a trap.
+      let free: number[] = [];
       for (let i = 0; i < w * h; i++) if (isLegal(g, i)) free.push(i);
+      const safe = free.filter((i) => score(play(g, i), other(p)) === score(g, other(p)));
+      if (safe.length) free = safe;
       const i = free[Math.floor(Math.random() * free.length)];
       events.push(`move ${rec.moves.length + 1}: random move for ${e.name}`);
       legal.push({ x: i % w, y: Math.floor(i / w) });
