@@ -47,7 +47,7 @@ impl Default for Config {
             expand_after: 4,
             max_nodes: 3_000_000,
             seed: 0x9e37_79b9_7f4a_7c15,
-            tactics: 0,
+            tactics: 2,
             solver_moves: 3,
             solver_nodes: 20_000,
         }

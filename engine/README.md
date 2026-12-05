@@ -35,7 +35,7 @@ Monte Carlo tree search, UCT with RAVE (all moves as first):
 - priors: a move that captures counts as 20 wins in 20 visits, a move that blocks an
   enemy capture as 18 in 20, a move into an enemy trap as 0 in 30;
 - root parallel threads (`set threads N`), fixed time per move;
-- `set tactics N` (bits): 2 runs the tactical solver at the root for both sides (a
+- `set tactics N` (bits, default 2): 2 runs the tactical solver at the root for both sides (a
   forced capture of ours: its first move counts as 38 wins in 40 visits; a forced
   capture of the opponent's: every point it depends on as 17 in 20); 1 makes random
   games take a capture near the last two moves, else block one (slower, and no better
