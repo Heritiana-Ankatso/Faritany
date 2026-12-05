@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { Game, newGame, play, requestStop, replay, score, isFree, winner, Player } from '../src';
+
+/**
+ * Build a game from a picture: '.' empty, 'x' player 1, 'o' player 2.
+ * Dots are set directly, so no capture is resolved until the next move.
+ */
+function board(rows: string[], turn: Player = 1, captureAgain = false): Game {
+  const g = newGame({ width: rows[0].length, height: rows.length, captureAgain });
+  rows.join('').split('').forEach((c, i) => (g.dots[i] = c === 'x' ? 1 : c === 'o' ? 2 : 0));
+  g.turn = turn;
+  return g;
+}
+const at = (g: Game, x: number, y: number) => y * g.options.width + x;
+const move = (g: Game, x: number, y: number) => play(g, at(g, x, y));
+
+describe('capture', () => {
+  it('captures a dot with a four-dot diamond (diagonal links)', () => {
+    let g = board(['.....', '..x..', '.xo..', '..x..', '.....']);
+    g = move(g, 3, 2);
+    expect(score(g, 1)).toBe(1);
+    expect(g.captures).toHaveLength(1);
+    expect(g.captures[0].points).toEqual([at(g, 2, 2)]);
+    expect(g.turn).toBe(2);
+  });
+
+  it('does not use the edge of the board as a wall', () => {
+    let g = board(['ox...', '.....', '.....']);
+    g = move(g, 0, 1);
+    expect(score(g, 1)).toBe(0);
+  });
+
+  it('closes empty points inside the captured area to both players', () => {
+    let g = board(['......', '..xx..', '.xo...', '..xx..', '......']);
+    g = move(g, 4, 2);
+    expect(score(g, 1)).toBe(1);
+    expect(isFree(g, at(g, 3, 2))).toBe(false);
+    expect(() => move(g, 3, 2)).toThrow();
+  });
+
+  it('counts several areas closed by one dot', () => {
+    let g = board(['.......', '..x.x..', '.xo.ox.', '..x.x..', '.......']);
+    g = move(g, 3, 2);
+    expect(score(g, 1)).toBe(2);
+    expect(g.captures).toHaveLength(2);
+  });
+});
+
+describe('empty loops (traps)', () => {
+  const loop = ['.....', '..x..', '.x.x.', '..x..', '.....'];
+
+  it('leaves an empty loop open', () => {
+    const g = move(board(loop), 0, 0);
+    expect(isFree(g, at(g, 2, 2))).toBe(true);
+    expect(g.captures).toHaveLength(0);
+  });
+
+  it('captures an enemy dot played inside, even with captureAgain on', () => {
+    for (const again of [false, true]) {
+      const g = move(board(loop, 2, again), 2, 2);
+      expect(score(g, 1)).toBe(1);
+      expect(g.turn).toBe(1);
+    }
+  });
+
+  it('is beaten when the dot played inside captures a wall dot', () => {
+    // o at (2,2) completes a diamond round the x at (3,2).
+    const start = board(['......', '..xo..', '.x.xo.', '..xo..', '......'], 2);
+    const g = move(start, 2, 2);
+    expect(score(g, 2)).toBe(1);
+    expect(score(g, 1)).toBe(0);
+  });
+});
+
+describe('capturing back', () => {
+  it('frees dots when their captors are surrounded', () => {
+    // x at (3,3) is already held by the o diamond; x then surrounds the diamond.
+    const rows = [
+      '.......',
+      '...x...',
+      '..xox..',
+      '.xo.ox.',
+      '..xox..',
+      '.......',
+      '.......',
+    ];
+    let g = board(rows, 2);
+    g.dots[at(g, 3, 3)] = 1;
+    g.territory[at(g, 3, 3)] = 2;
+    g.captures = [{ owner: 2, points: [at(g, 3, 3)] }];
+    expect(score(g, 2)).toBe(1);
+    g = move(g, 0, 0);
+    g = move(g, 3, 5);
+    expect(score(g, 1)).toBe(4);
+    expect(score(g, 2)).toBe(0);
+    expect(g.captures).toHaveLength(1);
+    expect(g.captures[0].owner).toBe(1);
+  });
+});
+
+describe('turns and end of game', () => {
+  const nearly = ['.....', '..x..', '.xo..', '..x..', '.....'];
+
+  it('alternates by default and repeats the turn with captureAgain', () => {
+    expect(move(board(nearly, 1, false), 3, 2).turn).toBe(2);
+    expect(move(board(nearly, 1, true), 3, 2).turn).toBe(1);
+  });
+
+  it('ends when both players ask to stop; a move cancels a request', () => {
+    let g = requestStop(newGame(), 1);
+    expect(g.over).toBe(false);
+    g = play(g, 0);
+    g = requestStop(g, 2);
+    expect(g.over).toBe(false);
+    g = requestStop(g, 1);
+    expect(g.over).toBe(true);
+    expect(winner(g)).toBe(0);
+    expect(() => play(g, 1)).toThrow();
+  });
+
+  it('ends when no free point is left', () => {
+    const g = replay({ width: 3, height: 3 }, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(g.over).toBe(true);
+  });
+
+  it('replays a game without changing the earlier positions', () => {
+    const first = newGame({ width: 5, height: 5 });
+    play(first, 12);
+    expect(first.dots[12]).toBe(0);
+    expect(replay({ width: 5, height: 5 }, [12, 7]).moves).toEqual([12, 7]);
+  });
+});
