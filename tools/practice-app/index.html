@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch the break-in</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; background: #fff; color: #1c2430; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; }
+  button, select { font: inherit; padding: 6px 12px; }
+  #status { min-height: 1.4em; font-weight: 600; }
+  canvas { width: 100%; max-width: 1120px; touch-action: manipulation; border: 1px solid #c6defd; }
+</style>
+</head>
+<body>
+<h1>Catch the break-in</h1>
+<div id="intro"></div>
+<div class="bar">
+  <label>I play <select id="you"><option value="blue">Blue (I break in)</option><option value="red">Red (I capture)</option></select></label>
+  <label>Red wall <select id="wall"><option value="">my own</option><option>3</option><option>4</option><option>5</option></select> dots</label>
+  <button id="edit">Change the position</button>
+  <label id="paintbox" hidden>Tap to place
+    <select id="paint">
+      <option value="red">Red dot</option>
+      <option value="blue">Blue dot</option>
+      <option value="brk">Blue break-in dot (ringed)</option>
+      <option value="erase">Nothing (erase)</option>
+    </select>
+  </label>
+  <button id="clear" hidden>Remove all dots</button>
+  <label><input type="checkbox" id="both"> I choose Blue's moves too</label>
+  <button id="undo">Undo</button>
+  <button id="restart">New game</button>
+  <button id="chase">Chase to the edge</button>
+  <button id="drawn">Back to my drawing</button>
+</div>
+<div id="status" role="status"></div>
+<canvas id="board"></canvas>
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $('board'), ctx = canvas.getContext('2d');
+const S = 40, W = 28, H = 18;
+const at = (x, y) => y * W + x;
+// The drawing as I read it. "Change the position" replaces it, and it is remembered.
+const DRAWN = { blue: [at(10,7), at(9,8), at(9,9), at(9,10), at(11,6)],
+  red: [at(10,6), at(11,7), at(12,7), at(13,7), at(14,7)], brk: at(11,6) };
+let setup = DRAWN, editing = false;
+try { setup = JSON.parse(localStorage.getItem('setup')) || DRAWN; } catch {}
+let state = null, moves = [], id = '', busy = false, base = 0;
+
+async function send(next, reply) {
+  busy = true;
+  const you = $('you').value;
+  $('status').textContent = reply && !$('both').checked ? 'I am thinking…' : '';
+  try {
+    const res = await fetch('/turn', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id, you, setup,
+        moves: next, reply: reply && !$('both').checked }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    state = await res.json();
+    moves = state.moves;
+    draw();
+    $('status').textContent =
+      state.caught ? (state.territory[setup.brk] !== 2 ? 'Red has captured Blue dots, but not the break-in.' :
+        you === 'blue' ? 'Your break-in is captured.' : 'Captured. You caught the break-in.') :
+      state.blueCaught ? 'Blue captured red dots.' :
+      ($('both').checked ? (state.turn === 2 ? 'Red to play.' : 'Blue to play.') :
+       (state.turn === 2) === (you === 'red') ? 'Your move (' + (you === 'red' ? 'Red' : 'Blue') + ').' : 'My move.') +
+      (you === 'blue' ? '' : state.safety === 0 ? ' I see no way to save the dots.' :
+       state.safety < 3 ? ' I see trouble coming.' : '');
+  } catch (e) {
+    $('status').textContent = 'That did not work: ' + e.message;
+  }
+  busy = false;
+}
+
+function draw() {
+  $('wall').value = [3, 4, 5].find((n) => JSON.stringify(wallSetup(n)) === JSON.stringify(setup)) || '';
+  const { w, h, dots, territory } = state;
+  canvas.width = w * S; canvas.height = h * S;
+  const c = (v) => v * S + S / 2;
+  ctx.strokeStyle = '#c6defd'; ctx.lineWidth = 2;
+  for (let x = 0; x < w; x++) { ctx.beginPath(); ctx.moveTo(c(x), c(0)); ctx.lineTo(c(x), c(h - 1)); ctx.stroke(); }
+  for (let y = 0; y < h; y++) { ctx.beginPath(); ctx.moveTo(c(0), c(y)); ctx.lineTo(c(w - 1), c(y)); ctx.stroke(); }
+  const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(c(x), c(y), r, 0, 7); };
+  dots.forEach((d, i) => {
+    const x = i % w, y = Math.floor(i / w);
+    if (territory[i]) {
+      ctx.fillStyle = territory[i] === 2 ? 'rgba(224,36,44,.2)' : 'rgba(30,110,235,.2)';
+      ctx.fillRect(c(x) - S / 2, c(y) - S / 2, S, S);
+    }
+    if (!d) return;
+    ctx.fillStyle = d === 1 ? '#1e6eeb' : '#e0242c';
+    circle(x, y, 11); ctx.fill();
+  });
+  ctx.lineWidth = 3; ctx.strokeStyle = '#1e6eeb';
+  if (setup.brk !== null) { circle(setup.brk % w, Math.floor(setup.brk / w), 17); ctx.stroke(); }
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  moves.forEach((m, k) => ctx.fillText(k + 1, c(m % w), c(Math.floor(m / w))));
+}
+
+canvas.addEventListener('click', (e) => {
+  if (busy || !state || (state.caught && state.territory[setup.brk] === 2 && !editing)) return;
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * state.w);
+  const y = Math.floor((e.clientY - r.top) / r.height * state.h);
+  const i = y * state.w + x;
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  if (editing) return paintAt(i);
+  if (state.dots[i] || state.territory[i]) return;
+  send([...moves, i], true);
+});
+function preview() {
+  const dots = Array(W * H).fill(0);
+  setup.blue.forEach((i) => dots[i] = 1);
+  setup.red.forEach((i) => dots[i] = 2);
+  state = { w: W, h: H, dots, territory: Array(W * H).fill(0) };
+  moves = [];
+  draw();
+}
+function paintAt(i) {
+  const kind = $('paint').value;
+  const next = { blue: setup.blue.filter((j) => j !== i), red: setup.red.filter((j) => j !== i),
+    brk: setup.brk === i ? null : setup.brk };
+  if (kind === 'red') next.red.push(i);
+  if (kind === 'blue') next.blue.push(i);
+  if (kind === 'brk') { next.blue.push(i); next.brk = i; }
+  setup = next;
+  preview();
+}
+$('edit').onclick = () => {
+  if (busy) return;
+  if (editing && setup.brk === null) { $('status').textContent = 'Place the ringed Blue break-in dot first.'; return; }
+  editing = !editing;
+  $('edit').textContent = editing ? 'Done: play this position' : 'Change the position';
+  $('paintbox').hidden = !editing;
+  $('clear').hidden = !editing;
+  if (editing) { preview(); $('status').textContent = 'Place the dots, then press Done. Red will play first.'; }
+  else { try { localStorage.setItem('setup', JSON.stringify(setup)); } catch {} restart(); }
+};
+$('clear').onclick = () => { if (!editing) return; setup = { blue: [], red: [], brk: null }; preview(); };
+$('drawn').onclick = () => { if (busy) return; setup = DRAWN; try { localStorage.removeItem('setup'); } catch {} editing ? preview() : restart(); };
+const wallSetup = (n) => ({ ...DRAWN, red: [at(10,6), ...Array.from({ length: n }, (_, k) => at(11 + k, 7))] });
+$('wall').onchange = () => {
+  const n = +$('wall').value;
+  if (busy || editing || !n) return;
+  setup = wallSetup(n);
+  try { localStorage.setItem('setup', JSON.stringify(setup)); } catch {}
+  restart();
+};
+function restart() {
+  if (setup.first === 1) return chase();
+  base = 0;
+  const blue = $('you').value === 'blue';
+  $('intro').textContent = blue
+    ? 'You are Blue and have just broken in (the ringed dot). I defend as Red and move first. Get away.'
+    : 'You are Red. Blue has just broken in (the ringed dot). Capture that dot.';
+  id = Date.now().toString(36); moves = [];
+  send([], blue);
+}
+$('you').onchange = () => { if (!busy && !editing) restart(); };
+$('restart').onclick = () => { if (!busy && !editing) restart(); };
+// Undo takes back to your previous turn.
+$('undo').onclick = () => {
+  if (busy || editing || !moves.length) return;
+  // As Blue, my first Red move stays: your turns follow an odd number of moves.
+  const odd = $('you').value === 'blue' ? 1 : 0;
+  const n = $('both').checked || (moves.length - base) % 2 !== odd ? 1 : 2;
+  if (moves.length - n < base + odd && !$('both').checked) return;
+  send(moves.slice(0, -n), false);
+};
+setup = wallSetup(3);
+$('you').value = 'blue';
+// Drawing D, the chase to the edge: columns shifted right by 6, row 0 is the outer line.
+const D = (list) => list.map(([c, r]) => at(c + 6, r));
+function chase() {
+  setup = { first: 1, red: D([[0,3],[3,3],[1,4],[2,4],[1,2]]), blue: D([[1,3],[2,3],[0,4],[0,5],[1,5]]), brk: D([[1,3]])[0] };
+  $('both').checked = false;
+  $('you').value = 'blue';
+  base = 9;
+  $('intro').textContent = 'The chase to the edge, after move 9. You are Blue; I play Red and move first. Show me.';
+  id = Date.now().toString(36);
+  send(D([[2,2],[2,1],[3,2],[4,2],[3,1],[3,0],[4,1],[5,1],[4,0]]), true);
+}
+$('chase').onclick = () => { if (!busy && !editing) chase(); };
+if (new URLSearchParams(location.search).has('chase')) chase(); else restart();
+</script>
+</body>
+</html>
