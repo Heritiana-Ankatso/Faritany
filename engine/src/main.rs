@@ -3,7 +3,8 @@
 //!   faritany-engine                 read protocol commands on stdin
 //!   faritany-engine randgames N S   print N random games (seed S) for the
 //!                                   cross-check with the TypeScript core
-//!   faritany-engine bench W H MS    speed of one search on a small opening
+//!   faritany-engine bench W H MS [TACTICS] [MOVES]   speed of one search after
+//!                                   MOVES random opening moves
 
 use faritany_engine::board::{other, Board};
 use faritany_engine::search::{candidates, search, Config, Rng};
@@ -22,7 +23,9 @@ fn main() {
             let w = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(20);
             let h = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(24);
             let ms = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(1000);
-            bench(w, h, ms);
+            let tactics = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(0);
+            let opening = args.get(6).and_then(|s| s.parse().ok()).unwrap_or(12);
+            bench(w, h, ms, tactics, opening);
         }
         _ => protocol(),
     }
@@ -127,6 +130,18 @@ fn protocol() {
                         cfg.seed = v;
                         true
                     }
+                    (Some("tactics"), Some(v)) => {
+                        cfg.tactics = v as u32;
+                        true
+                    }
+                    (Some("solvermoves"), Some(v)) if (1..=6).contains(&v) => {
+                        cfg.solver_moves = v as usize;
+                        true
+                    }
+                    (Some("solvernodes"), Some(v)) => {
+                        cfg.solver_nodes = v;
+                        true
+                    }
                     (Some("radius"), Some(v)) => {
                         cfg.radius = v as usize;
                         true
@@ -139,7 +154,7 @@ fn protocol() {
                     if ok {
                         ""
                     } else {
-                        "usage: set time|playouts|threads|seed|radius N"
+                        "usage: set time|playouts|threads|seed|radius|tactics|solvermoves|solvernodes N"
                     },
                 );
             }
@@ -306,16 +321,17 @@ fn randgames(n: usize, seed: u64) {
     let _ = other(1);
 }
 
-fn bench(w: usize, h: usize, ms: u64) {
+fn bench(w: usize, h: usize, ms: u64, tactics: u32, opening: usize) {
     let mut b = Board::new(w, h, false);
     let mut rng = Rng::new(7);
-    for _ in 0..12 {
+    for _ in 0..opening {
         let c = candidates(&b, 1);
         let i = c[rng.below(c.len())];
         b.play(i).unwrap();
     }
     let cfg = Config {
         time_ms: ms,
+        tactics,
         ..Config::default()
     };
     let t = std::time::Instant::now();

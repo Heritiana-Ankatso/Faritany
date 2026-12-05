@@ -379,8 +379,15 @@ impl<'a> Solver<'a> {
                 }
             }
         }
-        cands.sort_unstable();
-        cands.dedup();
+        // Zone points first (in order), then the rest; no repeats.
+        let mut zone_first: Vec<usize> = zone.iter().copied().filter(|&i| b.is_free(i)).collect();
+        zone_first.sort_unstable();
+        let mut seen = HashSet::new();
+        cands = zone_first
+            .into_iter()
+            .chain(cands)
+            .filter(|&i| seen.insert(i))
+            .collect();
         let tried = cands.len();
         let mut best: Option<(usize, Proof)> = None;
         for m in cands {
@@ -407,10 +414,10 @@ impl<'a> Solver<'a> {
             };
             let r = r?; // this answer refutes the attack
             zone.extend(r.zone.iter().copied());
-            if best
-                .as_ref()
-                .map_or(true, |(_, p)| r.line.len() > p.line.len())
-            {
+            // Principal line: the answer that gives the attacker least, then the longest.
+            if best.as_ref().map_or(true, |(_, p)| {
+                r.gain < p.gain || (r.gain == p.gain && r.line.len() > p.line.len())
+            }) {
                 best = Some((m, r));
             }
         }

@@ -37,6 +37,8 @@ pub struct Board {
     pub free: usize,
     pub over: bool,
     pub move_count: usize,
+    /// The last two points played, most recent first (`usize::MAX`: none).
+    pub last: [usize; 2],
     /// Use the full-board capture scan of the TypeScript core instead of the
     /// local one. Slower; used to check the local scan.
     pub full_scan: bool,
@@ -48,6 +50,9 @@ pub struct Board {
     // Scratch space for `fill_inside`, separate because a scan relies on `mark`.
     fill: Vec<u8>,
     fill_stack: Vec<u32>,
+    // Floods give up (as if open) beyond this many points; only lowered by
+    // `capture_preview_within`.
+    flood_limit: usize,
 }
 
 const RING: [(i32, i32); 8] = [
@@ -79,6 +84,7 @@ impl Board {
             free: n,
             over: false,
             move_count: 0,
+            last: [usize::MAX; 2],
             full_scan: false,
             mark: vec![0; n],
             stamp: 0,
@@ -86,6 +92,7 @@ impl Board {
             area: Vec::with_capacity(n),
             fill: vec![0; n],
             fill_stack: Vec::new(),
+            flood_limit: usize::MAX,
         }
     }
 
@@ -160,7 +167,7 @@ impl Board {
         self.stack.push(start as u32);
         while let Some(k) = self.stack.pop() {
             let k = k as usize;
-            if self.on_edge(k) {
+            if self.on_edge(k) || self.area.len() >= self.flood_limit {
                 return false;
             }
             self.area.push(k as u32);
@@ -498,6 +505,15 @@ impl Board {
         fresh
     }
 
+    /// `capture_preview` that only sees areas of at most `limit` points: cheap,
+    /// for random games; a larger capture is reported as none.
+    pub fn capture_preview_within(&mut self, i: usize, p: Player, limit: usize) -> u32 {
+        self.flood_limit = limit;
+        let r = self.capture_preview(i, p);
+        self.flood_limit = usize::MAX;
+        r
+    }
+
     /// Is point `i` inside an area enclosed by `enemy`'s walls (a trap for the
     /// other colour)? The board is left as it was.
     pub fn in_trap_of(&mut self, enemy: Player, i: usize) -> bool {
@@ -540,6 +556,7 @@ impl Board {
         self.dots[i] = me;
         self.free -= 1;
         self.move_count += 1;
+        self.last = [i, self.last[0]];
 
         // The mover captures first. The new dot is a wall of the mover, so it is
         // never in the mover's own new territory; then it may have fallen into
