@@ -1,11 +1,13 @@
 import {
   DEFAULT_OPTIONS, Game, Options, SIZES, isLegal, newGame, play, replay, requestStop, score, winner,
 } from '@faritany/rules';
+import { Key, Lang, lang, setLang, t, translatePage } from './i18n';
+import { BUILD, applyUpdate, watchForUpdates } from './update';
 import { View } from './view';
 import './style.css';
 
 const STORE = 'faritany.game';
-const NAMES = ['', 'Blue', 'Red'];
+const name = (p: number) => t((p === 1 ? 'blue' : 'red') satisfies Key);
 /** Below this point spacing a finger cannot aim reliably, so a tap needs confirming. */
 const CONFIRM_BELOW = 26;
 
@@ -14,7 +16,10 @@ const canvas = $<HTMLCanvasElement>('board');
 const setup = $<HTMLDialogElement>('setup');
 
 let game: Game = load();
-const view = new View(canvas, () => game);
+/** While looking back through the game: how many moves are shown. */
+let review: number | null = null;
+let shownGame: Game = game;
+const view = new View(canvas, () => shownGame);
 
 interface Saved { options: Options; moves: number[]; over: boolean }
 
@@ -29,6 +34,7 @@ function load(): Game {
 
 function update(next: Game): void {
   game = next;
+  review = null;
   view.pending = -1;
   const saved: Saved = { options: game.options, moves: game.moves, over: game.over };
   try {
@@ -40,26 +46,38 @@ function update(next: Game): void {
 }
 
 function refresh(): void {
+  shownGame = review === null ? game : replay(game.options, game.moves.slice(0, review));
+  const g = shownGame;
+  const over = review === null && g.over;
   for (const p of [1, 2] as const) {
     const el = $(`score${p}`);
-    el.textContent = `${NAMES[p]} ${score(game, p)}`;
-    el.classList.toggle('turn', !game.over && game.turn === p);
+    el.textContent = `${name(p)} ${score(g, p)}`;
+    el.classList.toggle('turn', !over && g.turn === p);
   }
-  const w = winner(game);
+  const w = winner(g);
   const asked = game.stopRequests[0];
-  $('status').textContent = game.over
-    ? w ? `${NAMES[w]} wins` : 'Draw'
-    : view.pending >= 0 ? 'Tap again to place the dot'
-    : asked ? `${NAMES[asked]} wants to stop. ${NAMES[3 - asked]}: press Stop to agree, or play on`
-    : `${NAMES[game.turn]} to play`;
-  $<HTMLButtonElement>('undo').disabled = game.moves.length === 0;
-  $<HTMLButtonElement>('stop').disabled = game.over;
+  $('status').textContent = review !== null ? t('reviewing', review, game.moves.length)
+    : over ? (w ? t('wins', name(w)) : t('draw'))
+    : view.pending >= 0 ? t('tapAgain')
+    : asked ? t('wantsStop', name(asked), name(3 - asked))
+    : t('toPlay', name(g.turn));
+  const shown = review ?? game.moves.length;
+  $<HTMLButtonElement>('back').disabled = shown === 0;
+  $<HTMLButtonElement>('forward').disabled = review === null;
+  $<HTMLButtonElement>('undo').disabled = review !== null || game.moves.length === 0;
+  $<HTMLButtonElement>('stop').disabled = review !== null || game.over;
   view.draw();
+}
+
+function look(moves: number): void {
+  review = moves >= game.moves.length ? null : Math.max(0, moves);
+  view.pending = -1;
+  refresh();
 }
 
 function tap(x: number, y: number, touch: boolean): void {
   const i = view.pointAt(x, y);
-  if (i < 0 || !isLegal(game, i)) return;
+  if (review !== null || i < 0 || !isLegal(game, i)) return;
   if (touch && view.spacing < CONFIRM_BELOW && view.pending !== i) {
     view.pending = i;
     refresh();
@@ -110,6 +128,8 @@ canvas.addEventListener('wheel', (e) => {
   view.transform(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015));
 }, { passive: false });
 
+$('back').addEventListener('click', () => look((review ?? game.moves.length) - 1));
+$('forward').addEventListener('click', () => look((review ?? game.moves.length) + 1));
 $('undo').addEventListener('click', () => update(replay(game.options, game.moves.slice(0, -1))));
 $('stop').addEventListener('click', () => {
   // On one device the two players take turns pressing the button.
@@ -127,5 +147,20 @@ setup.addEventListener('close', () => {
   view.fit();
 });
 
+const language = $<HTMLSelectElement>('language');
+language.value = lang;
+language.addEventListener('change', () => {
+  setLang(language.value as Lang);
+  showVersion();
+  refresh();
+});
+const showVersion = () => { $('version').textContent = t('version', BUILD); };
+
+$('update').addEventListener('click', () => void applyUpdate());
+$('later').addEventListener('click', () => { $('updatebar').hidden = true; });
+
+translatePage();
+showVersion();
 new ResizeObserver(() => view.fit()).observe(canvas);
 refresh();
+watchForUpdates(() => { $('updatebar').hidden = false; });

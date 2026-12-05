@@ -27,3 +27,18 @@ against oppai and on 20 × 24 (f1, f3) still had the counter-threat defences in 
 search, so the kept configuration has not been measured against oppai at 1 s or on
 20 × 24. The `solve` command keeps the counter-threat defences, which make its
 answers sounder.
+
+## Follow-up: the kept configuration against oppai-rs (5 December 2026)
+
+1 s per move, oppai-rs commit 34addcf, 2 threads each. `final` is the kept
+configuration, `base` the engine before the reading work. Five games ran at once
+(the first 60 games of g1: three).
+
+| File | Pairing | Board | Games | W-D-L | Elo (95 %) |
+|---|---|---|---|---|---|
+| g1-final-vs-oppai-13 | final vs oppai | 13x13 | 100 | 76-3-21 | +215 [+143, +309] |
+| g2-base-vs-oppai-13 | base vs oppai | 13x13 | 100 | 75-2-23 | +200 [+129, +292] |
+| g3-final-vs-oppai-20x24 | final vs oppai | 20x24 | 30 | 29-0-1 | +585 [+384, +inf] |
+| g4-base-vs-oppai-20x24 | base vs oppai | 20x24 | 30 | 30-0-0 | unbounded |
+
+No gain from the reading work is measurable against oppai-rs.

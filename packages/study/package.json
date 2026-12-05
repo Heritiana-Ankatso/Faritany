@@ -1,0 +1,11 @@
+{
+  "name": "@faritany/study",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/patterns.ts",
+  "types": "src/patterns.ts",
+  "dependencies": {
+    "@faritany/rules": "*"
+  }
+}
