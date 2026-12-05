@@ -370,3 +370,25 @@ fn break_in_counter_threat_defends() {
         .iter()
         .any(|p| b.xy(p.at) == (9, 6)));
 }
+
+#[test]
+fn break_in_with_protected_corner() {
+    // Variant of B with Red (9,6) added, so Blue's counter-threat on (10,6) is
+    // gone. Red's net (11,5), then (13,5) ahead, catches the intruder when the
+    // straight row beside the break has 3 or more dots, not with 1 or 2.
+    for row in 1..=4 {
+        let mut b = break_in(row);
+        b.put(b.index(9, 6).unwrap(), 2).unwrap();
+        b.turn = 2;
+        let mut c = cfg(4);
+        c.target = b.index(11, 6);
+        c.quiet = Some(2);
+        let s = solve(&b, 2, &c);
+        if row >= 3 {
+            assert_eq!(s.status, Status::Forced, "row {}: {:?}", row, s);
+            assert_eq!(b.xy(s.line[0].at.unwrap()), (11, 5));
+        } else {
+            assert_eq!(s.status, Status::NotFound, "row {}: {:?}", row, s);
+        }
+    }
+}
