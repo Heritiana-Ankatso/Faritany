@@ -6,8 +6,8 @@
 //! capture and moves into an enemy trap get prior wins or losses.
 
 use crate::board::{other, Board, Player};
-use crate::tactics::{solve, SolveConfig, Status};
-use std::time::{Duration, Instant};
+use crate::clock::now_ms;
+use crate::tactics::{solve, straight_runs, threat_moves, SolveConfig, Status};
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -27,11 +27,25 @@ pub struct Config {
     pub seed: u64,
     /// Tactics, as bits: 1 random games answer captures near the last two
     /// moves (take, else block); 2 the root runs the tactical solver for both
-    /// sides and favours its moves.
+    /// sides and favours its moves; 4 the root favours moves that make a
+    /// capture threat (a capture two own moves away, *roa andro*); 8 the root
+    /// reads nets (quiet moves ahead, the jump ahead) around the opponent's
+    /// last dot, and around each of its own break-in moves beside a straight
+    /// enemy wall, avoiding those that get netted.
     pub tactics: u32,
     /// Root solver: attacker moves and node budget per side.
     pub solver_moves: usize,
     pub solver_nodes: u64,
+    /// Net reading at the root (tactics bit 8): attacker moves and quiet
+    /// radius (how far ahead a net move may be from its target: 1 caps or
+    /// jumps one point ahead, 2 jumps two, ...), and node budget.
+    pub net_moves: usize,
+    pub net_quiet: usize,
+    pub net_nodes: u64,
+    /// This search is one of `share` parallel searches run elsewhere (the web
+    /// app's workers), whose root statistics are merged as threads are: it
+    /// plays its part of `playouts`.
+    pub share: usize,
     /// Root solver tries the defender's counter-threats (`set counterthreats`;
     /// off in the search, on in the `solve` command).
     pub counter_threats: bool,
@@ -53,9 +67,85 @@ impl Default for Config {
             tactics: 2,
             solver_moves: 3,
             solver_nodes: 20_000,
+            net_moves: 4,
+            net_quiet: 2,
+            net_nodes: 20_000,
+            share: 1,
             // Measured: with counter-threat defences the root solver gave no
             // significant gain (+21 Elo, 50 games); without them +147 and +168.
             counter_threats: false,
+        }
+    }
+}
+
+/// Number of strength levels (`Config::level`).
+pub const LEVELS: usize = 7;
+
+/// One strength level. No level plays a random or deliberately bad move: a
+/// weaker level knows fewer patterns and thinks less, and always plays the
+/// best move it finds with what it has.
+#[derive(Clone, Copy, Debug)]
+pub struct Level {
+    /// Experience. Every level knows one-move captures and blocks (tree
+    /// priors) and avoids walking into traps.
+    /// `threats`: also makes its own capture threats (captures two own moves
+    /// away, *roa andro*).
+    pub threats: bool,
+    /// `reads` N >= 2: also reads forced captures of up to N own moves, the
+    /// capture included, for itself and for the opponent, and plays or
+    /// prevents them (root solver). With 2 that is the incoming *n'aiza
+    /// n'aiza* and *mampisafidy* (one move forms several capture points);
+    /// with 3 and 4, such patterns prepared further ahead.
+    pub reads: usize,
+    /// Node budget of that reading, per side.
+    pub read_nodes: u64,
+    /// `nets` (moves, reach): reads nets of up to `moves` own moves around the
+    /// opponent's last dot, with quiet moves up to `reach` points from it
+    /// (counted like a king's steps): a cap, or a jump ahead of at most
+    /// `reach` points. The same reading
+    /// checks its own break-ins beside a straight wall before playing them.
+    pub nets: Option<(usize, usize)>,
+    /// Node budget of the net reading around the opponent's last dot; the
+    /// break-in checks share as much again.
+    pub net_nodes: u64,
+    /// Thinking: random games per move, all searches together.
+    pub playouts: u64,
+    /// Thinking time cap in ms. The number of random games sets the strength,
+    /// so a level plays the same on a fast and a slow device; the cap only
+    /// bounds the wait on a slow one.
+    pub time_ms: u64,
+    /// Parallel searches (threads; workers in the web app, merged the same way).
+    pub threads: usize,
+}
+
+/// Measured in engine/match/levels.md.
+pub const LEVEL_TABLE: [Level; LEVELS] = [
+    Level { threats: false, reads: 0, read_nodes: 0, nets: None, net_nodes: 0, playouts: 300, time_ms: 1500, threads: 1 },
+    Level { threats: true, reads: 0, read_nodes: 0, nets: None, net_nodes: 0, playouts: 300, time_ms: 1500, threads: 1 },
+    Level { threats: true, reads: 0, read_nodes: 0, nets: None, net_nodes: 0, playouts: 1000, time_ms: 2500, threads: 1 },
+    Level { threats: true, reads: 2, read_nodes: 10_000, nets: None, net_nodes: 0, playouts: 1500, time_ms: 3500, threads: 1 },
+    Level { threats: true, reads: 3, read_nodes: 20_000, nets: Some((3, 1)), net_nodes: 2_000, playouts: 3000, time_ms: 5000, threads: 2 },
+    Level { threats: true, reads: 3, read_nodes: 30_000, nets: Some((4, 2)), net_nodes: 3_000, playouts: 7000, time_ms: 7000, threads: 3 },
+    Level { threats: true, reads: 4, read_nodes: 40_000, nets: Some((5, 3)), net_nodes: 5_000, playouts: 16000, time_ms: 9000, threads: 4 },
+];
+
+impl Config {
+    /// Settings of strength level `n` (1 to `LEVELS`).
+    pub fn level(n: u32) -> Config {
+        let l = LEVEL_TABLE[(n.clamp(1, LEVELS as u32) - 1) as usize];
+        Config {
+            playouts: l.playouts,
+            time_ms: l.time_ms,
+            tactics: if l.reads >= 2 { 2 } else { 0 }
+                | if l.threats { 4 } else { 0 }
+                | if l.nets.is_some() { 8 } else { 0 },
+            net_moves: l.nets.map_or(4, |n| n.0),
+            net_quiet: l.nets.map_or(2, |n| n.1),
+            net_nodes: l.net_nodes,
+            solver_moves: l.reads.max(1),
+            solver_nodes: l.read_nodes,
+            threads: l.threads,
+            ..Config::default()
         }
     }
 }
@@ -198,6 +288,26 @@ impl Tree {
         node.n_children = cands.len() as u32;
     }
 
+    /// Estimated value of child `c` for its player: its results and priors,
+    /// blended with its all-moves-as-first results. `shrink` adds that many
+    /// half wins, so that one lucky visit does not look certain.
+    fn value(&self, c: usize, shrink: f32) -> f32 {
+        let ch = &self.nodes[c];
+        let n = ch.visits as f32 + ch.prior_n + shrink;
+        let q = if n > 0.0 {
+            (ch.wins + ch.prior_w + 0.5 * shrink) / n
+        } else {
+            0.5
+        };
+        if ch.rave_n > 0.0 {
+            let rq = ch.rave_w / ch.rave_n;
+            let beta = ch.rave_n / (ch.rave_n + n + ch.rave_n * n / self.cfg.rave_k);
+            (1.0 - beta) * q + beta * rq
+        } else {
+            q
+        }
+    }
+
     fn select(&self, idx: usize) -> usize {
         let node = &self.nodes[idx];
         let ln = ((node.visits + 1) as f32).ln();
@@ -206,19 +316,7 @@ impl Tree {
         let start = node.first_child as usize;
         for c in start..start + node.n_children as usize {
             let ch = &self.nodes[c];
-            let n = ch.visits as f32 + ch.prior_n;
-            let q = if n > 0.0 {
-                (ch.wins + ch.prior_w) / n
-            } else {
-                0.5
-            };
-            let v = if ch.rave_n > 0.0 {
-                let rq = ch.rave_w / ch.rave_n;
-                let beta = ch.rave_n / (ch.rave_n + n + ch.rave_n * n / self.cfg.rave_k);
-                (1.0 - beta) * q + beta * rq
-            } else {
-                q
-            };
+            let v = self.value(c, 0.0);
             let u = v + self.cfg.uct_c * (ln / (ch.visits as f32 + 1.0)).sqrt();
             if u > best_v {
                 best_v = u;
@@ -373,21 +471,37 @@ impl Tree {
     }
 }
 
+/// Statistics of one root move in one search.
+struct RootMove {
+    mv: usize,
+    visits: u32,
+    wins: f32,
+    value: f32,
+}
+
+/// Below this many visits for the most visited root move, the search was too
+/// short to rank moves by visits (they are then mostly in board order), so the
+/// best move is the one with the highest estimated value instead.
+pub const MIN_VISITS_TO_RANK: u32 = 16;
+
 pub struct SearchResult {
     pub best: Option<usize>,
     pub playouts: u64,
     /// (move, visits, win rate) for the most visited root moves.
     pub top: Vec<(usize, u32, f32)>,
+    /// (move, visits, win rate, estimated value) for every root move, most
+    /// visited first.
+    pub root: Vec<(usize, u32, f32, f32)>,
 }
 
 fn search_thread(
     root: &Board,
     cfg: &Config,
     seed: u64,
-    deadline: Option<Instant>,
+    deadline: Option<f64>,
     max_playouts: u64,
     root_prior: &std::collections::HashMap<usize, (f32, f32)>,
-) -> (Vec<(usize, u32, f32)>, u64) {
+) -> (Vec<RootMove>, u64) {
     let mut t = Tree {
         nodes: Vec::with_capacity(1 << 16),
         cfg: cfg.clone(),
@@ -407,7 +521,7 @@ fn search_thread(
         }
         if count % 16 == 0 {
             if let Some(d) = deadline {
-                if Instant::now() >= d {
+                if now_ms() >= d {
                     break;
                 }
             }
@@ -418,15 +532,12 @@ fn search_thread(
     let stats = (start..start + r.n_children as usize)
         .map(|c| {
             let ch = &t.nodes[c];
-            (
-                ch.mv as usize,
-                ch.visits,
-                if ch.visits > 0 {
-                    ch.wins / ch.visits as f32
-                } else {
-                    0.0
-                },
-            )
+            RootMove {
+                mv: ch.mv as usize,
+                visits: ch.visits,
+                wins: ch.wins,
+                value: t.value(c, 1.0),
+            }
         })
         .collect();
     (stats, count)
@@ -438,6 +549,7 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             best: None,
             playouts: 0,
             top: vec![],
+            root: vec![],
         };
     }
     let cands = candidates(root, cfg.radius);
@@ -448,11 +560,12 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             best: Some(cands[0]),
             playouts: 0,
             top: vec![],
+            root: vec![],
         };
     }
-    let start = Instant::now();
+    let started = now_ms();
     let deadline = if cfg.time_ms > 0 {
-        Some(start + Duration::from_millis(cfg.time_ms))
+        Some(started + cfg.time_ms as f64)
     } else {
         None
     };
@@ -465,25 +578,109 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             counter_threats: cfg.counter_threats,
             ..SolveConfig::default()
         };
-        // What the opponent threatens: favour the points their win depends on.
+        // Weight of what the reading proves: it must not be drowned by the
+        // random games of a long search (which misjudge forks).
+        let sure = 40.0 + cfg.playouts as f32 / 50.0;
+        // What the opponent threatens: favour the points their win depends on,
+        // strongly those that stop it (checked by reading again after them).
         let theirs = solve(root, other(me), &scfg);
         if theirs.status == Status::Forced {
             for &z in &theirs.zone {
-                root_prior.insert(z, (20.0, 17.0));
+                let mut after = root.clone();
+                let stops = after.is_legal(z)
+                    && after.play(z).is_ok()
+                    && (after.over || solve(&after, other(me), &scfg).status != Status::Forced);
+                root_prior.insert(z, if stops { (sure, 0.95 * sure) } else { (20.0, 17.0) });
             }
         }
         // A forced capture of our own: favour its first move.
         let mine = solve(root, me, &scfg);
         if mine.status == Status::Forced {
             if let Some(m) = mine.line[0].at {
-                root_prior.insert(m, (40.0, 38.0));
+                root_prior.insert(m, (sure, 0.95 * sure));
             }
         }
     }
+    if cfg.tactics & 8 != 0 {
+        let me = root.turn;
+        let them = other(me);
+        let sure = 40.0 + cfg.playouts as f32 / 50.0;
+        let ncfg = |target: usize| SolveConfig {
+            moves: cfg.net_moves,
+            quiet: Some(cfg.net_quiet),
+            target: Some(target),
+            node_limit: cfg.net_nodes,
+            // A net can be refuted by a counter-threat: always try them here.
+            counter_threats: true,
+            ..SolveConfig::default()
+        };
+        // Can the opponent's last dot be netted, when it is a break-in or a
+        // runner beside a straight wall of ours?
+        let beside_wall = |i: usize, owner: Player, min: u32| {
+            straight_runs(root, i, owner).across.iter().any(|&a| a >= min)
+        };
+        let last = root.last.iter().copied().find(|&l| {
+            l != usize::MAX && root.dots[l] == them && root.territory[l] == 0
+        });
+        let last = last.filter(|&l| beside_wall(l, me, 2));
+        if let Some(l) = last {
+            let net = solve(root, me, &ncfg(l));
+            if net.status == Status::Forced {
+                if let Some(m) = net.line[0].at {
+                    let e = root_prior.entry(m).or_insert((0.0, 0.0));
+                    *e = (sure, 0.95 * sure);
+                }
+            }
+        }
+        // Our own break-ins beside a straight enemy wall of 3 or more: avoid
+        // those that the opponent can net. Beside the longest walls first,
+        // within a shared node budget, at most 12 of them.
+        let mut beside: Vec<(u32, usize)> = cands
+            .iter()
+            .map(|&m| (*straight_runs(root, m, them).across.iter().max().unwrap(), m))
+            .filter(|&(a, _)| a >= 3)
+            .collect();
+        beside.sort_by(|a, b| b.0.cmp(&a.0));
+        // Each reading also costs a look at the whole board: at most 12.
+        beside.truncate(12);
+        let mut budget = cfg.net_nodes;
+        // On a slow device, stop these checks after 40% of the time cap.
+        let stop_at = (cfg.time_ms > 0).then(|| started + 0.4 * cfg.time_ms as f64);
+        for (_, m) in beside {
+            if budget < 500 || stop_at.is_some_and(|t| now_ms() > t) {
+                break;
+            }
+            let mut after = root.clone();
+            if after.capture_preview(m, me) > 0 || after.play(m).is_err() || after.territory[m] != 0 {
+                continue;
+            }
+            if after.turn != them {
+                continue;
+            }
+            let mut c = ncfg(m);
+            c.node_limit = budget.min(cfg.net_nodes / 2);
+            let net = solve(&after, them, &c);
+            budget = budget.saturating_sub(net.nodes);
+            if net.status == Status::Forced {
+                root_prior.insert(m, (sure, 0.0));
+            }
+        }
+    }
+    if cfg.tactics & 4 != 0 {
+        for m in threat_moves(root, root.turn, &cands) {
+            root_prior.entry(m).or_insert((12.0, 9.0));
+        }
+    }
     let root_prior = &root_prior;
-    let threads = cfg.threads.max(1);
+    // wasm32-unknown-unknown has no threads (spawning panics): one search there.
+    let threads = if cfg!(target_arch = "wasm32") {
+        1
+    } else {
+        cfg.threads.max(1)
+    };
+    let parts = (threads * cfg.share.max(1)) as u64;
     let per_thread = if cfg.playouts > 0 {
-        (cfg.playouts + threads as u64 - 1) / threads as u64
+        (cfg.playouts + parts - 1) / parts
     } else {
         0
     };
@@ -492,48 +689,79 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
     } else {
         per_thread
     };
-    let results: Vec<(Vec<(usize, u32, f32)>, u64)> = if threads == 1 {
+    let results: Vec<(Vec<RootMove>, u64)> = if threads == 1 {
         vec![search_thread(
             root, cfg, cfg.seed, deadline, per_thread, root_prior,
         )]
     } else {
-        std::thread::scope(|s| {
-            let hs: Vec<_> = (0..threads)
-                .map(|k| {
-                    let seed = cfg
-                        .seed
-                        .wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-                    s.spawn(move || {
-                        search_thread(root, cfg, seed, deadline, per_thread, root_prior)
-                    })
-                })
-                .collect();
-            hs.into_iter().map(|h| h.join().unwrap()).collect()
+        parallel(threads, |k| {
+            let seed = cfg
+                .seed
+                .wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+            search_thread(root, cfg, seed, deadline, per_thread, root_prior)
         })
     };
     let mut visits = vec![0u32; root.len()];
     let mut wins = vec![0f32; root.len()];
+    // Estimated values, weighted by visits + 1 across searches.
+    let mut value = vec![0f32; root.len()];
+    let mut weight = vec![0f32; root.len()];
+    let mut seen = vec![false; root.len()];
     let mut total = 0;
     for (stats, count) in &results {
         total += count;
-        for &(m, v, w) in stats {
-            visits[m] += v;
-            wins[m] += w * v as f32;
+        for m in stats {
+            seen[m.mv] = true;
+            visits[m.mv] += m.visits;
+            wins[m.mv] += m.wins;
+            let k = m.visits as f32 + 1.0;
+            value[m.mv] += m.value * k;
+            weight[m.mv] += k;
         }
     }
-    let mut top: Vec<(usize, u32, f32)> = (0..root.len())
-        .filter(|&m| visits[m] > 0)
-        .map(|m| (m, visits[m], wins[m] / visits[m] as f32))
+    let mut all: Vec<(usize, u32, f32, f32)> = (0..root.len())
+        .filter(|&m| seen[m])
+        .map(|m| {
+            let rate = if visits[m] > 0 { wins[m] / visits[m] as f32 } else { 0.0 };
+            (m, visits[m], rate, value[m] / weight[m])
+        })
         .collect();
-    top.sort_by(|a, b| {
+    all.sort_by(|a, b| {
         b.1.cmp(&a.1)
             .then(b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal))
     });
-    let best = top.first().map(|t| t.0).or_else(|| cands.first().copied());
+    let best = match all.first() {
+        Some(&(m, v, _, _)) if v >= MIN_VISITS_TO_RANK => Some(m),
+        Some(_) => all
+            .iter()
+            .max_by(|a, b| a.3.partial_cmp(&b.3).unwrap_or(std::cmp::Ordering::Equal))
+            .map(|t| t.0),
+        None => cands.first().copied(),
+    };
+    let mut top: Vec<(usize, u32, f32)> = all.iter().filter(|t| t.1 > 0).map(|t| (t.0, t.1, t.2)).collect();
     top.truncate(5);
+    let root = all;
     SearchResult {
         best,
         playouts: total,
         top,
+        root,
     }
+}
+
+/// Run `job(0..n)` on `n` threads and collect the results in order.
+#[cfg(not(target_arch = "wasm32"))]
+fn parallel<T: Send, F: Fn(usize) -> T + Sync>(n: usize, job: F) -> Vec<T> {
+    let job = &job;
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..n).map(|k| s.spawn(move || job(k))).collect();
+        hs.into_iter().map(|h| h.join().unwrap()).collect()
+    })
+}
+
+/// No threads on wasm32-unknown-unknown: run the jobs one after another
+/// (never reached, `search` uses one thread there).
+#[cfg(target_arch = "wasm32")]
+fn parallel<T, F: Fn(usize) -> T>(n: usize, job: F) -> Vec<T> {
+    (0..n).map(job).collect()
 }

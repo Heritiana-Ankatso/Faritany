@@ -140,6 +140,8 @@ interface Engine {
 }
 
 const threads = Number(args.threads ?? 2);
+/** `--again 1`: the capturer plays again (only our own engines know this rule). */
+const again = args.again === '1';
 const errDir = args.logs ?? '.';
 
 class Draft implements Engine {
@@ -163,7 +165,7 @@ class Draft implements Engine {
     }
   }
   async newGame(w: number, h: number) {
-    await this.proc.gtp(`newgame ${w} ${h} 0`, 5000);
+    await this.proc.gtp(`newgame ${w} ${h} ${again ? 1 : 0}`, 5000);
     await this.proc.gtp(`set seed ${Math.floor(Math.random() * 1e9)}`, 5000);
   }
   async played(m: Move) {
@@ -391,7 +393,7 @@ interface GameRecord {
 async function playGame(id: number, blue: Engine, red: Engine, w: number, h: number, ms: number, openingNo: number): Promise<GameRecord> {
   const t0 = Date.now();
   const events: string[] = [];
-  let g: Game = newGame({ width: w, height: h });
+  let g: Game = newGame({ width: w, height: h, captureAgain: again });
   await blue.newGame(w, h);
   await red.newGame(w, h);
   const side = (p: Player) => (p === 1 ? blue : red);

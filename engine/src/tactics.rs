@@ -44,6 +44,29 @@ pub fn capture_points(b: &mut Board, p: Player) -> Vec<CapturePoint> {
     out
 }
 
+/// Moves of `p` among `moves` that capture nothing now but leave `p` a capture
+/// point that was not there before: a capture two of `p`'s own moves away
+/// (*roa andro*). Plain threats; whether the opponent can answer is not read.
+pub fn threat_moves(b: &Board, p: Player, moves: &[usize]) -> Vec<usize> {
+    let mut base = b.clone();
+    base.turn = p;
+    let before: HashSet<usize> = capture_points(&mut base, p).iter().map(|c| c.at).collect();
+    let mut out = Vec::new();
+    for &m in moves {
+        if !base.is_legal(m) || base.capture_preview(m, p) > 0 {
+            continue;
+        }
+        let mut after = base.clone();
+        if after.play(m).is_err() || after.territory[m] != 0 {
+            continue; // the dot fell into a trap
+        }
+        if capture_points(&mut after, p).iter().any(|c| !before.contains(&c.at)) {
+            out.push(m);
+        }
+    }
+    out
+}
+
 /// Score of `p` minus score of the other player.
 pub fn net(b: &Board, p: Player) -> i32 {
     b.score[p as usize] - b.score[other(p) as usize]
