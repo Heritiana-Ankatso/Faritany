@@ -158,6 +158,24 @@ fn protocol() {
                     },
                 );
             }
+            "put" => match (num(1), num(2), num(3)) {
+                // put X Y P: set up a position (no capture is resolved)
+                (Some(x), Some(y), Some(p)) => match board.index(x as usize, y as usize) {
+                    Some(i) => match board.put(i, p as u8) {
+                        Ok(()) => respond(&mut out, true, ""),
+                        Err(e) => respond(&mut out, false, &e),
+                    },
+                    None => respond(&mut out, false, "off the board"),
+                },
+                _ => respond(&mut out, false, "usage: put X Y 1|2"),
+            },
+            "toplay" => match num(1) {
+                Some(p) if p == 1 || p == 2 => {
+                    board.turn = p as u8;
+                    respond(&mut out, true, "");
+                }
+                _ => respond(&mut out, false, "usage: toplay 1|2"),
+            },
             "threats" => {
                 let mut parts_out = Vec::new();
                 for p in [1u8, 2] {
@@ -173,7 +191,7 @@ fn protocol() {
                 respond(&mut out, true, &parts_out.join("; "));
             }
             "solve" => {
-                // solve [moves N] [gain G] [target X Y] [for P] [nodes K]
+                // solve [moves N] [gain G] [target X Y] [for P] [nodes K] [quiet R] [answer 0|1] [wide R]
                 let mut cfg = SolveConfig::default();
                 let mut attacker = board.turn;
                 let mut k = 1;
@@ -184,6 +202,9 @@ fn protocol() {
                         ("gain", Some(v)) if v >= 1 => cfg.min_gain = v as i32,
                         ("for", Some(v)) if v == 1 || v == 2 => attacker = v as u8,
                         ("nodes", Some(v)) if v >= 1 => cfg.node_limit = v,
+                        ("quiet", Some(v)) if v <= 8 => cfg.quiet = Some(v as usize),
+                        ("answer", Some(v)) if v <= 1 => cfg.defender_first = v == 1,
+                        ("wide", Some(v)) if v <= 10 => cfg.wide = Some(v as usize),
                         ("target", Some(x)) => {
                             match num(k + 2).and_then(|y| board.index(x as usize, y as usize)) {
                                 Some(i) => {
@@ -201,7 +222,7 @@ fn protocol() {
                     respond(
                         &mut out,
                         false,
-                        "usage: solve [moves N] [gain G] [target X Y] [for 1|2] [nodes K]",
+                        "usage: solve [moves N] [gain G] [target X Y] [for 1|2] [nodes K] [quiet R] [answer 0|1] [wide R]",
                     );
                 } else {
                     let s = solve(&board, attacker, &cfg);

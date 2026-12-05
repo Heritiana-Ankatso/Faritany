@@ -10,11 +10,13 @@
 //!
 //! Defender answers tried at each step: every free point of the relevance zone
 //! (the points the attacker's win after a pass depends on), every capturing move
-//! anywhere, and every move that closes a loop near the zone. Any other move
-//! is treated as a pass. This is exact for a one-move threat: only occupying
-//! the capture point or capturing can stop it. For longer sequences one gap is
-//! left, and the result says so: a defender move outside the zone that only
-//! prepares a counter-capture for later is not tried.
+//! anywhere, every move that closes a loop near the zone, and every move near
+//! the fight that creates a new capture threat of the defender's own (a
+//! counter-threat). Any other move is treated as a pass. This is exact for a
+//! one-move threat: only occupying the capture point or capturing can stop it.
+//! For longer sequences a gap is left: a quiet defender move outside the zone
+//! that prepares a counter-capture two or more moves later is not tried. The
+//! option `wide` adds every point near the target as a defence, to check.
 
 use crate::board::{other, Board, Player};
 use std::collections::HashSet;
@@ -138,6 +140,15 @@ pub struct SolveConfig {
     /// Attacker moves are tried only within this distance of an enemy dot.
     pub contact: usize,
     pub node_limit: u64,
+    /// Also try quiet attacker moves (no immediate threat, such as a net
+    /// ahead of a running group) on free points within this distance of the
+    /// target. Much slower; needs `target`.
+    pub quiet: Option<usize>,
+    /// The defender moves first (the attacker's win must survive any answer).
+    pub defender_first: bool,
+    /// Also try every free point within this distance of the target as a
+    /// defence (a wider, slower check of the relevance zone).
+    pub wide: Option<usize>,
 }
 
 impl Default for SolveConfig {
@@ -148,6 +159,9 @@ impl Default for SolveConfig {
             target: None,
             contact: 2,
             node_limit: 200_000,
+            quiet: None,
+            defender_first: false,
+            wide: None,
         }
     }
 }
@@ -254,7 +268,12 @@ impl<'a> Solver<'a> {
     /// Attacker moves worth trying: free points next to an attacker dot and
     /// within `contact` of a live enemy dot, plus capture points.
     fn attacker_moves(&self, b: &mut Board) -> Vec<usize> {
-        let a = self.attacker;
+        self.contact_moves(b, self.attacker)
+    }
+
+    /// Free points next to a dot of `a` and within `contact` of a live dot of
+    /// the other colour.
+    fn contact_moves(&self, b: &mut Board, a: Player) -> Vec<usize> {
         let d = other(a);
         let (w, h) = (b.w, b.h);
         let r = self.cfg.contact;
@@ -310,7 +329,23 @@ impl<'a> Solver<'a> {
             return None;
         }
         let a = self.attacker;
-        for m in self.attacker_moves(b) {
+        let mut moves = self.attacker_moves(b);
+        let mut quiet_ok = HashSet::new();
+        if let (Some(r), Some(t)) = (self.cfg.quiet, self.cfg.target) {
+            let (tx, ty) = (t % b.w, t / b.w);
+            for y in ty.saturating_sub(r)..=(ty + r).min(b.h - 1) {
+                for x in tx.saturating_sub(r)..=(tx + r).min(b.w - 1) {
+                    let i = y * b.w + x;
+                    if b.is_free(i) {
+                        quiet_ok.insert(i);
+                        if !moves.contains(&i) {
+                            moves.push(i);
+                        }
+                    }
+                }
+            }
+        }
+        for m in moves {
             if self.aborted {
                 return None;
             }
@@ -325,7 +360,7 @@ impl<'a> Solver<'a> {
             } else {
                 let mut bp = passed(&b1);
                 let threats = self.winning_captures(&mut bp).len();
-                if threats == 0 {
+                if threats == 0 && !quiet_ok.contains(&m) {
                     continue; // not forcing
                 }
                 (self.defend(&mut b1, d - 1), threats)
@@ -375,6 +410,33 @@ impl<'a> Solver<'a> {
                     let i = y * w + x;
                     if b.is_free(i) && b.closing_starts(dp, i).1 > 0 {
                         cands.push(i);
+                    }
+                }
+            }
+        }
+        // Counter-threats: defender moves near the fight that create a new
+        // capture point for the defender (the attacker may have to answer).
+        let before: HashSet<usize> = capture_points(b, dp).iter().map(|c| c.at).collect();
+        for i in self.contact_moves(b, dp) {
+            let mut b1 = b.clone();
+            if b1.play(i).is_err() || b1.over {
+                continue;
+            }
+            let mut bp = b1.clone();
+            bp.turn = dp;
+            if capture_points(&mut bp, dp)
+                .iter()
+                .any(|c| !before.contains(&c.at))
+            {
+                cands.push(i);
+            }
+        }
+        if let (Some(r), Some(t)) = (self.cfg.wide, self.cfg.target) {
+            let (tx, ty) = (t % w, t / w);
+            for y in ty.saturating_sub(r)..=(ty + r).min(h - 1) {
+                for x in tx.saturating_sub(r)..=(tx + r).min(w - 1) {
+                    if b.is_free(y * w + x) {
+                        cands.push(y * w + x);
                     }
                 }
             }
@@ -439,9 +501,9 @@ impl<'a> Solver<'a> {
     }
 }
 
-/// Look for a forced capture by `attacker` (who need not be the player to
-/// move: if not, the defender is assumed to pass first, which answers "what
-/// does the attacker threaten?"). Shortest sequences are tried first.
+/// Look for a forced capture by `attacker`. The attacker moves first, even if
+/// it is not its turn (as if the defender passed: "what does the attacker
+/// threaten?"), unless `defender_first`. Shortest sequences are tried first.
 pub fn solve(b: &Board, attacker: Player, cfg: &SolveConfig) -> Solution {
     let mut root = b.clone();
     root.turn = attacker;
@@ -452,8 +514,16 @@ pub fn solve(b: &Board, attacker: Player, cfg: &SolveConfig) -> Solution {
         nodes: 0,
         aborted: false,
     };
+    if cfg.defender_first {
+        root.turn = other(attacker);
+    }
     for d in 1..=cfg.moves.max(1) {
-        if let Some(p) = s.attack(&mut root, d) {
+        let found = if cfg.defender_first {
+            s.defend(&mut root, d)
+        } else {
+            s.attack(&mut root, d)
+        };
+        if let Some(p) = found {
             let mut zone: Vec<usize> = p.zone.into_iter().collect();
             zone.sort_unstable();
             return Solution {

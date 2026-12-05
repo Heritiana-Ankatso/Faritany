@@ -581,6 +581,18 @@ impl Board {
         Ok(MoveInfo { taken, trapped })
     }
 
+    /// Set up a position: put a dot of `p` on free point `i` without resolving
+    /// captures or changing the turn. For positions with no capture pending.
+    pub fn put(&mut self, i: usize, p: Player) -> Result<(), String> {
+        if i >= self.len() || !self.is_free(i) || !(p == 1 || p == 2) {
+            return Err(format!("cannot put a dot at {}", i));
+        }
+        self.dots[i] = p;
+        self.free -= 1;
+        self.last = [i, self.last[0]];
+        Ok(())
+    }
+
     /// Would the player to move capture something by playing at `i`?
     /// Cheap filter first, then a trial move on a copy.
     pub fn captures_at(&self, i: usize, p: Player) -> u32 {

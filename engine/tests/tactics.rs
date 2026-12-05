@@ -271,3 +271,102 @@ fn forced_in_three_against_every_defence() {
     }
     eprintln!("{} positions not won in two: solver forced in three {} (all confirmed), exhaustive only {}", tested, forced, brute_only);
 }
+
+/// Board of `w` x `h` with dots put directly: `blue` and `red` are (x, y).
+fn setup(w: usize, h: usize, blue: &[(usize, usize)], red: &[(usize, usize)], turn: u8) -> Board {
+    let mut b = Board::new(w, h, false);
+    for &(x, y) in blue {
+        b.put(b.index(x, y).unwrap(), 1).unwrap();
+    }
+    for &(x, y) in red {
+        b.put(b.index(x, y).unwrap(), 2).unwrap();
+    }
+    b.turn = turn;
+    b
+}
+
+#[test]
+fn owner_three_spots() {
+    // The owner's position A: Blue captures 6 at (5,4), (5,5) or (5,6), and
+    // no Red move prevents it.
+    let b = setup(
+        22,
+        18,
+        &[
+            (4, 5),
+            (6, 5),
+            (3, 6),
+            (7, 6),
+            (3, 7),
+            (7, 7),
+            (4, 8),
+            (7, 8),
+            (5, 9),
+            (6, 9),
+        ],
+        &[
+            (4, 6),
+            (6, 6),
+            (4, 7),
+            (5, 7),
+            (6, 7),
+            (2, 8),
+            (3, 8),
+            (6, 8),
+            (2, 9),
+            (7, 9),
+        ],
+        2,
+    );
+    let mut bb = b.clone();
+    let caps: Vec<(usize, usize)> = capture_points(&mut bb, 1)
+        .iter()
+        .map(|c| b.xy(c.at))
+        .collect();
+    assert_eq!(caps, vec![(5, 4), (5, 5), (5, 6)]);
+    let mut c = cfg(1);
+    c.min_gain = 6;
+    c.defender_first = true;
+    let s = solve(&b, 1, &c);
+    assert_eq!(s.status, Status::Forced, "{:?}", s);
+    assert_eq!(s.gain, 6);
+    // Red's own reading finds nothing to stop it either.
+    assert_eq!(solve(&b, 2, &cfg(3)).status, Status::NotFound);
+}
+
+/// The owner's position B: Blue has broken in at (11,6) beside a straight row
+/// of `row` Red dots from (11,7); Red to move.
+fn break_in(row: usize) -> Board {
+    let red: Vec<(usize, usize)> = std::iter::once((10, 6))
+        .chain((0..row).map(|k| (11 + k, 7)))
+        .collect();
+    setup(
+        22,
+        18,
+        &[(10, 7), (9, 8), (9, 9), (9, 10), (11, 6)],
+        &red,
+        2,
+    )
+}
+
+#[test]
+fn break_in_counter_threat_defends() {
+    // With quiet net moves Red seems to catch the dot at (11,6) in four moves
+    // (11,5 12,6 13,5 ...), but Blue's (10,5) threatens to capture Red's (10,6)
+    // at (9,6) and must be answered. The solver has to try such counter-threats.
+    let b = break_in(4);
+    let mut c = cfg(4);
+    c.target = b.index(11, 6);
+    c.quiet = Some(2);
+    assert_eq!(solve(&b, 2, &c).status, Status::NotFound);
+    // After Red (11,5), Blue (12,6), Red (13,5), Blue (10,5) creates that threat.
+    let mut b2 = b.clone();
+    for (x, y) in [(11, 5), (12, 6), (13, 5), (10, 5)] {
+        b2.play(b.index(x, y).unwrap()).unwrap();
+    }
+    let mut bb = b2.clone();
+    bb.turn = 1;
+    assert!(capture_points(&mut bb, 1)
+        .iter()
+        .any(|p| b.xy(p.at) == (9, 6)));
+}
