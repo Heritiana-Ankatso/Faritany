@@ -1,5 +1,7 @@
-// Long-sighted "mampisafidy": a move after which a capture is forced although
-// the defender moves first, while no single enemy dot can be forced on its own.
+// Long-sighted patterns: a move after which a capture is forced although the
+// defender moves first and nothing is closable in the usual two ways yet.
+//   long-naiza  some enemy dot is doomed on its own
+//   long-fork   no single enemy dot is: the defender picks which group to lose
 // The engine's solver judges "forced" (against the defences it tries).
 //
 //   node packages/study/src/long.ts path/to/faritany-engine out.jsonl records.jsonl...
@@ -70,13 +72,14 @@ for (const file of files) {
       let alone = false;
       for (let i = 0; i < g.dots.length && !alone; i++) {
         if (g.dots[i] !== defender || g.territory[i] || distance(w, i, m) > 6) continue;
-        alone = await forced(`for ${attacker} moves 3 answer 1 target ${xy(i)}`);
+        const target = `for ${attacker} moves 3 answer 1 target ${xy(i)}`;
+        // Quiet moves matter here: without them a doomed group can pass for safe.
+        alone = (await forced(target)) || (await forced(`${target} quiet 2`));
       }
-      if (alone) continue;
       found++;
-      appendFileSync(out, JSON.stringify({ file: basename(file), game: rec.id ?? null, move: k + 1, board: [w, h], at: [m % w, Math.floor(m / w)] }) + '\n');
+      appendFileSync(out, JSON.stringify({ kind: alone ? 'long-naiza' : 'long-fork', file: basename(file), game: rec.id ?? null, move: k + 1, board: [w, h], at: [m % w, Math.floor(m / w)] }) + '\n');
     }
   }
 }
 engine.stdin.end();
-console.log(`${found} long-sighted mampisafidy`);
+console.log(`${found} long-sighted patterns`);
