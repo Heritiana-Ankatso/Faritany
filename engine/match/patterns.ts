@@ -71,11 +71,11 @@ for (const r of recs) {
       const first = steps[0].slice(2).replace(/\(.*$/, '');
       const [fx, fy] = first.split(',').map(Number);
       const played = r.moves[k] === fy * w + fx;
-      const key = `${own}-move ${m[1]}`;
+      const who = turn === 1 ? r.blue : r.red;
+      const key = `${who}: ${own}-move ${m[1]}`;
       stats[key] ??= { found: 0, played: 0 };
       stats[key].found++;
       if (played) stats[key].played++;
-      const who = turn === 1 ? r.blue : r.red;
       if (own >= 2) console.log(JSON.stringify({ game: r.id, move: k + 1, player: turn, engine: who, kind: m[1], gain: Number(m[2]), line: m[3], played }));
     }
     const mv = r.moves[k];
