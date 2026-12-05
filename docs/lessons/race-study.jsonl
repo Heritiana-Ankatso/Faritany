@@ -1,0 +1,140 @@
+{"wall":4,"stage":0,"choice":"cap","jump":[12,5],"wins":true,"tried":56,"replies":56,"escapes":[]}
+{"wall":4,"stage":0,"choice":"jump 1","jump":[13,5],"wins":false,"tried":56,"replies":56,"escapes":[[10,5]]}
+{"wall":4,"stage":0,"choice":"jump 2","jump":[14,5],"wins":false,"tried":56,"replies":56,"escapes":[[12,5],[10,5]]}
+{"wall":4,"stage":0,"choice":"jump 3","jump":[15,5],"wins":false,"tried":3,"replies":56,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":4,"stage":0,"choice":"high jump 1","jump":[13,4],"wins":false,"tried":8,"replies":56,"escapes":[[12,5],[13,6],[10,5]]}
+{"wall":4,"stage":0,"choice":"high jump 2","jump":[14,4],"wins":false,"tried":3,"replies":56,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":4,"stage":0,"choice":"block ahead","jump":[14,6],"wins":false,"tried":8,"replies":56,"escapes":[[12,5],[13,5],[10,5]]}
+{"wall":4,"stage":1,"choice":"cap","jump":[13,5],"wins":false,"tried":61,"replies":61,"escapes":[[14,6]]}
+{"wall":4,"stage":1,"choice":"jump 1","jump":[14,5],"wins":true,"tried":61,"replies":61,"escapes":[]}
+{"wall":4,"stage":1,"choice":"jump 2","jump":[15,5],"wins":false,"tried":21,"replies":61,"escapes":[[13,5],[14,6],[10,5]]}
+{"wall":4,"stage":1,"choice":"jump 3","jump":[16,5],"wins":false,"tried":3,"replies":61,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":4,"stage":1,"choice":"high jump 1","jump":[14,4],"wins":false,"tried":3,"replies":61,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":4,"stage":1,"choice":"high jump 2","jump":[15,4],"wins":false,"tried":3,"replies":61,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":4,"stage":1,"choice":"block ahead","jump":[15,6],"wins":false,"tried":21,"replies":61,"escapes":[[13,5],[14,5],[10,5]]}
+{"wall":4,"stage":2,"choice":"cap","jump":[14,5],"wins":false,"tried":66,"replies":66,"escapes":[[15,6]]}
+{"wall":4,"stage":2,"choice":"jump 1","jump":[15,5],"wins":false,"tried":4,"replies":66,"escapes":[[14,5],[15,6],[14,4]]}
+{"wall":4,"stage":2,"choice":"jump 2","jump":[16,5],"wins":false,"tried":3,"replies":66,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":4,"stage":2,"choice":"jump 3","jump":[17,5],"wins":false,"tried":3,"replies":66,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":4,"stage":2,"choice":"high jump 1","jump":[15,4],"wins":false,"tried":3,"replies":66,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":4,"stage":2,"choice":"high jump 2","jump":[16,4],"wins":false,"tried":3,"replies":66,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":4,"stage":2,"choice":"block ahead","jump":[16,6],"wins":false,"tried":3,"replies":66,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":4,"stage":3,"choice":"cap","jump":[15,5],"wins":false,"tried":3,"replies":71,"escapes":[[16,6],[15,7],[16,5]]}
+{"wall":4,"stage":3,"choice":"jump 1","jump":[16,5],"wins":false,"tried":3,"replies":71,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":4,"stage":3,"choice":"jump 2","jump":[17,5],"wins":false,"tried":3,"replies":71,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":4,"stage":3,"choice":"jump 3","jump":[18,5],"wins":false,"tried":3,"replies":71,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":4,"stage":3,"choice":"high jump 1","jump":[16,4],"wins":false,"tried":3,"replies":71,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":4,"stage":3,"choice":"high jump 2","jump":[17,4],"wins":false,"tried":3,"replies":71,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":4,"stage":3,"choice":"block ahead","jump":[17,6],"wins":false,"tried":3,"replies":71,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":3,"stage":0,"choice":"cap","jump":[12,5],"wins":false,"tried":57,"replies":57,"escapes":[[13,6]]}
+{"wall":3,"stage":0,"choice":"jump 1","jump":[13,5],"wins":false,"tried":57,"replies":57,"escapes":[[10,5]]}
+{"wall":3,"stage":0,"choice":"jump 2","jump":[14,5],"wins":false,"tried":3,"replies":57,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":3,"stage":0,"choice":"jump 3","jump":[15,5],"wins":false,"tried":3,"replies":57,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":3,"stage":0,"choice":"high jump 1","jump":[13,4],"wins":false,"tried":3,"replies":57,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":3,"stage":0,"choice":"high jump 2","jump":[14,4],"wins":false,"tried":3,"replies":57,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":3,"stage":0,"choice":"block ahead","jump":[14,6],"wins":false,"tried":8,"replies":57,"escapes":[[12,5],[13,5],[10,5]]}
+{"wall":3,"stage":1,"choice":"cap","jump":[13,5],"wins":false,"tried":62,"replies":62,"escapes":[[14,6]]}
+{"wall":3,"stage":1,"choice":"jump 1","jump":[14,5],"wins":false,"tried":4,"replies":62,"escapes":[[13,5],[14,6],[13,4]]}
+{"wall":3,"stage":1,"choice":"jump 2","jump":[15,5],"wins":false,"tried":3,"replies":62,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":3,"stage":1,"choice":"jump 3","jump":[16,5],"wins":false,"tried":3,"replies":62,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":3,"stage":1,"choice":"high jump 1","jump":[14,4],"wins":false,"tried":3,"replies":62,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":3,"stage":1,"choice":"high jump 2","jump":[15,4],"wins":false,"tried":3,"replies":62,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":3,"stage":1,"choice":"block ahead","jump":[15,6],"wins":false,"tried":3,"replies":62,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":3,"stage":2,"choice":"cap","jump":[14,5],"wins":false,"tried":3,"replies":67,"escapes":[[15,6],[14,7],[15,5]]}
+{"wall":3,"stage":2,"choice":"jump 1","jump":[15,5],"wins":false,"tried":3,"replies":67,"escapes":[[14,5],[15,6],[14,7]]}
+{"wall":3,"stage":2,"choice":"jump 2","jump":[16,5],"wins":false,"tried":3,"replies":67,"escapes":[[14,5],[15,6],[14,7]]}
+{"wall":3,"stage":2,"choice":"jump 3","jump":[17,5],"wins":false,"tried":3,"replies":67,"escapes":[[14,5],[15,6],[14,7]]}
+{"wall":3,"stage":2,"choice":"high jump 1","jump":[15,4],"wins":false,"tried":3,"replies":67,"escapes":[[14,5],[15,6],[14,7]]}
+{"wall":3,"stage":2,"choice":"high jump 2","jump":[16,4],"wins":false,"tried":3,"replies":67,"escapes":[[14,5],[15,6],[14,7]]}
+{"wall":3,"stage":2,"choice":"block ahead","jump":[16,6],"wins":false,"tried":3,"replies":67,"escapes":[[14,5],[15,6],[14,7]]}
+{"wall":3,"stage":3,"choice":"cap","jump":[15,5],"wins":false,"tried":3,"replies":72,"escapes":[[16,6],[15,7],[16,5]]}
+{"wall":3,"stage":3,"choice":"jump 1","jump":[16,5],"wins":false,"tried":3,"replies":72,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":3,"stage":3,"choice":"jump 2","jump":[17,5],"wins":false,"tried":3,"replies":72,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":3,"stage":3,"choice":"jump 3","jump":[18,5],"wins":false,"tried":3,"replies":72,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":3,"stage":3,"choice":"high jump 1","jump":[16,4],"wins":false,"tried":3,"replies":72,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":3,"stage":3,"choice":"high jump 2","jump":[17,4],"wins":false,"tried":3,"replies":72,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":3,"stage":3,"choice":"block ahead","jump":[17,6],"wins":false,"tried":3,"replies":72,"escapes":[[15,5],[16,6],[15,7]]}
+{"wall":5,"stage":0,"choice":"cap","jump":[12,5],"wins":true,"tried":55,"replies":55,"escapes":[]}
+{"wall":5,"stage":0,"choice":"jump 1","jump":[13,5],"wins":false,"tried":55,"replies":55,"escapes":[[10,5]]}
+{"wall":5,"stage":0,"choice":"jump 2","jump":[14,5],"wins":false,"tried":55,"replies":55,"escapes":[[12,5],[10,5]]}
+{"wall":5,"stage":0,"choice":"jump 3","jump":[15,5],"wins":false,"tried":3,"replies":55,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":5,"stage":0,"choice":"high jump 1","jump":[13,4],"wins":false,"tried":8,"replies":55,"escapes":[[12,5],[13,6],[10,5]]}
+{"wall":5,"stage":0,"choice":"high jump 2","jump":[14,4],"wins":false,"tried":3,"replies":55,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":5,"stage":0,"choice":"block ahead","jump":[14,6],"wins":false,"tried":8,"replies":55,"escapes":[[12,5],[13,5],[10,5]]}
+{"wall":5,"stage":1,"choice":"cap","jump":[13,5],"wins":false,"tried":60,"replies":60,"escapes":[[14,6]]}
+{"wall":5,"stage":1,"choice":"jump 1","jump":[14,5],"wins":true,"tried":60,"replies":60,"escapes":[]}
+{"wall":5,"stage":1,"choice":"jump 2","jump":[15,5],"wins":false,"tried":60,"replies":60,"escapes":[[13,5]]}
+{"wall":5,"stage":1,"choice":"jump 3","jump":[16,5],"wins":false,"tried":3,"replies":60,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":5,"stage":1,"choice":"high jump 1","jump":[14,4],"wins":false,"tried":20,"replies":60,"escapes":[[13,5],[14,6],[10,5]]}
+{"wall":5,"stage":1,"choice":"high jump 2","jump":[15,4],"wins":false,"tried":3,"replies":60,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":5,"stage":1,"choice":"block ahead","jump":[15,6],"wins":false,"tried":20,"replies":60,"escapes":[[13,5],[14,5],[10,5]]}
+{"wall":5,"stage":2,"choice":"cap","jump":[14,5],"wins":false,"tried":65,"replies":65,"escapes":[[15,6]]}
+{"wall":5,"stage":2,"choice":"jump 1","jump":[15,5],"wins":true,"tried":65,"replies":65,"escapes":[]}
+{"wall":5,"stage":2,"choice":"jump 2","jump":[16,5],"wins":false,"tried":8,"replies":65,"escapes":[[15,6],[15,5],[15,4]]}
+{"wall":5,"stage":2,"choice":"jump 3","jump":[17,5],"wins":false,"tried":3,"replies":65,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":5,"stage":2,"choice":"high jump 1","jump":[15,4],"wins":false,"tried":8,"replies":65,"escapes":[[15,6],[15,5],[16,5]]}
+{"wall":5,"stage":2,"choice":"high jump 2","jump":[16,4],"wins":false,"tried":3,"replies":65,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":5,"stage":2,"choice":"block ahead","jump":[16,6],"wins":false,"tried":33,"replies":65,"escapes":[[14,5],[15,5],[10,5]]}
+{"wall":5,"stage":3,"choice":"cap","jump":[15,5],"wins":false,"tried":70,"replies":70,"escapes":[[16,6]]}
+{"wall":5,"stage":3,"choice":"jump 1","jump":[16,5],"wins":false,"tried":4,"replies":70,"escapes":[[15,5],[16,6],[15,4]]}
+{"wall":5,"stage":3,"choice":"jump 2","jump":[17,5],"wins":false,"tried":3,"replies":70,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":5,"stage":3,"choice":"jump 3","jump":[18,5],"wins":false,"tried":3,"replies":70,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":5,"stage":3,"choice":"high jump 1","jump":[16,4],"wins":false,"tried":3,"replies":70,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":5,"stage":3,"choice":"high jump 2","jump":[17,4],"wins":false,"tried":3,"replies":70,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":5,"stage":3,"choice":"block ahead","jump":[17,6],"wins":false,"tried":3,"replies":70,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":6,"stage":0,"choice":"cap","jump":[12,5],"wins":true,"tried":55,"replies":55,"escapes":[]}
+{"wall":6,"stage":0,"choice":"jump 1","jump":[13,5],"wins":false,"tried":55,"replies":55,"escapes":[[10,5]]}
+{"wall":6,"stage":0,"choice":"jump 2","jump":[14,5],"wins":false,"tried":55,"replies":55,"escapes":[[12,5],[10,5]]}
+{"wall":6,"stage":0,"choice":"jump 3","jump":[15,5],"wins":false,"tried":3,"replies":55,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":6,"stage":0,"choice":"high jump 1","jump":[13,4],"wins":false,"tried":8,"replies":55,"escapes":[[12,5],[13,6],[10,5]]}
+{"wall":6,"stage":0,"choice":"high jump 2","jump":[14,4],"wins":false,"tried":3,"replies":55,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":6,"stage":0,"choice":"block ahead","jump":[14,6],"wins":false,"tried":8,"replies":55,"escapes":[[12,5],[13,5],[10,5]]}
+{"wall":6,"stage":1,"choice":"cap","jump":[13,5],"wins":false,"tried":59,"replies":59,"escapes":[[14,6]]}
+{"wall":6,"stage":1,"choice":"jump 1","jump":[14,5],"wins":true,"tried":59,"replies":59,"escapes":[]}
+{"wall":6,"stage":1,"choice":"jump 2","jump":[15,5],"wins":false,"tried":59,"replies":59,"escapes":[[13,5]]}
+{"wall":6,"stage":1,"choice":"jump 3","jump":[16,5],"wins":false,"tried":3,"replies":59,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":6,"stage":1,"choice":"high jump 1","jump":[14,4],"wins":false,"tried":20,"replies":59,"escapes":[[13,5],[14,6],[10,5]]}
+{"wall":6,"stage":1,"choice":"high jump 2","jump":[15,4],"wins":false,"tried":3,"replies":59,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":6,"stage":1,"choice":"block ahead","jump":[15,6],"wins":false,"tried":20,"replies":59,"escapes":[[13,5],[14,5],[10,5]]}
+{"wall":6,"stage":2,"choice":"cap","jump":[14,5],"wins":false,"tried":64,"replies":64,"escapes":[[15,6]]}
+{"wall":6,"stage":2,"choice":"jump 1","jump":[15,5],"wins":true,"tried":64,"replies":64,"escapes":[]}
+{"wall":6,"stage":2,"choice":"jump 2","jump":[16,5],"wins":true,"tried":64,"replies":64,"escapes":[]}
+{"wall":6,"stage":2,"choice":"jump 3","jump":[17,5],"wins":false,"tried":3,"replies":64,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":6,"stage":2,"choice":"high jump 1","jump":[15,4],"wins":false,"tried":32,"replies":64,"escapes":[[15,6],[16,5],[10,5]]}
+{"wall":6,"stage":2,"choice":"high jump 2","jump":[16,4],"wins":false,"tried":3,"replies":64,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":6,"stage":2,"choice":"block ahead","jump":[16,6],"wins":false,"tried":32,"replies":64,"escapes":[[14,5],[15,5],[10,5]]}
+{"wall":6,"stage":3,"choice":"cap","jump":[15,5],"wins":false,"tried":69,"replies":69,"escapes":[[16,6]]}
+{"wall":6,"stage":3,"choice":"jump 1","jump":[16,5],"wins":true,"tried":69,"replies":69,"escapes":[]}
+{"wall":6,"stage":3,"choice":"jump 2","jump":[17,5],"wins":false,"tried":3,"replies":69,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":6,"stage":3,"choice":"jump 3","jump":[18,5],"wins":false,"tried":3,"replies":69,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":6,"stage":3,"choice":"high jump 1","jump":[16,4],"wins":false,"tried":3,"replies":69,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":6,"stage":3,"choice":"high jump 2","jump":[17,4],"wins":false,"tried":3,"replies":69,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":6,"stage":3,"choice":"block ahead","jump":[17,6],"wins":false,"tried":43,"replies":69,"escapes":[[15,5],[16,5],[10,5]]}
+{"wall":7,"stage":0,"choice":"cap","jump":[12,5],"wins":true,"tried":55,"replies":55,"escapes":[]}
+{"wall":7,"stage":0,"choice":"jump 1","jump":[13,5],"wins":false,"tried":55,"replies":55,"escapes":[[10,5]]}
+{"wall":7,"stage":0,"choice":"jump 2","jump":[14,5],"wins":false,"tried":55,"replies":55,"escapes":[[12,5],[10,5]]}
+{"wall":7,"stage":0,"choice":"jump 3","jump":[15,5],"wins":false,"tried":3,"replies":55,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":7,"stage":0,"choice":"high jump 1","jump":[13,4],"wins":false,"tried":8,"replies":55,"escapes":[[12,5],[13,6],[10,5]]}
+{"wall":7,"stage":0,"choice":"high jump 2","jump":[14,4],"wins":false,"tried":3,"replies":55,"escapes":[[12,5],[13,6],[13,5]]}
+{"wall":7,"stage":0,"choice":"block ahead","jump":[14,6],"wins":false,"tried":8,"replies":55,"escapes":[[12,5],[13,5],[10,5]]}
+{"wall":7,"stage":1,"choice":"cap","jump":[13,5],"wins":false,"tried":59,"replies":59,"escapes":[[14,6]]}
+{"wall":7,"stage":1,"choice":"jump 1","jump":[14,5],"wins":true,"tried":59,"replies":59,"escapes":[]}
+{"wall":7,"stage":1,"choice":"jump 2","jump":[15,5],"wins":false,"tried":59,"replies":59,"escapes":[[13,5]]}
+{"wall":7,"stage":1,"choice":"jump 3","jump":[16,5],"wins":false,"tried":3,"replies":59,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":7,"stage":1,"choice":"high jump 1","jump":[14,4],"wins":false,"tried":20,"replies":59,"escapes":[[13,5],[14,6],[10,5]]}
+{"wall":7,"stage":1,"choice":"high jump 2","jump":[15,4],"wins":false,"tried":3,"replies":59,"escapes":[[13,5],[14,6],[14,5]]}
+{"wall":7,"stage":1,"choice":"block ahead","jump":[15,6],"wins":false,"tried":20,"replies":59,"escapes":[[13,5],[14,5],[10,5]]}
+{"wall":7,"stage":2,"choice":"cap","jump":[14,5],"wins":false,"tried":63,"replies":63,"escapes":[[15,6]]}
+{"wall":7,"stage":2,"choice":"jump 1","jump":[15,5],"wins":true,"tried":63,"replies":63,"escapes":[]}
+{"wall":7,"stage":2,"choice":"jump 2","jump":[16,5],"wins":true,"tried":63,"replies":63,"escapes":[]}
+{"wall":7,"stage":2,"choice":"jump 3","jump":[17,5],"wins":false,"tried":3,"replies":63,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":7,"stage":2,"choice":"high jump 1","jump":[15,4],"wins":false,"tried":31,"replies":63,"escapes":[[15,6],[16,5],[10,5]]}
+{"wall":7,"stage":2,"choice":"high jump 2","jump":[16,4],"wins":false,"tried":3,"replies":63,"escapes":[[14,5],[15,6],[15,5]]}
+{"wall":7,"stage":2,"choice":"block ahead","jump":[16,6],"wins":false,"tried":31,"replies":63,"escapes":[[14,5],[15,5],[10,5]]}
+{"wall":7,"stage":3,"choice":"cap","jump":[15,5],"wins":false,"tried":68,"replies":68,"escapes":[[16,6]]}
+{"wall":7,"stage":3,"choice":"jump 1","jump":[16,5],"wins":true,"tried":68,"replies":68,"escapes":[]}
+{"wall":7,"stage":3,"choice":"jump 2","jump":[17,5],"wins":false,"tried":42,"replies":68,"escapes":[[15,5],[16,6],[10,5]]}
+{"wall":7,"stage":3,"choice":"jump 3","jump":[18,5],"wins":false,"tried":3,"replies":68,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":7,"stage":3,"choice":"high jump 1","jump":[16,4],"wins":false,"tried":8,"replies":68,"escapes":[[15,5],[16,6],[17,5]]}
+{"wall":7,"stage":3,"choice":"high jump 2","jump":[17,4],"wins":false,"tried":3,"replies":68,"escapes":[[15,5],[16,6],[16,5]]}
+{"wall":7,"stage":3,"choice":"block ahead","jump":[17,6],"wins":false,"tried":42,"replies":68,"escapes":[[15,5],[16,5],[10,5]]}
