@@ -98,6 +98,48 @@ describe('capturing back', () => {
   });
 });
 
+describe('inside a captured area', () => {
+  // A big blue wall with a blue diamond nested in it and one red dot.
+  const nested = [
+    '.........',
+    '.xxxxxxx.',
+    '.x.....x.',
+    '.x..x..x.',
+    '.xox.x.x.',
+    '.x..x..x.',
+    '.x.....x.',
+    '.xxx.xxx.',
+    '.........',
+  ];
+
+  it('closes nested loops and own dots to both players', () => {
+    const g = move(board(nested), 4, 7);
+    expect(score(g, 1)).toBe(1);
+    expect(g.captures).toHaveLength(1);
+    for (const [x, y] of [[4, 4], [2, 2], [6, 6]]) expect(isFree(g, at(g, x, y))).toBe(false);
+    expect(g.territory[at(g, 4, 3)]).toBe(1);
+    expect(g.territory[at(g, 1, 1)]).toBe(0);
+  });
+
+  it('leaves a friendly-only loop that shares the wall open, as a trap', () => {
+    const g = move(board(['.......', '..x.x..', '.xo....', '..x.x..', '.......', '.......']), 3, 2);
+    expect(score(g, 1)).toBe(1);
+    expect(isFree(g, at(g, 4, 2))).toBe(true);
+    const h = move(board(['.......', '..x.x..', '.xox.x.', '..x.x..', '.......'], 1), 0, 0);
+    expect(isFree(h, at(h, 4, 2))).toBe(true);
+  });
+});
+
+describe('starting position', () => {
+  it('is empty by default, or the cross on the centre', () => {
+    expect(newGame({ width: 5, height: 5 }).dots.some((d) => d !== 0)).toBe(false);
+    const g = newGame({ width: 6, height: 6, start: 'cross' });
+    expect([at(g, 2, 2), at(g, 3, 2), at(g, 2, 3), at(g, 3, 3)].map((i) => g.dots[i])).toEqual([1, 2, 2, 1]);
+    expect(g.turn).toBe(1);
+    expect(g.moves).toHaveLength(0);
+  });
+});
+
 describe('turns and end of game', () => {
   const nearly = ['.....', '..x..', '.xo..', '..x..', '.....'];
 

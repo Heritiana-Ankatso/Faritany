@@ -122,7 +122,8 @@ setup.addEventListener('close', () => {
   if (setup.returnValue !== 'start') return;
   const form = new FormData(setup.querySelector('form')!);
   const size = SIZES[form.get('size') as keyof typeof SIZES];
-  update(newGame({ ...size, captureAgain: form.get('again') === 'yes' }));
+  update(newGame({ ...size, captureAgain: form.get('again') === 'yes',
+    start: form.get('start') === 'cross' ? 'cross' : 'empty' }));
   view.fit();
 });
 
