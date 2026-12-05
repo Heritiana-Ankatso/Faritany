@@ -1,0 +1,8 @@
+{
+  "appId": "mg.faritany.app",
+  "appName": "Faritany",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#e9e6dc"
+  }
+}

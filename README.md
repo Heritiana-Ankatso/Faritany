@@ -22,3 +22,17 @@ npm test          # rules core
 npm run dev       # the app at http://localhost:5173
 npm run build     # static site in apps/web/dist
 ```
+
+## Android test app
+
+The web app wrapped with Capacitor (`apps/web/android`). GitHub builds a test APK on
+every pull request and push to `main`: open the *Android test app* run under Actions and
+download `Faritany-test-apk`. It is signed with a throwaway debug key, so uninstall the
+old copy before installing a newer one.
+
+Locally (Java 21 and the Android SDK needed):
+
+```sh
+npm run build && (cd apps/web && npx cap sync android)
+(cd apps/web/android && ./gradlew assembleDebug)
+```
