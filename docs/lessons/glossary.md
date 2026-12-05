@@ -19,7 +19,19 @@ Quand deux captures se préparent et que réussir l'une empêche l'autre, compar
 Si la vôtre est à **roa andro** et celle de l'adversaire encore à **telo andro**,
 continuez la vôtre : vous arrivez avant.
 
+With **equal** andro, the player whose turn it is gets there first.
+
+À nombre d'andro **égal**, celui qui a le trait arrive le premier.
+
+## Gaining time / Gagner du temps
+
+If the opponent is ahead, you can still catch up with threats they must answer: their
+count stays where it is while yours goes down. (There is no special word for this.)
+
+Si l'adversaire est en avance, vous pouvez le rattraper par des menaces auxquelles il
+doit répondre : son compte ne bouge pas pendant que le vôtre diminue. (Il n'y a pas de
+mot particulier pour cela.)
+
 ## Still to confirm / À confirmer
 
-- With equal andro, does the player to move get there first?
 - Straight and skewed one-step n'aiza n'aiza.
