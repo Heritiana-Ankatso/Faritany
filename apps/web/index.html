@@ -4,7 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Faritany</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%231e46b4'/%3E%3C/svg%3E" />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#e9e6dc" />
   </head>
   <body>
     <header>
@@ -12,38 +14,52 @@
       <div id="status" role="status"></div>
       <div id="score2" class="score p2"></div>
     </header>
-    <main><canvas id="board" aria-label="Faritany board"></canvas></main>
+    <main><canvas id="board" data-label="boardLabel"></canvas></main>
+    <div id="updatebar" hidden>
+      <span data-t="updateReady"></span>
+      <button id="update" data-t="update"></button>
+      <button id="later" data-t="later"></button>
+    </div>
     <footer>
-      <button id="undo">Undo</button>
-      <button id="stop">Stop</button>
-      <button id="fit">Whole page</button>
-      <button id="new">New game</button>
+      <button id="back" data-label="back">◀</button>
+      <button id="forward" data-label="forward">▶</button>
+      <button id="undo" data-t="undo"></button>
+      <button id="stop" data-t="stop"></button>
+      <button id="fit" data-t="fit"></button>
+      <button id="new" data-t="newGame"></button>
     </footer>
     <dialog id="setup">
       <form method="dialog">
-        <label>Board
+        <label><span data-t="board"></span>
           <select name="size">
-            <option value="small">Small (13 × 13)</option>
-            <option value="medium" selected>Medium (20 × 24)</option>
-            <option value="large">Exercise-book page (32 × 39)</option>
+            <option value="small" data-t="small"></option>
+            <option value="medium" data-t="medium" selected></option>
+            <option value="large" data-t="large"></option>
           </select>
         </label>
-        <label>Start
+        <label><span data-t="start"></span>
           <select name="start">
-            <option value="empty" selected>Empty page</option>
-            <option value="cross">Four dots crossed in the centre</option>
+            <option value="empty" data-t="empty" selected></option>
+            <option value="cross" data-t="cross"></option>
           </select>
         </label>
-        <label>After a capture
+        <label><span data-t="after"></span>
           <select name="again">
-            <option value="no" selected>Turns alternate</option>
-            <option value="yes">The capturer plays again</option>
+            <option value="no" data-t="alternate" selected></option>
+            <option value="yes" data-t="again"></option>
           </select>
         </label>
-        <p>Starting a new game discards the current one.</p>
+        <label><span data-t="language"></span>
+          <select id="language">
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+          </select>
+        </label>
+        <p data-t="discard"></p>
+        <p id="version"></p>
         <menu>
-          <button value="cancel">Cancel</button>
-          <button value="start">Start</button>
+          <button value="cancel" data-t="cancel"></button>
+          <button value="start" data-t="begin"></button>
         </menu>
       </form>
     </dialog>
