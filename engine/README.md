@@ -35,11 +35,13 @@ Monte Carlo tree search, UCT with RAVE (all moves as first):
 - priors: a move that captures counts as 20 wins in 20 visits, a move that blocks an
   enemy capture as 18 in 20, a move into an enemy trap as 0 in 30;
 - root parallel threads (`set threads N`), fixed time per move;
-- `set tactics N` (bits, default 2): 2 runs the tactical solver at the root for both sides (a
-  forced capture of ours: its first move counts as 38 wins in 40 visits; a forced
-  capture of the opponent's: every point it depends on as 17 in 20); 1 makes random
-  games take a capture near the last two moves, else block one (slower, and no better
-  in tests, so off).
+- `set tactics N` (bits, default 2): 2 runs the tactical solver at the root for both
+  sides (a forced capture of ours: its first move counts as 38 wins in 40 visits; a
+  forced capture of the opponent's: every point it depends on as 17 in 20). In the
+  search the solver skips the defender's counter-threats (`set counterthreats 1` adds
+  them; measured no better). 1 makes random games take a capture near the last two
+  moves, else block one (five times slower, and no better in tests, so off). Results
+  in `match/results-reading/README.md`.
 
 ## Tactical reading (`src/tactics.rs`)
 
@@ -82,7 +84,7 @@ empty line. Points are `x y` from 0, `x` across and `y` down (point index
 | `bestmove` | searches and answers `= X Y` without playing it |
 | `genmove` | searches, plays the move and answers `= X Y` |
 | `set time MS` / `set playouts N` / `set threads N` / `set seed N` / `set radius N` | search settings |
-| `set tactics N` / `set solvermoves N` / `set solvernodes N` | tactics in the search (see above) |
+| `set tactics N` / `set solvermoves N` / `set solvernodes N` / `set counterthreats 0 or 1` | tactics in the search (see above) |
 | `put X Y P`, `toplay P` | set up a position: a dot of player P (1 Blue, 2 Red) without resolving captures; who moves |
 | `threats` | `= 1: x,y:dots ...; 2: ...` capture points of both players |
 | `solve [moves N] [gain G] [target X Y] [for P] [nodes K] [quiet R] [answer 1] [wide R]` | forced capture for P (default: the player to move; `answer 1`: the other side moves first). Answer: `forced KIND gain G nodes K line B:x,y(threats) R:x,y[answers] ... zone Z`, or `none` / `limit` |

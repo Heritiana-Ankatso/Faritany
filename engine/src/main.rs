@@ -138,6 +138,10 @@ fn protocol() {
                         cfg.solver_moves = v as usize;
                         true
                     }
+                    (Some("counterthreats"), Some(v)) if v <= 1 => {
+                        cfg.counter_threats = v == 1;
+                        true
+                    }
                     (Some("solvernodes"), Some(v)) => {
                         cfg.solver_nodes = v;
                         true

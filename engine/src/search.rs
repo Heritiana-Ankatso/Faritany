@@ -32,6 +32,9 @@ pub struct Config {
     /// Root solver: attacker moves and node budget per side.
     pub solver_moves: usize,
     pub solver_nodes: u64,
+    /// Root solver tries the defender's counter-threats (`set counterthreats`;
+    /// off in the search, on in the `solve` command).
+    pub counter_threats: bool,
 }
 
 impl Default for Config {
@@ -50,6 +53,9 @@ impl Default for Config {
             tactics: 2,
             solver_moves: 3,
             solver_nodes: 20_000,
+            // Measured: with counter-threat defences the root solver gave no
+            // significant gain (+21 Elo, 50 games); without them +147 and +168.
+            counter_threats: false,
         }
     }
 }
@@ -456,6 +462,7 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         let scfg = SolveConfig {
             moves: cfg.solver_moves,
             node_limit: cfg.solver_nodes,
+            counter_threats: cfg.counter_threats,
             ..SolveConfig::default()
         };
         // What the opponent threatens: favour the points their win depends on.

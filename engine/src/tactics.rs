@@ -149,6 +149,9 @@ pub struct SolveConfig {
     /// Also try every free point within this distance of the target as a
     /// defence (a wider, slower check of the relevance zone).
     pub wide: Option<usize>,
+    /// Try defender moves that create a counter-threat (on by default; the
+    /// search turns it off, see `search.rs`).
+    pub counter_threats: bool,
 }
 
 impl Default for SolveConfig {
@@ -162,6 +165,7 @@ impl Default for SolveConfig {
             quiet: None,
             defender_first: false,
             wide: None,
+            counter_threats: true,
         }
     }
 }
@@ -417,7 +421,12 @@ impl<'a> Solver<'a> {
         // Counter-threats: defender moves near the fight that create a new
         // capture point for the defender (the attacker may have to answer).
         let before: HashSet<usize> = capture_points(b, dp).iter().map(|c| c.at).collect();
-        for i in self.contact_moves(b, dp) {
+        let counter = if self.cfg.counter_threats {
+            self.contact_moves(b, dp)
+        } else {
+            vec![]
+        };
+        for i in counter {
             let mut b1 = b.clone();
             if b1.play(i).is_err() || b1.over {
                 continue;
