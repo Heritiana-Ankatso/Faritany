@@ -9,6 +9,7 @@ engine refusing a move the referee accepted (logged as an event).
 ```sh
 node engine/match/runner.ts --pair draft:oppai --size 13x13 --ms 300 --games 100 \
   --concurrency 5 --threads 2 --out results.jsonl \
+  --draft-opts tactics=1 \
   --oppai /path/to/oppai-cli \
   --katago /path/to/katago --katago-model /path/to/model.bin.gz \
   --katago-home /path/to/katago-home --katago-threads 8
@@ -33,6 +34,7 @@ Engines:
 | Name | What | Protocol |
 | --- | --- | --- |
 | `draft` | `engine/` (ours) | text protocol, `bestmove` |
+| `base` | a second build or setting of ours (`--base PATH`, `--base-opts`) | as `draft` |
 | `oppai` | [oppai-rs](https://github.com/pointsgame/oppai-rs) `oppai-cli`, UCT solver | JSON lines |
 | `katago` | [KataGoDots](https://github.com/KvanTTT/KataGoDots) `katago gtp` with `katago_dots.cfg` | GTP with Dots extensions |
 

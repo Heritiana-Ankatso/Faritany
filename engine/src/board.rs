@@ -37,6 +37,8 @@ pub struct Board {
     pub free: usize,
     pub over: bool,
     pub move_count: usize,
+    /// The last two points played, most recent first (`usize::MAX`: none).
+    pub last: [usize; 2],
     /// Use the full-board capture scan of the TypeScript core instead of the
     /// local one. Slower; used to check the local scan.
     pub full_scan: bool,
@@ -48,13 +50,28 @@ pub struct Board {
     // Scratch space for `fill_inside`, separate because a scan relies on `mark`.
     fill: Vec<u8>,
     fill_stack: Vec<u32>,
+    // Floods give up (as if open) beyond this many points; only lowered by
+    // `capture_preview_within`.
+    flood_limit: usize,
 }
 
-const RING: [(i32, i32); 8] = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
+const RING: [(i32, i32); 8] = [
+    (0, -1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+    (0, 1),
+    (-1, 1),
+    (-1, 0),
+    (-1, -1),
+];
 
 impl Board {
     pub fn new(w: usize, h: usize, capture_again: bool) -> Board {
-        assert!((3..=99).contains(&w) && (3..=99).contains(&h), "board sides must be from 3 to 99");
+        assert!(
+            (3..=99).contains(&w) && (3..=99).contains(&h),
+            "board sides must be from 3 to 99"
+        );
         let n = w * h;
         Board {
             w,
@@ -67,6 +84,7 @@ impl Board {
             free: n,
             over: false,
             move_count: 0,
+            last: [usize::MAX; 2],
             full_scan: false,
             mark: vec![0; n],
             stamp: 0,
@@ -74,6 +92,7 @@ impl Board {
             area: Vec::with_capacity(n),
             fill: vec![0; n],
             fill_stack: Vec::new(),
+            flood_limit: usize::MAX,
         }
     }
 
@@ -148,7 +167,7 @@ impl Board {
         self.stack.push(start as u32);
         while let Some(k) = self.stack.pop() {
             let k = k as usize;
-            if self.on_edge(k) {
+            if self.on_edge(k) || self.area.len() >= self.flood_limit {
                 return false;
             }
             self.area.push(k as u32);
@@ -224,7 +243,13 @@ impl Board {
                 if self.fill[a] & WALL != 0 && self.fill[b] & WALL != 0 {
                     // Both grid squares beside this line touch the area?
                     let low = a.min(b);
-                    let second = if a.abs_diff(b) == 1 { low.checked_sub(w) } else if low % w > 0 { Some(low - 1) } else { None };
+                    let second = if a.abs_diff(b) == 1 {
+                        low.checked_sub(w)
+                    } else if low % w > 0 {
+                        Some(low - 1)
+                    } else {
+                        None
+                    };
                     let fill = &self.fill;
                     let touches = |t: usize| {
                         [t, t + 1, t + w, t + w + 1].iter().any(|&c| {
@@ -233,7 +258,11 @@ impl Board {
                         })
                     };
                     // Squares off the board hold no point of the area.
-                    if low % w + 1 < w && low + w < fill.len() && touches(low) && second.is_some_and(touches) {
+                    if low % w + 1 < w
+                        && low + w < fill.len()
+                        && touches(low)
+                        && second.is_some_and(touches)
+                    {
                         continue;
                     }
                 }
@@ -333,7 +362,11 @@ impl Board {
             if x > 0 { Some(k - 1) } else { None },
             if x + 1 < self.w { Some(k + 1) } else { None },
             if y > 0 { Some(k - self.w) } else { None },
-            if y + 1 < self.h { Some(k + self.w) } else { None },
+            if y + 1 < self.h {
+                Some(k + self.w)
+            } else {
+                None
+            },
         ]
     }
 
@@ -437,6 +470,56 @@ impl Board {
         taken
     }
 
+    /// How many enemy dots would a dot of `p` at free point `i` capture? Counts
+    /// the enemy dots in the areas the dot would close (not dots nested deeper
+    /// inside their outer wall), so it is above 0 exactly when the move captures.
+    /// The board is left as it was.
+    pub fn capture_preview(&mut self, i: usize, p: Player) -> u32 {
+        if !self.is_free(i) {
+            return 0;
+        }
+        let (starts, count) = self.closing_starts(p, i);
+        if count == 0 {
+            return 0;
+        }
+        let q = other(p);
+        self.dots[i] = p;
+        let base = self.next_stamp();
+        let mut fresh = 0;
+        for (k, &s) in starts[..count].iter().enumerate() {
+            if self.mark[s] >= base {
+                continue;
+            }
+            let st = if k == 0 { base } else { self.next_stamp() };
+            self.mark[s] = st;
+            if self.flood_enclosed(p, s, base) {
+                for idx in 0..self.area.len() {
+                    let a = self.area[idx] as usize;
+                    if self.dots[a] == q && self.territory[a] != p {
+                        fresh += 1;
+                    }
+                }
+            }
+        }
+        self.dots[i] = 0;
+        fresh
+    }
+
+    /// `capture_preview` that only sees areas of at most `limit` points: cheap,
+    /// for random games; a larger capture is reported as none.
+    pub fn capture_preview_within(&mut self, i: usize, p: Player, limit: usize) -> u32 {
+        self.flood_limit = limit;
+        let r = self.capture_preview(i, p);
+        self.flood_limit = usize::MAX;
+        r
+    }
+
+    /// Is point `i` inside an area enclosed by `enemy`'s walls (a trap for the
+    /// other colour)? The board is left as it was.
+    pub fn in_trap_of(&mut self, enemy: Player, i: usize) -> bool {
+        self.enclosed_by(enemy, i)
+    }
+
     /// Is free point `i` (or the dot just put there) inside an area enclosed by
     /// `p`'s walls? Leaves the area in `self.area` when it is.
     fn enclosed_by(&mut self, p: Player, i: usize) -> bool {
@@ -473,11 +556,16 @@ impl Board {
         self.dots[i] = me;
         self.free -= 1;
         self.move_count += 1;
+        self.last = [i, self.last[0]];
 
         // The mover captures first. The new dot is a wall of the mover, so it is
         // never in the mover's own new territory; then it may have fallen into
         // an enemy trap.
-        let taken = if self.full_scan { self.resolve_full(me) } else { self.resolve_local(me, i) };
+        let taken = if self.full_scan {
+            self.resolve_full(me)
+        } else {
+            self.resolve_local(me, i)
+        };
         let mut trapped = false;
         if self.territory[i] == 0 && self.enclosed_by(them, i) {
             let got = self.capture_area(them);
@@ -491,6 +579,18 @@ impl Board {
             self.over = true;
         }
         Ok(MoveInfo { taken, trapped })
+    }
+
+    /// Set up a position: put a dot of `p` on free point `i` without resolving
+    /// captures or changing the turn. For positions with no capture pending.
+    pub fn put(&mut self, i: usize, p: Player) -> Result<(), String> {
+        if i >= self.len() || !self.is_free(i) || !(p == 1 || p == 2) {
+            return Err(format!("cannot put a dot at {}", i));
+        }
+        self.dots[i] = p;
+        self.free -= 1;
+        self.last = [i, self.last[0]];
+        Ok(())
     }
 
     /// Would the player to move capture something by playing at `i`?
@@ -554,7 +654,10 @@ impl Board {
         for i in 0..self.len() {
             s.push((b'0' + self.dots[i] * 3 + self.territory[i]) as char);
         }
-        s.push_str(&format!(" {} {} {} {}", self.turn, self.score[1], self.score[2], self.over as u8));
+        s.push_str(&format!(
+            " {} {} {} {}",
+            self.turn, self.score[1], self.score[2], self.over as u8
+        ));
         s
     }
 }

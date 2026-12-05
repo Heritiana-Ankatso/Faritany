@@ -6,6 +6,7 @@
 //! capture and moves into an enemy trap get prior wins or losses.
 
 use crate::board::{other, Board, Player};
+use crate::tactics::{solve, SolveConfig, Status};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
@@ -24,6 +25,16 @@ pub struct Config {
     pub expand_after: u32,
     pub max_nodes: usize,
     pub seed: u64,
+    /// Tactics, as bits: 1 random games answer captures near the last two
+    /// moves (take, else block); 2 the root runs the tactical solver for both
+    /// sides and favours its moves.
+    pub tactics: u32,
+    /// Root solver: attacker moves and node budget per side.
+    pub solver_moves: usize,
+    pub solver_nodes: u64,
+    /// Root solver tries the defender's counter-threats (`set counterthreats`;
+    /// off in the search, on in the `solve` command).
+    pub counter_threats: bool,
 }
 
 impl Default for Config {
@@ -39,6 +50,12 @@ impl Default for Config {
             expand_after: 4,
             max_nodes: 3_000_000,
             seed: 0x9e37_79b9_7f4a_7c15,
+            tactics: 2,
+            solver_moves: 3,
+            solver_nodes: 20_000,
+            // Measured: with counter-threat defences the root solver gave no
+            // significant gain (+21 Elo, 50 games); without them +147 and +168.
+            counter_threats: false,
         }
     }
 }
@@ -138,6 +155,8 @@ struct Tree {
     pool: Vec<usize>,
     amaf: Vec<u8>,
     root_player: Player,
+    /// Extra prior (visits, wins) for root moves, from the tactical solver.
+    root_prior: std::collections::HashMap<usize, (f32, f32)>,
 }
 
 impl Tree {
@@ -152,18 +171,24 @@ impl Tree {
         let first = self.nodes.len() as u32;
         for &i in &cands {
             let mut node = Node::new(i as u32, me);
-            let mine = b.captures_at(i, me);
+            let mine = b.capture_preview(i, me);
             if mine > 0 {
                 node.prior_n = 20.0;
                 node.prior_w = 20.0;
             } else {
-                let theirs = b.captures_at(i, them);
+                let theirs = b.capture_preview(i, them);
                 if theirs > 0 {
                     node.prior_n = 20.0;
                     node.prior_w = 18.0;
                 } else if b.in_enemy_enclosure(i) {
                     node.prior_n = 30.0;
                     node.prior_w = 0.0;
+                }
+            }
+            if idx == 0 {
+                if let Some(&(n, w)) = self.root_prior.get(&i) {
+                    node.prior_n += n;
+                    node.prior_w += w;
                 }
             }
             self.nodes.push(node);
@@ -182,7 +207,11 @@ impl Tree {
         for c in start..start + node.n_children as usize {
             let ch = &self.nodes[c];
             let n = ch.visits as f32 + ch.prior_n;
-            let q = if n > 0.0 { (ch.wins + ch.prior_w) / n } else { 0.5 };
+            let q = if n > 0.0 {
+                (ch.wins + ch.prior_w) / n
+            } else {
+                0.5
+            };
             let v = if ch.rave_n > 0.0 {
                 let rq = ch.rave_w / ch.rave_n;
                 let beta = ch.rave_n / (ch.rave_n + n + ch.rave_n * n / self.cfg.rave_k);
@@ -199,13 +228,71 @@ impl Tree {
         best
     }
 
+    /// A capture for the player to move near the last two moves, else a point
+    /// where the opponent would capture there (to block it).
+    fn urgent(&mut self, b: &mut Board) -> Option<usize> {
+        let me = b.turn;
+        let them = other(me);
+        let (w, h) = (b.w, b.h);
+        let mut take = (0, usize::MAX);
+        let mut block = (0, usize::MAX);
+        for &l in &b.last.clone() {
+            if l == usize::MAX {
+                continue;
+            }
+            let (x, y) = (l % w, l / w);
+            for yy in y.saturating_sub(1)..=(y + 1).min(h - 1) {
+                for xx in x.saturating_sub(1)..=(x + 1).min(w - 1) {
+                    let i = yy * w + xx;
+                    if !b.is_free(i) {
+                        continue;
+                    }
+                    if b.closing_starts(me, i).1 > 0 {
+                        let g = b.capture_preview_within(i, me, 12);
+                        if g > take.0 {
+                            take = (g, i);
+                        }
+                    }
+                    if take.0 == 0 && b.closing_starts(them, i).1 > 0 {
+                        let g = b.capture_preview_within(i, them, 12);
+                        if g > block.0 {
+                            block = (g, i);
+                        }
+                    }
+                }
+            }
+        }
+        if take.0 > 0 {
+            Some(take.1)
+        } else if block.0 > 0 {
+            Some(block.1)
+        } else {
+            None
+        }
+    }
+
     fn playout(&mut self, b: &mut Board) {
         let n = self.pool.len();
+        let tactical = self.cfg.tactics & 1 != 0;
+        let mut k = 0;
         // Fisher-Yates while playing.
-        for k in 0..n {
+        while k < n {
+            if b.over {
+                break;
+            }
+            if tactical {
+                if let Some(u) = self.urgent(b) {
+                    let p = b.turn;
+                    if b.play(u).is_ok() && self.amaf[u] == 0 {
+                        self.amaf[u] = p;
+                    }
+                    continue;
+                }
+            }
             let j = k + self.rng.below(n - k);
             self.pool.swap(k, j);
             let i = self.pool[k];
+            k += 1;
             if !b.is_legal(i) {
                 continue;
             }
@@ -293,7 +380,14 @@ pub struct SearchResult {
     pub top: Vec<(usize, u32, f32)>,
 }
 
-fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant>, max_playouts: u64) -> (Vec<(usize, u32, f32)>, u64) {
+fn search_thread(
+    root: &Board,
+    cfg: &Config,
+    seed: u64,
+    deadline: Option<Instant>,
+    max_playouts: u64,
+    root_prior: &std::collections::HashMap<usize, (f32, f32)>,
+) -> (Vec<(usize, u32, f32)>, u64) {
     let mut t = Tree {
         nodes: Vec::with_capacity(1 << 16),
         cfg: cfg.clone(),
@@ -301,6 +395,7 @@ fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant
         pool: candidates(root, cfg.playout_radius),
         amaf: vec![0; root.len()],
         root_player: root.turn,
+        root_prior: root_prior.clone(),
     };
     t.nodes.push(Node::new(u32::MAX, other(root.turn)));
     let mut count = 0u64;
@@ -323,7 +418,15 @@ fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant
     let stats = (start..start + r.n_children as usize)
         .map(|c| {
             let ch = &t.nodes[c];
-            (ch.mv as usize, ch.visits, if ch.visits > 0 { ch.wins / ch.visits as f32 } else { 0.0 })
+            (
+                ch.mv as usize,
+                ch.visits,
+                if ch.visits > 0 {
+                    ch.wins / ch.visits as f32
+                } else {
+                    0.0
+                },
+            )
         })
         .collect();
     (stats, count)
@@ -331,27 +434,78 @@ fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant
 
 pub fn search(root: &Board, cfg: &Config) -> SearchResult {
     if root.over {
-        return SearchResult { best: None, playouts: 0, top: vec![] };
+        return SearchResult {
+            best: None,
+            playouts: 0,
+            top: vec![],
+        };
     }
     let cands = candidates(root, cfg.radius);
     // An immediate capture that also leaves nothing to fear is not detected
     // here; the tree priors handle captures. Single legal move: play it.
     if cands.len() == 1 {
-        return SearchResult { best: Some(cands[0]), playouts: 0, top: vec![] };
+        return SearchResult {
+            best: Some(cands[0]),
+            playouts: 0,
+            top: vec![],
+        };
     }
     let start = Instant::now();
-    let deadline = if cfg.time_ms > 0 { Some(start + Duration::from_millis(cfg.time_ms)) } else { None };
+    let deadline = if cfg.time_ms > 0 {
+        Some(start + Duration::from_millis(cfg.time_ms))
+    } else {
+        None
+    };
+    let mut root_prior = std::collections::HashMap::new();
+    if cfg.tactics & 2 != 0 {
+        let me = root.turn;
+        let scfg = SolveConfig {
+            moves: cfg.solver_moves,
+            node_limit: cfg.solver_nodes,
+            counter_threats: cfg.counter_threats,
+            ..SolveConfig::default()
+        };
+        // What the opponent threatens: favour the points their win depends on.
+        let theirs = solve(root, other(me), &scfg);
+        if theirs.status == Status::Forced {
+            for &z in &theirs.zone {
+                root_prior.insert(z, (20.0, 17.0));
+            }
+        }
+        // A forced capture of our own: favour its first move.
+        let mine = solve(root, me, &scfg);
+        if mine.status == Status::Forced {
+            if let Some(m) = mine.line[0].at {
+                root_prior.insert(m, (40.0, 38.0));
+            }
+        }
+    }
+    let root_prior = &root_prior;
     let threads = cfg.threads.max(1);
-    let per_thread = if cfg.playouts > 0 { (cfg.playouts + threads as u64 - 1) / threads as u64 } else { 0 };
-    let per_thread = if per_thread == 0 && deadline.is_none() { 10_000 } else { per_thread };
+    let per_thread = if cfg.playouts > 0 {
+        (cfg.playouts + threads as u64 - 1) / threads as u64
+    } else {
+        0
+    };
+    let per_thread = if per_thread == 0 && deadline.is_none() {
+        10_000
+    } else {
+        per_thread
+    };
     let results: Vec<(Vec<(usize, u32, f32)>, u64)> = if threads == 1 {
-        vec![search_thread(root, cfg, cfg.seed, deadline, per_thread)]
+        vec![search_thread(
+            root, cfg, cfg.seed, deadline, per_thread, root_prior,
+        )]
     } else {
         std::thread::scope(|s| {
             let hs: Vec<_> = (0..threads)
                 .map(|k| {
-                    let seed = cfg.seed.wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-                    s.spawn(move || search_thread(root, cfg, seed, deadline, per_thread))
+                    let seed = cfg
+                        .seed
+                        .wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+                    s.spawn(move || {
+                        search_thread(root, cfg, seed, deadline, per_thread, root_prior)
+                    })
                 })
                 .collect();
             hs.into_iter().map(|h| h.join().unwrap()).collect()
@@ -371,8 +525,15 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         .filter(|&m| visits[m] > 0)
         .map(|m| (m, visits[m], wins[m] / visits[m] as f32))
         .collect();
-    top.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal)));
+    top.sort_by(|a, b| {
+        b.1.cmp(&a.1)
+            .then(b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal))
+    });
     let best = top.first().map(|t| t.0).or_else(|| cands.first().copied());
     top.truncate(5);
-    SearchResult { best, playouts: total, top }
+    SearchResult {
+        best,
+        playouts: total,
+        top,
+    }
 }
