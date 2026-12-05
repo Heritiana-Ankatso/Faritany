@@ -7,6 +7,7 @@
 
 use faritany_engine::board::{other, Board};
 use faritany_engine::search::{candidates, search, Config, Rng};
+use faritany_engine::tactics::{capture_points, describe, solve, straight_runs, SolveConfig};
 use std::io::{self, BufRead, Write};
 
 fn main() {
@@ -28,7 +29,13 @@ fn main() {
 }
 
 fn respond(out: &mut impl Write, ok: bool, text: &str) {
-    let _ = write!(out, "{}{}{}\n\n", if ok { "=" } else { "?" }, if text.is_empty() { "" } else { " " }, text);
+    let _ = write!(
+        out,
+        "{}{}{}\n\n",
+        if ok { "=" } else { "?" },
+        if text.is_empty() { "" } else { " " },
+        text
+    );
     let _ = out.flush();
 }
 
@@ -50,11 +57,19 @@ fn protocol() {
             "newgame" => match (num(1), num(2)) {
                 (Some(w), Some(h)) if (3..=99).contains(&w) && (3..=99).contains(&h) => {
                     let again = num(3).unwrap_or(0) == 1;
-                    let make = if num(4) == Some(1) { Board::with_cross } else { Board::new };
+                    let make = if num(4) == Some(1) {
+                        Board::with_cross
+                    } else {
+                        Board::new
+                    };
                     board = make(w as usize, h as usize, again);
                     respond(&mut out, true, "");
                 }
-                _ => respond(&mut out, false, "usage: newgame W H [again 0|1] [cross 0|1]"),
+                _ => respond(
+                    &mut out,
+                    false,
+                    "usage: newgame W H [again 0|1] [cross 0|1]",
+                ),
             },
             "play" => match (num(1), num(2)) {
                 (Some(x), Some(y)) => match board.index(x as usize, y as usize) {
@@ -118,9 +133,93 @@ fn protocol() {
                     }
                     _ => false,
                 };
-                respond(&mut out, ok, if ok { "" } else { "usage: set time|playouts|threads|seed|radius N" });
+                respond(
+                    &mut out,
+                    ok,
+                    if ok {
+                        ""
+                    } else {
+                        "usage: set time|playouts|threads|seed|radius N"
+                    },
+                );
             }
-            "score" => respond(&mut out, true, &format!("{} {}", board.score[1], board.score[2])),
+            "threats" => {
+                let mut parts_out = Vec::new();
+                for p in [1u8, 2] {
+                    let list: Vec<String> = capture_points(&mut board, p)
+                        .iter()
+                        .map(|c| {
+                            let (x, y) = board.xy(c.at);
+                            format!("{},{}:{}", x, y, c.dots)
+                        })
+                        .collect();
+                    parts_out.push(format!("{}: {}", p, list.join(" ")));
+                }
+                respond(&mut out, true, &parts_out.join("; "));
+            }
+            "solve" => {
+                // solve [moves N] [gain G] [target X Y] [for P] [nodes K]
+                let mut cfg = SolveConfig::default();
+                let mut attacker = board.turn;
+                let mut k = 1;
+                let mut ok = true;
+                while k < parts.len() {
+                    match (parts[k], num(k + 1)) {
+                        ("moves", Some(v)) if (1..=8).contains(&v) => cfg.moves = v as usize,
+                        ("gain", Some(v)) if v >= 1 => cfg.min_gain = v as i32,
+                        ("for", Some(v)) if v == 1 || v == 2 => attacker = v as u8,
+                        ("nodes", Some(v)) if v >= 1 => cfg.node_limit = v,
+                        ("target", Some(x)) => {
+                            match num(k + 2).and_then(|y| board.index(x as usize, y as usize)) {
+                                Some(i) => {
+                                    cfg.target = Some(i);
+                                    k += 1;
+                                }
+                                None => ok = false,
+                            }
+                        }
+                        _ => ok = false,
+                    }
+                    k += 2;
+                }
+                if !ok || board.over {
+                    respond(
+                        &mut out,
+                        false,
+                        "usage: solve [moves N] [gain G] [target X Y] [for 1|2] [nodes K]",
+                    );
+                } else {
+                    let s = solve(&board, attacker, &cfg);
+                    respond(&mut out, true, &describe(&board, &s));
+                }
+            }
+            "features" => match (num(1), num(2)) {
+                (Some(x), Some(y)) => match board.index(x as usize, y as usize) {
+                    Some(i) => {
+                        let enemy = if num(3) == Some(1) || num(3) == Some(2) {
+                            3 - num(3).unwrap() as u8
+                        } else {
+                            3 - board.turn
+                        };
+                        let r = straight_runs(&board, i, enemy);
+                        respond(
+                            &mut out,
+                            true,
+                            &format!(
+                                "along {:?} across {:?} group {}",
+                                r.along, r.across, r.group
+                            ),
+                        );
+                    }
+                    None => respond(&mut out, false, "off the board"),
+                },
+                _ => respond(&mut out, false, "usage: features X Y [for 1|2]"),
+            },
+            "score" => respond(
+                &mut out,
+                true,
+                &format!("{} {}", board.score[1], board.score[2]),
+            ),
             "turn" => respond(&mut out, true, &board.turn.to_string()),
             "showboard" => {
                 let pic = board.picture();
@@ -159,7 +258,11 @@ fn randgames(n: usize, seed: u64) {
             let r = rng.below(100);
             let mut pick = None;
             if r < 40 {
-                let caps: Vec<usize> = free.iter().copied().filter(|&i| b.captures_at(i, b.turn) > 0).collect();
+                let caps: Vec<usize> = free
+                    .iter()
+                    .copied()
+                    .filter(|&i| b.captures_at(i, b.turn) > 0)
+                    .collect();
                 if !caps.is_empty() {
                     pick = Some(caps[rng.below(caps.len())]);
                 }
@@ -167,7 +270,11 @@ fn randgames(n: usize, seed: u64) {
             if pick.is_none() && r < 55 {
                 // Walk into an enemy loop on purpose.
                 let mut bb = b.clone();
-                let traps: Vec<usize> = free.iter().copied().filter(|&i| bb.in_enemy_enclosure(i)).collect();
+                let traps: Vec<usize> = free
+                    .iter()
+                    .copied()
+                    .filter(|&i| bb.in_enemy_enclosure(i))
+                    .collect();
                 if !traps.is_empty() {
                     pick = Some(traps[rng.below(traps.len())]);
                 }
@@ -192,7 +299,10 @@ fn randgames(n: usize, seed: u64) {
         }
     }
     out.flush().unwrap();
-    eprintln!("{} games, {} moves, local scan equals full scan", n, checked);
+    eprintln!(
+        "{} games, {} moves, local scan equals full scan",
+        n, checked
+    );
     let _ = other(1);
 }
 
@@ -204,9 +314,18 @@ fn bench(w: usize, h: usize, ms: u64) {
         let i = c[rng.below(c.len())];
         b.play(i).unwrap();
     }
-    let cfg = Config { time_ms: ms, ..Config::default() };
+    let cfg = Config {
+        time_ms: ms,
+        ..Config::default()
+    };
     let t = std::time::Instant::now();
     let r = search(&b, &cfg);
     let el = t.elapsed().as_secs_f64();
-    println!("{} playouts in {:.2}s = {:.0}/s, best {:?}", r.playouts, el, r.playouts as f64 / el, r.best.map(|i| b.xy(i)));
+    println!(
+        "{} playouts in {:.2}s = {:.0}/s, best {:?}",
+        r.playouts,
+        el,
+        r.playouts as f64 / el,
+        r.best.map(|i| b.xy(i))
+    );
 }

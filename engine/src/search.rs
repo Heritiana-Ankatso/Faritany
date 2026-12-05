@@ -182,7 +182,11 @@ impl Tree {
         for c in start..start + node.n_children as usize {
             let ch = &self.nodes[c];
             let n = ch.visits as f32 + ch.prior_n;
-            let q = if n > 0.0 { (ch.wins + ch.prior_w) / n } else { 0.5 };
+            let q = if n > 0.0 {
+                (ch.wins + ch.prior_w) / n
+            } else {
+                0.5
+            };
             let v = if ch.rave_n > 0.0 {
                 let rq = ch.rave_w / ch.rave_n;
                 let beta = ch.rave_n / (ch.rave_n + n + ch.rave_n * n / self.cfg.rave_k);
@@ -293,7 +297,13 @@ pub struct SearchResult {
     pub top: Vec<(usize, u32, f32)>,
 }
 
-fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant>, max_playouts: u64) -> (Vec<(usize, u32, f32)>, u64) {
+fn search_thread(
+    root: &Board,
+    cfg: &Config,
+    seed: u64,
+    deadline: Option<Instant>,
+    max_playouts: u64,
+) -> (Vec<(usize, u32, f32)>, u64) {
     let mut t = Tree {
         nodes: Vec::with_capacity(1 << 16),
         cfg: cfg.clone(),
@@ -323,7 +333,15 @@ fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant
     let stats = (start..start + r.n_children as usize)
         .map(|c| {
             let ch = &t.nodes[c];
-            (ch.mv as usize, ch.visits, if ch.visits > 0 { ch.wins / ch.visits as f32 } else { 0.0 })
+            (
+                ch.mv as usize,
+                ch.visits,
+                if ch.visits > 0 {
+                    ch.wins / ch.visits as f32
+                } else {
+                    0.0
+                },
+            )
         })
         .collect();
     (stats, count)
@@ -331,26 +349,48 @@ fn search_thread(root: &Board, cfg: &Config, seed: u64, deadline: Option<Instant
 
 pub fn search(root: &Board, cfg: &Config) -> SearchResult {
     if root.over {
-        return SearchResult { best: None, playouts: 0, top: vec![] };
+        return SearchResult {
+            best: None,
+            playouts: 0,
+            top: vec![],
+        };
     }
     let cands = candidates(root, cfg.radius);
     // An immediate capture that also leaves nothing to fear is not detected
     // here; the tree priors handle captures. Single legal move: play it.
     if cands.len() == 1 {
-        return SearchResult { best: Some(cands[0]), playouts: 0, top: vec![] };
+        return SearchResult {
+            best: Some(cands[0]),
+            playouts: 0,
+            top: vec![],
+        };
     }
     let start = Instant::now();
-    let deadline = if cfg.time_ms > 0 { Some(start + Duration::from_millis(cfg.time_ms)) } else { None };
+    let deadline = if cfg.time_ms > 0 {
+        Some(start + Duration::from_millis(cfg.time_ms))
+    } else {
+        None
+    };
     let threads = cfg.threads.max(1);
-    let per_thread = if cfg.playouts > 0 { (cfg.playouts + threads as u64 - 1) / threads as u64 } else { 0 };
-    let per_thread = if per_thread == 0 && deadline.is_none() { 10_000 } else { per_thread };
+    let per_thread = if cfg.playouts > 0 {
+        (cfg.playouts + threads as u64 - 1) / threads as u64
+    } else {
+        0
+    };
+    let per_thread = if per_thread == 0 && deadline.is_none() {
+        10_000
+    } else {
+        per_thread
+    };
     let results: Vec<(Vec<(usize, u32, f32)>, u64)> = if threads == 1 {
         vec![search_thread(root, cfg, cfg.seed, deadline, per_thread)]
     } else {
         std::thread::scope(|s| {
             let hs: Vec<_> = (0..threads)
                 .map(|k| {
-                    let seed = cfg.seed.wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+                    let seed = cfg
+                        .seed
+                        .wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
                     s.spawn(move || search_thread(root, cfg, seed, deadline, per_thread))
                 })
                 .collect();
@@ -371,8 +411,15 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         .filter(|&m| visits[m] > 0)
         .map(|m| (m, visits[m], wins[m] / visits[m] as f32))
         .collect();
-    top.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal)));
+    top.sort_by(|a, b| {
+        b.1.cmp(&a.1)
+            .then(b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal))
+    });
     let best = top.first().map(|t| t.0).or_else(|| cands.first().copied());
     top.truncate(5);
-    SearchResult { best, playouts: total, top }
+    SearchResult {
+        best,
+        playouts: total,
+        top,
+    }
 }
