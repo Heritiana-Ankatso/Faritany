@@ -28,7 +28,7 @@ const rl = createInterface({ input: process.stdin });
 rl.on('line', (line) => {
   const p = line.split(' ');
   if (p[0] === 'G') {
-    g = newGame({ width: +p[1], height: +p[2], captureAgain: p[3] === '1' });
+    g = newGame({ width: +p[1], height: +p[2], captureAgain: p[3] === '1', start: p[4] === '1' ? 'cross' : 'empty' });
     header = line;
     history = [];
     games++;

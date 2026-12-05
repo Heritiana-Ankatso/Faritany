@@ -1,8 +1,10 @@
 # Tournament of 4-5 December 2026
 
 Game records of the first tournament (`runner.ts`, referee `packages/rules`). One JSON
-line per game; see `../README.md`. `resume.sh` is the exact command set used (paths of
-the machine it ran on).
+line per game; see `../README.md`.
+
+These games were played before the rule of 5 December 2026 that closes everything inside
+a captured area, so replaying a few of them under the current rules can differ.
 
 Conditions: alternation only, games to a full board, cross openings (each played twice
 with colours swapped), same time per move for both engines, no pondering. Draft and

@@ -105,3 +105,30 @@ fn recapture_frees() {
     assert_eq!(b.score[1], 4);
     assert_eq!(b.score[2], 0);
 }
+
+#[test]
+fn nested_loops_close_with_the_area() {
+    let rows = [
+        ".........", ".xxxxxxx.", ".x.....x.", ".x..x..x.", ".xox.x.x.", ".x..x..x.", ".x.....x.", ".xxx.xxx.", ".........",
+    ];
+    let mut b = board(&rows, 1, false);
+    mv(&mut b, 4, 7);
+    assert_eq!(b.score[1], 1);
+    for (x, y) in [(4, 4), (2, 2), (6, 6)] {
+        assert!(!b.is_free(b.index(x, y).unwrap()));
+    }
+}
+
+#[test]
+fn friendly_loop_sharing_the_wall_stays_open() {
+    let mut b = board(&[".......", "..x.x..", ".xox.x.", "..x.x..", "......."], 1, false);
+    mv(&mut b, 0, 0);
+    assert!(b.is_free(b.index(4, 2).unwrap()));
+}
+
+#[test]
+fn cross_start() {
+    let b = Board::with_cross(6, 6, false);
+    assert_eq!([b.dots[14], b.dots[15], b.dots[20], b.dots[21]], [1, 2, 2, 1]);
+    assert_eq!(b.free, 32);
+}

@@ -7,6 +7,8 @@ export interface Options {
   height: number;  // points down
   /** A move that captures earns another move. Off: turns always alternate. */
   captureAgain: boolean;
+  /** 'cross': four dots, two of each colour, are on the centre before play. */
+  start: 'empty' | 'cross';
 }
 
 export const SIZES = {
@@ -15,7 +17,7 @@ export const SIZES = {
   large: { width: 32, height: 39 },
 } as const;
 
-export const DEFAULT_OPTIONS: Options = { ...SIZES.medium, captureAgain: false };
+export const DEFAULT_OPTIONS: Options = { ...SIZES.medium, captureAgain: false, start: 'empty' };
 
 export interface Capture {
   owner: Player;
@@ -46,9 +48,15 @@ export function newGame(options: Partial<Options> = {}): Game {
     throw new Error('board sides must be whole numbers from 3 to 99');
   }
   const n = o.width * o.height;
+  const dots = new Uint8Array(n);
+  if (o.start === 'cross') {
+    const i = Math.floor((o.height - 2) / 2) * o.width + Math.floor((o.width - 2) / 2);
+    dots[i] = dots[i + o.width + 1] = 1;
+    dots[i + 1] = dots[i + o.width] = 2;
+  }
   return {
     options: o,
-    dots: new Uint8Array(n),
+    dots,
     territory: new Uint8Array(n),
     captures: [],
     turn: 1,
@@ -127,14 +135,66 @@ function enclosedAreas(g: Game, p: Player): number[][] {
   return areas;
 }
 
+/**
+ * Everything inside the outer wall of `area`: the area itself, plus any dots and
+ * loops nested within it. A loop that only shares part of the wall is outside.
+ *
+ * Walk in from around the area in straight steps without entering it. A step
+ * along the wall is blocked when the area touches both sides of that grid line.
+ */
+function insideWall(g: Game, area: readonly number[]): number[] {
+  const { width: w } = g.options;
+  const inside = new Set(area);
+  const wall = new Set<number>();
+  const xs = area.map((i) => i % w);
+  const ys = area.map((i) => Math.floor(i / w));
+  // An enclosed area never touches the edge, so the margin stays on the board.
+  const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1;
+  const y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
+  for (const i of area) for (const j of neighbours4(g, i)) if (!inside.has(j)) wall.add(j);
+
+  /** Does the grid square with top left corner `t` have a corner in the area? */
+  const touches = (t: number) => [t, t + 1, t + w, t + w + 1].some((i) => inside.has(i));
+  const blocked = (a: number, b: number) => {
+    if (!wall.has(a) || !wall.has(b)) return false;
+    const low = Math.min(a, b);
+    return touches(low) && touches(Math.abs(a - b) === 1 ? low - w : low - 1);
+  };
+
+  const outside = new Set<number>();
+  const queue: number[] = [];
+  const reach = (i: number) => {
+    if (!outside.has(i) && !inside.has(i)) {
+      outside.add(i);
+      queue.push(i);
+    }
+  };
+  for (let x = x0; x <= x1; x++) { reach(y0 * w + x); reach(y1 * w + x); }
+  for (let y = y0; y <= y1; y++) { reach(y * w + x0); reach(y * w + x1); }
+  for (let k = 0; k < queue.length; k++) {
+    const a = queue[k];
+    for (const b of neighbours4(g, a)) {
+      const x = b % w, y = Math.floor(b / w);
+      if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && !blocked(a, b)) reach(b);
+    }
+  }
+
+  const out: number[] = [];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) if (!outside.has(y * w + x)) out.push(y * w + x);
+  }
+  return out;
+}
+
 /** Capture every area of `p` that holds an enemy dot not already in `p`'s territory. */
 function resolve(g: Game, p: Player, only?: number): number {
   let taken = 0;
-  for (const points of enclosedAreas(g, p)) {
-    if (only !== undefined && !points.includes(only)) continue;
-    const fresh = points.filter((i) => g.dots[i] === other(p) && g.territory[i] !== p).length;
-    if (fresh === 0) continue; // empty loop: stays open, as a trap
-    taken += fresh;
+  const fresh = (i: number) => g.dots[i] === other(p) && g.territory[i] !== p;
+  for (const area of enclosedAreas(g, p)) {
+    if (only !== undefined && !area.includes(only)) continue;
+    if (!area.some(fresh)) continue; // empty loop: stays open, as a trap
+    const points = insideWall(g, area);
+    taken += points.filter(fresh).length;
     const inside = new Set(points);
     for (const i of points) g.territory[i] = p;
     // Older captures swallowed by this one disappear.

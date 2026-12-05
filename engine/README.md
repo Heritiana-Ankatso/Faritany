@@ -46,7 +46,7 @@ empty line. Points are `x y` from 0, `x` across and `y` down (point index
 | Command | Answer |
 | --- | --- |
 | `name`, `version` | engine name, version |
-| `newgame W H [again]` | new empty board; `again` 1 turns on *capturer plays again* |
+| `newgame W H [again] [cross]` | new board; `again` 1 turns on *capturer plays again*, `cross` 1 starts with the four crossed dots |
 | `play X Y` | plays a dot for the player to move, or `? illegal move` |
 | `bestmove` | searches and answers `= X Y` without playing it |
 | `genmove` | searches, plays the move and answers `= X Y` |

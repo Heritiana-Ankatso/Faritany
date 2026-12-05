@@ -50,10 +50,11 @@ fn protocol() {
             "newgame" => match (num(1), num(2)) {
                 (Some(w), Some(h)) if (3..=99).contains(&w) && (3..=99).contains(&h) => {
                     let again = num(3).unwrap_or(0) == 1;
-                    board = Board::new(w as usize, h as usize, again);
+                    let make = if num(4) == Some(1) { Board::with_cross } else { Board::new };
+                    board = make(w as usize, h as usize, again);
                     respond(&mut out, true, "");
                 }
-                _ => respond(&mut out, false, "usage: newgame W H [0|1]"),
+                _ => respond(&mut out, false, "usage: newgame W H [again 0|1] [cross 0|1]"),
             },
             "play" => match (num(1), num(2)) {
                 (Some(x), Some(y)) => match board.index(x as usize, y as usize) {
@@ -135,7 +136,7 @@ fn protocol() {
 }
 
 /// Random games for the cross-check, biased towards captures and traps.
-/// Output: `G w h again` then one `M i state` line per move, where state is
+/// Output: `G w h again cross` then one `M i state` line per move, where state is
 /// `Board::state_string`. Each move is also checked against the full scan.
 fn randgames(n: usize, seed: u64) {
     let mut rng = Rng::new(seed);
@@ -146,10 +147,12 @@ fn randgames(n: usize, seed: u64) {
         let w = 3 + rng.below(if big { 37 } else { 14 });
         let h = 3 + rng.below(if big { 37 } else { 14 });
         let again = rng.below(2) == 1;
-        let mut b = Board::new(w, h, again);
+        let cross = rng.below(2) == 1;
+        let make = if cross { Board::with_cross } else { Board::new };
+        let mut b = make(w, h, again);
         let mut full = b.clone();
         full.full_scan = true;
-        writeln!(out, "G {} {} {}", w, h, again as u8).unwrap();
+        writeln!(out, "G {} {} {} {}", w, h, again as u8, cross as u8).unwrap();
         let mut hist: Vec<usize> = Vec::new();
         while !b.over {
             let free: Vec<usize> = (0..b.len()).filter(|&i| b.is_free(i)).collect();

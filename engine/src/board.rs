@@ -45,6 +45,9 @@ pub struct Board {
     stamp: u32,
     stack: Vec<u32>,
     area: Vec<u32>,
+    // Scratch space for `fill_inside`, separate because a scan relies on `mark`.
+    fill: Vec<u8>,
+    fill_stack: Vec<u32>,
 }
 
 const RING: [(i32, i32); 8] = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
@@ -69,7 +72,20 @@ impl Board {
             stamp: 0,
             stack: Vec::with_capacity(n),
             area: Vec::with_capacity(n),
+            fill: vec![0; n],
+            fill_stack: Vec::new(),
         }
+    }
+
+    /// A board with the cross on the centre (TypeScript `start: 'cross'`).
+    pub fn with_cross(w: usize, h: usize, capture_again: bool) -> Board {
+        let mut b = Board::new(w, h, capture_again);
+        let i = (h - 2) / 2 * w + (w - 2) / 2;
+        for (j, p) in [(i, 1), (i + 1, 2), (i + w + 1, 1), (i + w, 2)] {
+            b.dots[j] = p;
+            b.free -= 1;
+        }
+        b
     }
 
     #[inline]
@@ -151,6 +167,90 @@ impl Board {
         true
     }
 
+    /// Grow the area in `self.area` to everything inside its outer wall
+    /// (TypeScript `insideWall`).
+    fn fill_inside(&mut self) {
+        const IN: u8 = 1;
+        const WALL: u8 = 2;
+        const OUT: u8 = 4;
+        let w = self.w;
+        let (mut x0, mut x1, mut y0, mut y1) = (w, 0, self.h, 0);
+        for &k in &self.area {
+            let (x, y) = (k as usize % w, k as usize / w);
+            x0 = x0.min(x);
+            x1 = x1.max(x);
+            y0 = y0.min(y);
+            y1 = y1.max(y);
+        }
+        // An enclosed area never touches the edge, so the margin is on the board.
+        let (x0, x1, y0, y1) = (x0 - 1, x1 + 1, y0 - 1, y1 + 1);
+        for y in y0..=y1 {
+            self.fill[y * w + x0..=y * w + x1].fill(0);
+        }
+        for &k in &self.area {
+            self.fill[k as usize] = IN;
+        }
+        for &k in &self.area {
+            let k = k as usize;
+            for j in [k - 1, k + 1, k - w, k + w] {
+                if self.fill[j] != IN {
+                    self.fill[j] = WALL;
+                }
+            }
+        }
+        self.fill_stack.clear();
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let i = y * w + x;
+                if (x == x0 || x == x1 || y == y0 || y == y1) && self.fill[i] != IN {
+                    self.fill[i] |= OUT;
+                    self.fill_stack.push(i as u32);
+                }
+            }
+        }
+        while let Some(a) = self.fill_stack.pop() {
+            let a = a as usize;
+            let (x, y) = (a % w, a / w);
+            let steps = [
+                (x > x0, a.wrapping_sub(1)),
+                (x < x1, a + 1),
+                (y > y0, a.wrapping_sub(w)),
+                (y < y1, a + w),
+            ];
+            for (ok, b) in steps {
+                if !ok || self.fill[b] & (IN | OUT) != 0 {
+                    continue;
+                }
+                if self.fill[a] & WALL != 0 && self.fill[b] & WALL != 0 {
+                    // Both grid squares beside this line touch the area?
+                    let low = a.min(b);
+                    let second = if a.abs_diff(b) == 1 { low.checked_sub(w) } else if low % w > 0 { Some(low - 1) } else { None };
+                    let fill = &self.fill;
+                    let touches = |t: usize| {
+                        [t, t + 1, t + w, t + w + 1].iter().any(|&c| {
+                            let (cx, cy) = (c % w, c / w);
+                            cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1 && fill[c] == IN
+                        })
+                    };
+                    // Squares off the board hold no point of the area.
+                    if low % w + 1 < w && low + w < fill.len() && touches(low) && second.is_some_and(touches) {
+                        continue;
+                    }
+                }
+                self.fill[b] |= OUT;
+                self.fill_stack.push(b as u32);
+            }
+        }
+        self.area.clear();
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                if self.fill[y * w + x] & OUT == 0 {
+                    self.area.push((y * w + x) as u32);
+                }
+            }
+        }
+    }
+
     /// Capture the area in `self.area` for `p` if it holds an enemy dot not
     /// already in `p`'s territory (TypeScript `resolve`, one area).
     fn capture_area(&mut self, p: Player) -> u32 {
@@ -165,11 +265,14 @@ impl Board {
         if fresh == 0 {
             return 0; // empty loop: stays open, as a trap
         }
+        self.fill_inside();
+        let mut fresh = 0;
         for idx in 0..self.area.len() {
             let k = self.area[idx] as usize;
             let d = self.dots[k];
             let t = self.territory[k];
             if d == q && t != p {
+                fresh += 1;
                 self.score[p as usize] += 1;
             }
             if d == p && t == q {
@@ -213,9 +316,11 @@ impl Board {
             if (self.mark[i] < st || self.mark[i] == 0) && !self.is_wall(p, i) {
                 let f = self.next_stamp();
                 self.mark[i] = f;
-                let enclosed = self.flood_enclosed(p, i, base);
-                assert!(enclosed, "full scan: area reaches the edge");
-                taken += self.capture_area(p);
+                // False only for an area inside one just captured: its dots are
+                // no longer walls, so the flood runs into marked points.
+                if self.flood_enclosed(p, i, base) {
+                    taken += self.capture_area(p);
+                }
             }
         }
         taken
