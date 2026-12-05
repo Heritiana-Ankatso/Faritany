@@ -143,15 +143,24 @@ const threads = Number(args.threads ?? 2);
 const errDir = args.logs ?? '.';
 
 class Draft implements Engine {
-  name = 'draft';
+  name: string;
   proc!: Proc;
   bin: string;
-  constructor(bin: string) {
+  /** Extra settings, "key=value,key=value", sent as `set key value`. */
+  opts: string;
+  constructor(name: string, bin: string, opts: string) {
+    this.name = name;
     this.bin = bin;
+    this.opts = opts;
   }
   async start() {
     this.proc = new Proc(this.bin, [], errDir, null);
     await this.proc.gtp(`set threads ${threads}`, 5000);
+    for (const kv of this.opts.split(',').filter((s) => s)) {
+      const [k, v] = kv.split('=');
+      const r = await this.proc.gtp(`set ${k} ${v}`, 5000);
+      if (!r.ok) throw new Error(`${this.name}: set ${k} ${v}: ${r.text}`);
+    }
   }
   async newGame(w: number, h: number) {
     await this.proc.gtp(`newgame ${w} ${h} 0`, 5000);
@@ -310,7 +319,9 @@ class KataGo implements Engine {
 }
 
 function makeEngine(name: string): Engine {
-  if (name === 'draft') return new Draft(resolve(args.draft ?? 'engine/target/release/faritany-engine'));
+  // Two builds or settings of our engine can meet: `draft` and `base`.
+  if (name === 'draft') return new Draft('draft', resolve(args.draft ?? 'engine/target/release/faritany-engine'), args['draft-opts'] ?? '');
+  if (name === 'base') return new Draft('base', resolve(args.base ?? args.draft ?? 'engine/target/release/faritany-engine'), args['base-opts'] ?? '');
   if (name === 'oppai') return new Oppai(resolve(args.oppai!));
   if (name === 'katago') return new KataGo(resolve(args.katago!), resolve(args['katago-model']!), resolve(args['katago-cfg'] ?? 'engine/match/katago_dots.cfg'), resolve(args['katago-home']!));
   throw new Error(`unknown engine ${name}`);
