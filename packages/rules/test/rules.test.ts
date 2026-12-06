@@ -73,7 +73,7 @@ describe('empty loops (traps)', () => {
 });
 
 describe('capturing back', () => {
-  it('frees dots when their captors are surrounded', () => {
+  it('keeps a captured dot with its captor when the captor is surrounded in turn', () => {
     // x at (3,3) is already held by the o diamond; x then surrounds the diamond.
     const rows = [
       '.......',
@@ -92,9 +92,8 @@ describe('capturing back', () => {
     g = move(g, 0, 0);
     g = move(g, 3, 5);
     expect(score(g, 1)).toBe(4);
-    expect(score(g, 2)).toBe(0);
-    expect(g.captures).toHaveLength(1);
-    expect(g.captures[0].owner).toBe(1);
+    expect(score(g, 2)).toBe(1); // the dot at (3,3) is gone for good
+    expect(g.territory[at(g, 3, 3)]).toBe(2);
   });
 });
 

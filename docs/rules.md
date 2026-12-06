@@ -22,6 +22,13 @@ Faritany ("territory") is played on squared paper by two players, Blue and Red.
    There is no automatic stop when only points inside traps are left: players keep filling.
 7. **Score.** The player holding more enemy dots wins; equal numbers are a draw.
 
+## Captured dots stay captured
+
+Decided by the project owner on 6 December 2026: a dot that has been captured stays
+captured for good. If its captor's walls are surrounded in turn, the surrounding player
+captures the captor's other dots, but not that one: it still counts for the player who
+captured it.
+
 ## Board sizes
 
 Small 13 × 13, medium 20 × 24 (default), exercise-book page 32 × 39 points.
@@ -44,6 +51,5 @@ how Faritany is played.
 | | Assumption |
 |---|---|
 | A1 | The edge of the board is not part of a wall. |
-| A2 | If captors are surrounded in turn, the dots they held are freed: they stop counting for the captors. They stay out of play. |
 | A3 | A dot caught in a trap does not give anyone an extra turn. |
 | A6 | Blue moves first. |
