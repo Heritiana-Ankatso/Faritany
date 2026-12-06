@@ -15,6 +15,9 @@
       <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" /></symbol>
       <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></symbol>
       <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="i-cap-prev" viewBox="0 0 24 24"><path d="M11 6 5 12l6 6" /><circle cx="16.5" cy="12" r="3.5" /></symbol>
+      <symbol id="i-cap-next" viewBox="0 0 24 24"><path d="m13 6 6 6-6 6" /><circle cx="7.5" cy="12" r="3.5" /></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></symbol>
       <symbol id="i-first" viewBox="0 0 24 24"><path d="M17 5l-7 7 7 7M7 5v14" /></symbol>
       <symbol id="i-last" viewBox="0 0 24 24"><path d="m7 5 7 7-7 7M17 5v14" /></symbol>
       <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></symbol>
@@ -100,9 +103,11 @@
       <div id="reviewbar" class="reviewbar" hidden>
         <div class="review-nav">
           <button id="rv-first" class="icon" data-label="first"><svg aria-hidden="true"><use href="#i-first" /></svg></button>
+          <button id="rv-cap-prev" class="icon" data-label="prevCapture"><svg aria-hidden="true"><use href="#i-cap-prev" /></svg></button>
           <button id="rv-prev" class="icon" data-label="back"><svg aria-hidden="true"><use href="#i-prev" /></svg></button>
           <input id="rv-range" type="range" min="0" value="0" step="1" data-label="review" />
           <button id="rv-next" class="icon" data-label="forward"><svg aria-hidden="true"><use href="#i-next" /></svg></button>
+          <button id="rv-cap-next" class="icon" data-label="nextCapture"><svg aria-hidden="true"><use href="#i-cap-next" /></svg></button>
           <button id="rv-last" class="icon" data-label="last"><svg aria-hidden="true"><use href="#i-last" /></svg></button>
         </div>
         <div class="review-actions">
@@ -113,6 +118,7 @@
       </div>
       <footer id="tools" class="tools">
         <button id="btn-undo" class="tool"><svg aria-hidden="true"><use href="#i-undo" /></svg><span data-t="undo"></span></button>
+        <button id="btn-hint" class="tool"><svg aria-hidden="true"><use href="#i-bulb" /></svg><span data-t="hint"></span></button>
         <button id="btn-review" class="tool"><svg aria-hidden="true"><use href="#i-eye" /></svg><span data-t="review"></span></button>
         <button id="btn-stop" class="tool"><svg aria-hidden="true"><use href="#i-flag" /></svg><span data-t="stop"></span></button>
         <button id="btn-new" class="tool"><svg aria-hidden="true"><use href="#i-plus-circle" /></svg><span data-t="newGame"></span></button>

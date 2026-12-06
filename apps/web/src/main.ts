@@ -1,6 +1,7 @@
 import {
   DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, score, winner,
 } from '@faritany/rules';
+import { captureMoves, nextCapture, previousCapture } from './capture-jump';
 import { type Choice, cancelSearch, chooseMove, warmUp } from './engine-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
 import { renderJumpLesson } from './jump-lesson';
@@ -61,6 +62,10 @@ let shownGame: Game = game;
 let thinking = false;
 /** A short message about the computer's answer to a request to stop, etc. */
 let notice = '';
+/** The position the engine is looking for a hint in, or null. */
+let hintBusy: Game | null = null;
+/** The last hint and the position it is for; shown only while that position is on the board. */
+let hint: { game: Game; move: number } | null = null;
 /** Moves played when the computer last proposed to stop. */
 let proposedAt = -100;
 const view = new View(canvas, () => shownGame);
@@ -125,6 +130,7 @@ function show(next: Screen): void {
   } else {
     cancelSearch();
     thinking = false;
+    hintBusy = null;
   }
 }
 
@@ -158,6 +164,7 @@ function renderPage(): void {
 // ---------------------------------------------------------------- game flow
 
 function update(next: Game, opts: { animate?: boolean } = {}): void {
+  stopHint();
   const before = game;
   game = next;
   review = null;
@@ -206,10 +213,14 @@ function refresh(): void {
     range.value = String(review);
     $('rv-label').textContent = t('reviewing', review!, game.moves.length);
     $<HTMLButtonElement>('rv-first').disabled = $<HTMLButtonElement>('rv-prev').disabled = review === 0;
+    $<HTMLButtonElement>('rv-cap-prev').disabled = previousCapture(capturesOfGame(), review!) === null;
+    $<HTMLButtonElement>('rv-cap-next').disabled = nextCapture(capturesOfGame(), review!) === null;
   }
   $<HTMLButtonElement>('btn-undo').disabled = game.moves.length === 0 || (vsComputer() && !game.moves.some((_, k) => moverAt(k) === setup.human));
   $<HTMLButtonElement>('btn-review').disabled = game.moves.length === 0;
   $<HTMLButtonElement>('btn-stop').disabled = game.over || (vsComputer() && thinking);
+  $<HTMLButtonElement>('btn-hint').disabled = !canHint();
+  view.hint = hint && hint.game === game && review === null ? hint.move : -1;
   view.marks = { lastMove: prefs.lastMove, coords: prefs.coords };
   view.draw();
 }
@@ -223,11 +234,16 @@ function statusText(): string {
     return vsComputer() ? t(isComputer(w) ? 'computerWins' : 'youWin') : t('wins', colourName(w));
   }
   if (view.pending >= 0) return t('tapAgain');
+  if (hintBusy === g) return t('hintLooking');
   if (notice) return notice;
   const asked = g.stopRequests[0];
   if (asked) {
     if (vsComputer() && isComputer(asked)) return t('compProposes');
     return t('wantsStop', playerName(asked), playerName((3 - asked) as Player));
+  }
+  if (hint && hint.game === g) {
+    const w = g.options.width;
+    return t('hintShown', `${(hint.move % w) + 1}-${Math.floor(hint.move / w) + 1}`);
   }
   if (thinking) return `${t('thinking', t('computer'))}…`;
   const again = g.options.captureAgain && g.moves.length >= 2 && moverAt(g.moves.length - 1) === g.turn;
@@ -283,6 +299,41 @@ async function think(): Promise<void> {
   }
   update(next);
   view.reveal(choice.move);
+}
+
+// ---------------------------------------------------------------- hint
+
+/** A hint can be asked for on the turn of a person, when nothing else is going on. */
+function canHint(): boolean {
+  return screen === 'play' && review === null && !game.over && !thinking && hintBusy === null && !isComputer(game.turn);
+}
+
+/**
+ * The engine's choice at the game's level for the player to move, shown as a mark on
+ * the board until the position changes. It changes nothing in the game.
+ */
+async function requestHint(): Promise<void> {
+  if (!canHint()) return;
+  const g = game;
+  hintBusy = g;
+  hint = null;
+  notice = '';
+  refresh();
+  const choice = await chooseMove(g, setup.level);
+  if (hintBusy !== g) return; // cancelled: a move, undo, review or leaving the game
+  hintBusy = null;
+  if (game !== g || review !== null) return refresh();
+  if (!choice || !isLegal(g, choice.move)) notice = t('hintFailed');
+  else hint = { game: g, move: choice.move };
+  refresh();
+  if (hint) view.reveal(hint.move);
+}
+
+/** Abandon a hint search in progress (its workers are needed, or its position is gone). */
+function stopHint(): void {
+  if (hintBusy === null) return;
+  hintBusy = null;
+  cancelSearch();
 }
 
 /** The result for the computer as it stands: 1 ahead, 0.5 level, 0 behind. */
@@ -355,9 +406,24 @@ function look(moves: number): void {
   refresh();
 }
 
+/** The review positions just after each capture of the current game (cached per game). */
+let capturesFor: { game: Game; at: number[] } | null = null;
+function capturesOfGame(): number[] {
+  if (capturesFor?.game !== game) capturesFor = { game, at: captureMoves(game.options, game.moves) };
+  return capturesFor.at;
+}
+
+/** Jump to the previous (-1) or next (+1) capture; does nothing when there is none. */
+function lookCapture(direction: -1 | 1): void {
+  if (review === null) return;
+  const to = direction < 0 ? previousCapture(capturesOfGame(), review) : nextCapture(capturesOfGame(), review);
+  if (to !== null) look(to);
+}
+
 function startReview(): void {
   cancelSearch();
   thinking = false;
+  hintBusy = null;
   look(game.moves.length);
 }
 
@@ -470,7 +536,10 @@ canvas.addEventListener('wheel', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (screen !== 'play' || document.querySelector('dialog[open]') || (e.target as HTMLElement).matches('input, textarea')) return;
-  if (e.key === 'ArrowLeft') {
+  if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (review === null) startReview();
+    lookCapture(e.key === 'ArrowLeft' ? -1 : 1);
+  } else if (e.key === 'ArrowLeft') {
     if (review === null) startReview();
     look((review ?? game.moves.length) - 1);
   } else if (e.key === 'ArrowRight' && review !== null) {
@@ -491,9 +560,12 @@ $('fit').addEventListener('click', () => view.fit());
 
 $('btn-undo').addEventListener('click', undo);
 $('btn-review').addEventListener('click', startReview);
+$('btn-hint').addEventListener('click', () => void requestHint());
 $('rv-first').addEventListener('click', () => look(0));
 $('rv-prev').addEventListener('click', () => look((review ?? 0) - 1));
 $('rv-next').addEventListener('click', () => look((review ?? 0) + 1));
+$('rv-cap-prev').addEventListener('click', () => lookCapture(-1));
+$('rv-cap-next').addEventListener('click', () => lookCapture(1));
 $('rv-last').addEventListener('click', () => look(game.moves.length));
 $('rv-range').addEventListener('input', () => look(Number($<HTMLInputElement>('rv-range').value)));
 $('rv-done').addEventListener('click', endReview);
@@ -586,6 +658,11 @@ function showApkOffer(): void {
 
 // ---------------------------------------------------------------- settings
 
+/** Settings show the release version (when this is a release build) and the build id. */
+function versionText(): string {
+  return import.meta.env.VITE_APP_VERSION ? t('versionBuild', APP_VERSION, BUILD) : t('version', BUILD);
+}
+
 const settingsDlg = $<HTMLDialogElement>('settings');
 const settingsForm = settingsDlg.querySelector('form')!;
 
@@ -596,7 +673,7 @@ function openSettings(): void {
   for (const k of ['coords', 'lastMove', 'sound'] as const) {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
-  $('version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
+  $('version').textContent = versionText();
   refreshHistory();
   settingsDlg.showModal();
 }
@@ -623,7 +700,7 @@ function translateAll(): void {
   translatePage();
   showApkOffer();
   for (const el of document.querySelectorAll<HTMLElement>('[data-w]')) el.textContent = t('points', el.dataset.w!, el.dataset.h!);
-  $('version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
+  $('version').textContent = versionText();
   describeLevel();
   refreshHistory();
   refreshHome();
