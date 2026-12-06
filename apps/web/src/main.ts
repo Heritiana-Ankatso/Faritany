@@ -7,6 +7,7 @@ import { renderJumpLesson } from './jump-lesson';
 import { renderLearn } from './learn';
 import { DEFAULT_LEVEL, LEVELS, LEVEL_KNOWS, LEVEL_PLAYOUTS } from './levels';
 import { type Prefs, applyTheme, loadPrefs, savePrefs } from './prefs';
+import { allGames, exportAll, keepGame, newGameId } from './history';
 import { RecordError, readRecord, writeRecord } from './record';
 import { playSound } from './sound';
 import { BUILD, applyUpdate, watchForUpdates } from './update';
@@ -29,6 +30,8 @@ interface Saved {
   setup: Setup;
   /** Requests to stop: (moves played before, player). */
   stops: [number, Player][];
+  /** Identity of the game in the history; absent for a game loaded from a record. */
+  id?: number | null;
 }
 
 const STORE = 'faritany.game';
@@ -44,6 +47,8 @@ const canvas = $<HTMLCanvasElement>('board');
 let prefs: Prefs = loadPrefs();
 let setup: Setup = loadSetup();
 let stops: [number, Player][] = [];
+/** Identity of the game in the history, or null when it is not to be kept there. */
+let gameId: number | null = null;
 let game: Game = loadGame();
 /** While looking back through the game: how many moves are shown. */
 let review: number | null = null;
@@ -71,6 +76,7 @@ function loadGame(): Game {
     const saved = JSON.parse(localStorage.getItem(STORE)!) as Saved;
     if (saved.setup) setup = saved.setup;
     stops = saved.stops ?? [];
+    gameId = saved.id === undefined ? newGameId() : saved.id;
     let g = replay(saved.options, saved.moves);
     for (const [at, p] of stops) if (at === g.moves.length) g = requestStop(g, p);
     return saved.over && !g.over ? { ...g, over: true } : g;
@@ -80,7 +86,8 @@ function loadGame(): Game {
 }
 
 function save(): void {
-  const saved: Saved = { options: game.options, moves: game.moves, over: game.over, setup, stops };
+  const saved: Saved = { options: game.options, moves: game.moves, over: game.over, setup, stops, id: gameId };
+  if (gameId !== null && game.moves.length > 0) keepGame(gameId, currentRecord(new Date(gameId)));
   try {
     localStorage.setItem(STORE, JSON.stringify(saved));
     localStorage.setItem(SETUP_STORE, JSON.stringify(setup));
@@ -388,6 +395,7 @@ function startGame(options: Options): void {
   notice = '';
   proposedAt = -100;
   stops = [];
+  gameId = newGameId();
   update(newGame(options), { animate: false });
   show('play');
 }
@@ -574,6 +582,7 @@ function openSettings(): void {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
   $('version').textContent = t('version', BUILD);
+  refreshHistory();
   settingsDlg.showModal();
 }
 
@@ -600,6 +609,7 @@ function translateAll(): void {
   for (const el of document.querySelectorAll<HTMLElement>('[data-w]')) el.textContent = t('points', el.dataset.w!, el.dataset.h!);
   $('version').textContent = t('version', BUILD);
   describeLevel();
+  refreshHistory();
   refreshHome();
   if (screen === 'learnpage') renderPage();
   refresh();
@@ -616,11 +626,11 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
 const recordDlg = $<HTMLDialogElement>('recorddlg');
 const recordText = $<HTMLTextAreaElement>('record-text');
 
-function currentRecord(): string {
+function currentRecord(started = new Date()): string {
   const names: { [k: string]: string } = vsComputer()
     ? { Blue: setup.human === 1 ? 'Player' : `Computer level ${setup.level}`, Red: setup.human === 2 ? 'Player' : `Computer level ${setup.level}` }
     : {};
-  return writeRecord(game, { ...names, Date: new Date().toISOString().slice(0, 10) }, stops);
+  return writeRecord(game, { ...names, Date: started.toISOString().slice(0, 10) }, stops);
 }
 
 function openRecord(): void {
@@ -659,6 +669,7 @@ $('rec-load').addEventListener('click', () => {
     cancelSearch();
     thinking = false;
     stops = record.stops;
+    gameId = null; // someone else's game, or one already in the history
     // A loaded game is looked at by two players on this device.
     setup = { ...setup, mode: 'local' };
     proposedAt = -100;
@@ -670,6 +681,32 @@ $('rec-load').addEventListener('click', () => {
   } catch (err) {
     $('record-error').textContent = err instanceof RecordError ? t(err.key, err.detail) : String(err);
   }
+});
+
+// ---------------------------------------------------------------- history export
+
+function refreshHistory(): void {
+  const n = allGames().length;
+  $('history-count').textContent = t('historyCount', n === 1 ? t('game1') : t('gameN', n));
+  for (const id of ['hist-save', 'hist-copy']) $<HTMLButtonElement>(id).disabled = n === 0;
+}
+$('hist-save').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([exportAll()], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `faritany-history-${new Date().toISOString().slice(0, 10)}.txt`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$('hist-copy').addEventListener('click', async () => {
+  const b = $('hist-copy');
+  try {
+    await navigator.clipboard.writeText(exportAll());
+    b.textContent = t('copied');
+  } catch {
+    b.textContent = t('copyFailed');
+  }
+  setTimeout(() => (b.textContent = t('copyAll')), 1500);
 });
 
 // ---------------------------------------------------------------- result and confirm

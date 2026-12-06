@@ -204,6 +204,14 @@
           <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
           <label><input type="radio" name="lang" value="fr" /><span lang="fr">Français</span></label>
         </fieldset>
+        <fieldset class="seg history">
+          <legend data-t="history"></legend>
+          <p class="muted small"><span id="history-count"></span> <span data-t="historyHelp"></span></p>
+          <div class="record-actions">
+            <button type="button" id="hist-save" data-t="exportAll"></button>
+            <button type="button" id="hist-copy" data-t="copyAll"></button>
+          </div>
+        </fieldset>
         <p id="version" class="muted small"></p>
         <menu class="actions"><button value="close" class="primary" data-t="close"></button></menu>
       </form>
