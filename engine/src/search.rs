@@ -7,6 +7,7 @@
 
 use crate::board::{other, Board, Player};
 use crate::clock::now_ms;
+use crate::net::Net;
 use crate::tactics::{solve, straight_runs, threat_moves, Solution, SolveConfig, Status};
 
 #[derive(Clone, Debug)]
@@ -48,6 +49,10 @@ pub struct Config {
     /// node budget for each.
     pub prepare_targets: usize,
     pub prepare_nodes: u64,
+    /// A trained policy network (`loadnet`): at the root, its probabilities
+    /// add an exploration bonus weighted by `net_weight`. None: no network.
+    pub net: Option<std::sync::Arc<Net>>,
+    pub net_weight: f32,
     /// This search is one of `share` parallel searches run elsewhere (the web
     /// app's workers), whose root statistics are merged as threads are: it
     /// plays its part of `playouts`.
@@ -79,6 +84,8 @@ impl Default for Config {
             prepare_targets: 6,
             prepare_nodes: 800,
             share: 1,
+            net: None,
+            net_weight: 0.1,
             // Measured: with counter-threat defences the root solver gave no
             // significant gain (+21 Elo, 50 games); without them +147 and +168.
             counter_threats: false,
@@ -255,6 +262,8 @@ struct Tree {
     root_player: Player,
     /// Extra prior (visits, wins) for root moves, from the tactical solver.
     root_prior: std::collections::HashMap<usize, (f32, f32)>,
+    /// The network's probability of every point at the root (empty: none).
+    root_policy: std::sync::Arc<Vec<f32>>,
 }
 
 impl Tree {
@@ -325,7 +334,11 @@ impl Tree {
         for c in start..start + node.n_children as usize {
             let ch = &self.nodes[c];
             let v = self.value(c, 0.0);
-            let u = v + self.cfg.uct_c * (ln / (ch.visits as f32 + 1.0)).sqrt();
+            let mut u = v + self.cfg.uct_c * (ln / (ch.visits as f32 + 1.0)).sqrt();
+            if idx == 0 && !self.root_policy.is_empty() {
+                u += self.cfg.net_weight * self.root_policy[ch.mv as usize] * (node.visits as f32).sqrt()
+                    / (ch.visits as f32 + 1.0);
+            }
             if u > best_v {
                 best_v = u;
                 best = c;
@@ -509,6 +522,7 @@ fn search_thread(
     deadline: Option<f64>,
     max_playouts: u64,
     root_prior: &std::collections::HashMap<usize, (f32, f32)>,
+    root_policy: &std::sync::Arc<Vec<f32>>,
 ) -> (Vec<RootMove>, u64) {
     let mut t = Tree {
         nodes: Vec::with_capacity(1 << 16),
@@ -518,6 +532,7 @@ fn search_thread(
         amaf: vec![0; root.len()],
         root_player: root.turn,
         root_prior: root_prior.clone(),
+        root_policy: root_policy.clone(),
     };
     t.nodes.push(Node::new(u32::MAX, other(root.turn)));
     let mut count = 0u64;
@@ -711,6 +726,8 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         }
     }
     let root_prior = &root_prior;
+    let root_policy = std::sync::Arc::new(cfg.net.as_ref().map_or(Vec::new(), |n| n.policy(root)));
+    let root_policy = &root_policy;
     // wasm32-unknown-unknown has no threads (spawning panics): one search there.
     let threads = if cfg!(target_arch = "wasm32") {
         1
@@ -730,14 +747,14 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
     };
     let results: Vec<(Vec<RootMove>, u64)> = if threads == 1 {
         vec![search_thread(
-            root, cfg, cfg.seed, deadline, per_thread, root_prior,
+            root, cfg, cfg.seed, deadline, per_thread, root_prior, root_policy,
         )]
     } else {
         parallel(threads, |k| {
             let seed = cfg
                 .seed
                 .wrapping_add((k as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-            search_thread(root, cfg, seed, deadline, per_thread, root_prior)
+            search_thread(root, cfg, seed, deadline, per_thread, root_prior, root_policy)
         })
     };
     let mut visits = vec![0u32; root.len()];

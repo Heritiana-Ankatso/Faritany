@@ -138,13 +138,46 @@ impl Engine {
                 _ => Reply::err("usage: levelinfo N"),
             },
             "rootstats" => Reply::ok(self.root.clone()),
+            // The policy network: kept until another is loaded, across `set level`.
+            "loadnet" => match parts.get(1).map(std::fs::read) {
+                Some(Ok(bytes)) => match crate::net::Net::parse(&bytes) {
+                    Ok(net) => {
+                        self.cfg.net = Some(std::sync::Arc::new(net));
+                        Reply::ok("")
+                    }
+                    Err(e) => Reply::err(e),
+                },
+                _ => Reply::err("usage: loadnet FILE"),
+            },
+            // netpolicy: the network's favourite points, `x,y:probability`.
+            "netpolicy" => match &self.cfg.net {
+                Some(net) => {
+                    let p = net.policy(board);
+                    let mut order: Vec<usize> = (0..p.len()).filter(|&i| p[i] > 0.0).collect();
+                    order.sort_by(|&a, &b| p[b].total_cmp(&p[a]));
+                    let words: Vec<String> = order
+                        .iter()
+                        .take(8)
+                        .map(|&i| format!("{},{}:{:.4}", i % board.w, i / board.w, p[i]))
+                        .collect();
+                    Reply::ok(words.join(" "))
+                }
+                None => Reply::err("no network loaded"),
+            },
             "set" => {
                 let cfg = &mut self.cfg;
                 let ok = match (parts.get(1).copied(), num(2)) {
                     (Some("level"), Some(v)) if (1..=crate::search::LEVELS as u64).contains(&v) => {
-                        let seed = cfg.seed;
+                        let (seed, net, weight) = (cfg.seed, cfg.net.take(), cfg.net_weight);
                         *cfg = Config::level(v as u32);
                         cfg.seed = seed;
+                        cfg.net = net;
+                        cfg.net_weight = weight;
+                        true
+                    }
+                    // In hundredths.
+                    (Some("netweight"), Some(v)) => {
+                        cfg.net_weight = v as f32 / 100.0;
                         true
                     }
                     (Some("share"), Some(v)) if v >= 1 => {
