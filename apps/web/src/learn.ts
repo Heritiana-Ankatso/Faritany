@@ -94,6 +94,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         text: [
           'When a wall surrounds at least one enemy dot, every enemy dot inside is captured.',
           'Nobody may play inside a captured area. Everything inside the wall is out of play, including the capturer’s own dots.',
+          'A captured dot stays captured for good: even if the capturer’s walls are later surrounded, that dot still counts for the player who captured it.',
         ],
         diagrams: [
           { d: CAPTURE_BEFORE, caption: 'Blue to play: the circled point closes the wall.' },
@@ -196,6 +197,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         text: [
           'Quand un mur entoure au moins un point adverse, tous les points adverses à l’intérieur sont capturés.',
           'Personne ne peut jouer dans une zone capturée. Tout ce qui est à l’intérieur du mur est hors jeu, y compris les points du joueur qui capture.',
+          'Un point capturé le reste pour de bon : même si les murs de celui qui a capturé sont ensuite encerclés, ce point compte toujours pour lui.',
         ],
         diagrams: [
           { d: CAPTURE_BEFORE, caption: 'Bleu joue : le point entouré ferme le mur.' },

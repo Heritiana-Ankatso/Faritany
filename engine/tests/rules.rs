@@ -105,7 +105,7 @@ fn turns_and_end() {
 }
 
 #[test]
-fn recapture_frees() {
+fn recapture_keeps_the_held_dot() {
     let mut b = board(
         &[
             ".......", "...x...", "..xox..", ".xo.ox.", "..xox..", ".......", ".......",
@@ -121,7 +121,8 @@ fn recapture_frees() {
     mv(&mut b, 0, 0);
     mv(&mut b, 3, 5);
     assert_eq!(b.score[1], 4);
-    assert_eq!(b.score[2], 0);
+    assert_eq!(b.score[2], 1); // the dot at (3,3) is gone for good
+    assert_eq!(b.territory[c], 2);
 }
 
 #[test]

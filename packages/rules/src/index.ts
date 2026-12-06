@@ -196,7 +196,12 @@ function resolve(g: Game, p: Player, only?: number): number {
     const points = insideWall(g, area);
     taken += points.filter(fresh).length;
     const inside = new Set(points);
-    for (const i of points) g.territory[i] = p;
+    for (const i of points) {
+      // A dot already captured stays with the player who captured it, even if that
+      // player's walls are surrounded in turn (decided 6 December 2026).
+      const captured = g.dots[i] === p && g.territory[i] === other(p);
+      if (!captured) g.territory[i] = p;
+    }
     // Older captures swallowed by this one disappear.
     g.captures = g.captures.filter((c) => !c.points.every((i) => inside.has(i)));
     g.captures.push({ owner: p, points });

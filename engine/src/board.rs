@@ -305,7 +305,7 @@ impl Board {
                 self.score[p as usize] += 1;
             }
             if d == p && t == q {
-                self.score[q as usize] -= 1; // freed: its captor no longer holds it
+                continue; // captured earlier: stays with its captor
             }
             if d == 0 && t == 0 {
                 self.free -= 1;

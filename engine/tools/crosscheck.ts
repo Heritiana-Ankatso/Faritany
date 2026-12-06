@@ -55,6 +55,6 @@ rl.on('line', (line) => {
   }
 });
 rl.on('close', () => {
-  console.log(`${games} games, ${moves} moves: ${captures} with a capture, ${traps} into a trap, ${freed} freeing held dots, ${swallowed} swallowing older captures; ${bad} mismatches`);
-  process.exit(bad ? 1 : 0);
+  console.log(`${games} games, ${moves} moves: ${captures} with a capture, ${traps} into a trap, ${freed} scores going down (must be 0), ${swallowed} swallowing older captures; ${bad} mismatches`);
+  process.exit(bad || freed ? 1 : 0);
 });
