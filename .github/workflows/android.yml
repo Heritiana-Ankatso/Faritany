@@ -1,5 +1,6 @@
 # Builds a test APK, downloadable from the run's artifacts. It is signed with the
-# build machine's debug key: installable for testing, not updatable in place.
+# build machine's debug key and installs beside the released app (id mg.faritany.app.test,
+# name "Faritany test"). Released APKs come from android-release.yml.
 name: Android test app
 
 on:
@@ -36,10 +37,50 @@ jobs:
       - name: Build the APK
         working-directory: apps/web/android
         env:
-          APP_VERSION_CODE: ${{ github.run_number }}
-          APP_VERSION_NAME: 0.1.${{ github.run_number }}-test
+          FARITANY_VERSION_CODE: ${{ github.run_number }}
+          FARITANY_VERSION_NAME: 0.1.${{ github.run_number }}
         run: ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Faritany-test-apk
           path: apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+
+  # Checks that the release key in the repository secrets still matches the pinned
+  # certificate (apps/web/android/signing.sha256). Secrets are not given to pull requests
+  # from forks: the job then says so and stops without failing. Nothing is uploaded.
+  release-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Release key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.FARITANY_KEYSTORE_B64 }}
+        run: |
+          if [[ -z "$KEYSTORE_B64" ]]; then
+            echo "::notice::No release key available to this run (fork pull request or key not made yet): check skipped"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/faritany.p12"
+          echo "available=true" >> "$GITHUB_OUTPUT"
+      - name: Compare the key with the pinned certificate
+        if: steps.key.outputs.available == 'true'
+        env:
+          FARITANY_KEYSTORE_PASSWORD: ${{ secrets.FARITANY_KEYSTORE_PASSWORD }}
+          FARITANY_KEY_ALIAS: ${{ secrets.FARITANY_KEY_ALIAS }}
+        run: |
+          pinned=$(grep -v '^#' apps/web/android/signing.sha256 | tr -d ' :\n' | tr '[:upper:]' '[:lower:]')
+          actual=$(keytool -list -v -storetype PKCS12 -keystore "$RUNNER_TEMP/faritany.p12" \
+                     -alias "$FARITANY_KEY_ALIAS" -storepass:env FARITANY_KEYSTORE_PASSWORD \
+                   | awk '/SHA256:/ {print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          echo "Release certificate SHA-256: $actual" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$pinned" == pending ]]; then
+            echo "::warning::signing.sha256 is still PENDING: pin check skipped (the release workflow refuses to publish until it is set)"
+          elif [[ "$pinned" != "$actual" ]]; then
+            echo "::error::The release key does not match apps/web/android/signing.sha256"
+            exit 1
+          fi
+      - name: Delete the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/faritany.p12"

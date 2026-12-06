@@ -10,9 +10,14 @@ import { type Prefs, applyTheme, loadPrefs, savePrefs } from './prefs';
 import { allGames, exportAll, keepGame, newGameId } from './history';
 import { RecordError, readRecord, writeRecord } from './record';
 import { playSound } from './sound';
+import { Capacitor } from '@capacitor/core';
 import { BUILD, applyUpdate, watchForUpdates } from './update';
+import { APP_VERSION, CHANNEL, type Release, checkForRelease } from './release';
 import { View } from './view';
 import './style.css';
+
+// Release APKs check GitHub Releases for a newer APK; the web version links to the APK.
+const nativeRelease = Capacitor.isNativePlatform() && CHANNEL === 'release';
 
 // ---------------------------------------------------------------- state
 
@@ -132,7 +137,7 @@ function refreshHome(): void {
     const who = vsComputer() ? t('computerLevel', setup.level) : t('vsHuman');
     $('continue-sub').textContent = `${t('continueSub', who, game.moves.length)} · ${o.width} × ${o.height}`;
   }
-  $('home-version').textContent = t('version', BUILD);
+  $('home-version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
 }
 
 let learnTab: 'howTo' | 'learn' = 'howTo';
@@ -569,6 +574,16 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-size]')) {
   el.dataset.h = h;
 }
 
+// ---------------------------------------------------------------- Android app
+
+let apkOffer: Release | null = null;
+$('android-app').hidden = Capacitor.isNativePlatform();
+
+function showApkOffer(): void {
+  $('apkbar').hidden = !apkOffer;
+  if (apkOffer) $('apk-text').textContent = t('newVersion', apkOffer.version);
+}
+
 // ---------------------------------------------------------------- settings
 
 const settingsDlg = $<HTMLDialogElement>('settings');
@@ -581,7 +596,7 @@ function openSettings(): void {
   for (const k of ['coords', 'lastMove', 'sound'] as const) {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
-  $('version').textContent = t('version', BUILD);
+  $('version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
   refreshHistory();
   settingsDlg.showModal();
 }
@@ -606,8 +621,9 @@ settingsForm.addEventListener('change', () => {
 
 function translateAll(): void {
   translatePage();
+  showApkOffer();
   for (const el of document.querySelectorAll<HTMLElement>('[data-w]')) el.textContent = t('points', el.dataset.w!, el.dataset.h!);
-  $('version').textContent = t('version', BUILD);
+  $('version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
   describeLevel();
   refreshHistory();
   refreshHome();
@@ -754,6 +770,10 @@ $('tab-howto').addEventListener('click', () => openLearn('howTo'));
 $('tab-learn').addEventListener('click', () => openLearn('learn'));
 
 $('update').addEventListener('click', () => void applyUpdate());
+$('apk-get').addEventListener('click', () => {
+  // Capacitor opens a link outside the app in the system browser, which downloads the APK.
+  if (apkOffer) location.href = apkOffer.url;
+});
 $('later').addEventListener('click', () => {
   $('updatebar').hidden = true;
 });
@@ -767,9 +787,20 @@ new ResizeObserver(() => {
   if (screen === 'play') view.resized();
 }).observe(canvas);
 show('home');
-watchForUpdates(() => {
-  $('updatebar').hidden = false;
-});
+if (nativeRelease) {
+  // The installed APK updates by downloading the next APK from GitHub Releases.
+  const check = async () => {
+    if (document.visibilityState !== 'visible') return;
+    apkOffer = await checkForRelease();
+    showApkOffer();
+  };
+  document.addEventListener('visibilitychange', () => void check());
+  void check();
+} else {
+  watchForUpdates(() => {
+    $('updatebar').hidden = false;
+  });
+}
 // The engine and its worker, fetched once so that they work offline.
 if ('requestIdleCallback' in window) requestIdleCallback(() => warmUp());
 else setTimeout(warmUp, 2000);

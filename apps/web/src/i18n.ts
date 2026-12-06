@@ -50,6 +50,7 @@ const en = {
   confirmAuto: 'On small squares', confirmAlways: 'Always', confirmNever: 'Never',
   language: 'Language', version: 'Version {0}', close: 'Close',
   updateReady: 'A new version is available.', update: 'Update', later: 'Later',
+  newVersion: 'New version {0} available', download: 'Download', androidApp: 'Android app',
   // Record
   recordHelp: 'Copy or save this game, or paste or open a record to load it. A move is column-row, counted from 1 at the top left; B and R say who plays.',
   history: 'All my games', historyCount: '{0} on this device.', game1: '1 game', gameN: '{0} games',
@@ -115,6 +116,7 @@ const fr: Record<Key, string> = {
   confirmAuto: 'Sur les petits carreaux', confirmAlways: 'Toujours', confirmNever: 'Jamais',
   language: 'Langue', version: 'Version {0}', close: 'Fermer',
   updateReady: 'Une nouvelle version est disponible.', update: 'Mettre à jour', later: 'Plus tard',
+  newVersion: 'Nouvelle version {0} disponible', download: 'Télécharger', androidApp: 'Application Android',
   recordHelp: 'Copiez ou enregistrez cette partie, ou collez ou ouvrez une feuille de partie pour la charger. Un coup s’écrit colonne-ligne, en comptant à partir de 1 en haut à gauche ; B (bleu) et R (rouge) disent qui joue.',
   history: 'Toutes mes parties', historyCount: '{0} sur cet appareil.', game1: '1 partie', gameN: '{0} parties',
   historyHelp: 'Chaque partie jouée ici est gardée dans l’application. Exportez-les toutes dans un seul fichier à envoyer ou à conserver.',
