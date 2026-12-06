@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Faritany</string>
+    <string name="title_activity_main">Faritany</string>
+    <string name="package_name">mg.faritany.app</string>
+    <string name="custom_url_scheme">mg.faritany.app</string>
+</resources>
