@@ -55,6 +55,7 @@ function open(id: string): void {
   for (const b of $('answers').children) b.classList.remove('chosen');
   view.fit();
   show();
+  void progress();
 }
 
 for (const c of CARDS) $('cards').append(new Option(c.title, c.id));
@@ -92,12 +93,36 @@ async function send(note: string, body: object): Promise<void> {
   const r = await fetch('/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
   $(note).textContent = r?.ok ? 'Saved.' : 'Not saved: is the app still running?';
 }
-$('save').onclick = () => {
+let answered = new Set<string>();
+/** The list of cards, each marked when it has an answer; says what is left. */
+async function progress(): Promise<void> {
+  answered = new Set(await fetch('/answered').then((r) => r.json()).catch(() => []));
+  const todo = $('todo');
+  todo.replaceChildren();
+  for (const c of CARDS) {
+    const b = document.createElement('button');
+    b.textContent = `${answered.has(c.id) ? '✓' : '○'} ${c.title}`;
+    b.classList.toggle('chosen', c.id === card.id);
+    b.onclick = () => open(c.id);
+    todo.append(b);
+  }
+  const left = CARDS.filter((c) => !answered.has(c.id)).length;
+  $('progress').textContent = left ? `${CARDS.length - left} of ${CARDS.length} cards answered, ${left} to go.` : 'All cards answered. Thank you!';
+}
+$('save').onclick = async () => {
+  if (!answer) return void ($('saved').textContent = 'Choose Yes, No or Not sure first.');
   const w = game.options.width;
-  void send('saved', {
+  await send('saved', {
     card: card.id, answer, comment: $<HTMLTextAreaElement>('comment').value,
     moves: game.moves.map((m): P => [m % w, Math.floor(m / w)]),
   });
+  await progress();
+  // On to the next card without an answer.
+  const next = CARDS.slice(CARDS.indexOf(card) + 1).concat(CARDS).find((c) => !answered.has(c.id));
+  if (next) {
+    open(next.id);
+    $('saved').textContent = 'Saved. Next question:';
+  }
 };
 
 // ---- the lesson, as a learner sees it
