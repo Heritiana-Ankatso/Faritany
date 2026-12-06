@@ -643,6 +643,9 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         // Weight of what the reading proves: it must not be drowned by the
         // random games of a long search (which misjudge forks).
         let sure = 40.0 + cfg.playouts as f32 / 50.0;
+        // The targeted readings (bit 32) stop after 40% of the move's time.
+        let stop32 = (cfg.time_ms > 0).then(|| started + 0.4 * cfg.time_ms as f64);
+        let late = || stop32.is_some_and(|t| now_ms() > t);
         // What the opponent threatens: favour the points their win depends on,
         // strongly those that stop it (checked by reading again after them).
         let mut theirs = solve(root, other(me), &scfg);
@@ -660,6 +663,9 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
                     .collect();
                 targets.sort_by_key(|&i| near(a, i));
                 for t in targets.into_iter().take(10) {
+                    if late() {
+                        break;
+                    }
                     let c = SolveConfig { target: Some(t), quiet: Some(2), moves: scfg.moves + 1, node_limit: scfg.node_limit.max(40_000), ..scfg.clone() };
                     let s = solve(root, other(me), &c);
                     if s.status == Status::Forced {
@@ -767,6 +773,9 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             }
             targets.sort();
             for (_, t) in targets.into_iter().take(16) {
+                if late() {
+                    break;
+                }
                 let c = SolveConfig { target: Some(t), quiet: Some(2), moves: scfg.moves + 1, node_limit: scfg.node_limit.max(40_000), ..scfg.clone() };
                 let s = solve(root, me, &c);
                 if s.status == Status::Forced {
