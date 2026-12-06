@@ -1,0 +1,15 @@
+215205 training and 11289 held-out positions, on cuda
+epoch 1: policy_loss 3.643 value_loss 0.350 top1 0.230 top5 0.509 winner 0.877
+epoch 2: policy_loss 3.563 value_loss 0.330 top1 0.275 top5 0.572 winner 0.882
+epoch 3: policy_loss 3.517 value_loss 0.448 top1 0.283 top5 0.585 winner 0.845
+epoch 4: policy_loss 3.499 value_loss 0.330 top1 0.272 top5 0.570 winner 0.881
+epoch 5: policy_loss 3.503 value_loss 0.339 top1 0.290 top5 0.573 winner 0.877
+epoch 6: policy_loss 3.488 value_loss 0.330 top1 0.274 top5 0.567 winner 0.881
+epoch 7: policy_loss 3.473 value_loss 0.299 top1 0.282 top5 0.573 winner 0.888
+epoch 8: policy_loss 3.468 value_loss 0.308 top1 0.290 top5 0.574 winner 0.888
+epoch 9: policy_loss 3.479 value_loss 0.364 top1 0.284 top5 0.552 winner 0.869
+epoch 10: policy_loss 3.454 value_loss 0.312 top1 0.291 top5 0.582 winner 0.886
+epoch 11: policy_loss 3.452 value_loss 0.288 top1 0.298 top5 0.577 winner 0.897
+epoch 12: policy_loss 3.455 value_loss 0.293 top1 0.296 top5 0.576 winner 0.897
+epoch 13: policy_loss 3.448 value_loss 0.295 top1 0.294 top5 0.575 winner 0.895
+epoch 14: policy_loss 3.453 value_loss 0.294 top1 0.292 top5 0.571 winner 0.896
