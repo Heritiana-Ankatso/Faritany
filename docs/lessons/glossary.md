@@ -32,6 +32,6 @@ Si l'adversaire est en avance, vous pouvez le rattraper par des menaces auxquell
 doit répondre : son compte ne bouge pas pendant que le vôtre diminue. (Il n'y a pas de
 mot particulier pour cela.)
 
-## Still to confirm / À confirmer
+## Shapes / Formes
 
-- Straight and skewed one-step n'aiza n'aiza.
+Straight and skewed *n'aiza n'aiza* (droit et décalé): see `naiza-shapes.md`.
