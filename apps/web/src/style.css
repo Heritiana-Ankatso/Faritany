@@ -159,6 +159,17 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .card.turn { border-color: var(--ink); box-shadow: var(--shadow); }
 .card.turn .ink-dot { animation: breathe 1.6s ease-in-out infinite; }
 .card.thinking .sub::after { content: ' …'; display: inline-block; animation: blink 1s steps(2) infinite; }
+/* Narrow phones: room for the names. The score keeps the player's colour, so the dot can go. */
+@media (max-width: 480px) {
+  .topbar { gap: 4px; padding: 6px 4px; }
+  .topbar button.icon { width: 40px; border-radius: 12px; }
+  .players { gap: 6px; }
+  .card { gap: 6px; padding: 6px 8px; }
+  .card .ink-dot { display: none; }
+  .card .score { font-size: 22px; }
+  .card .name { font-size: 14px; }
+  .card .sub { font-size: 11px; }
+}
 @keyframes breathe { 50% { transform: scale(1.35); } }
 @keyframes blink { 50% { opacity: 0.2; } }
 
