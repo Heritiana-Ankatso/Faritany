@@ -586,6 +586,11 @@ function showApkOffer(): void {
 
 // ---------------------------------------------------------------- settings
 
+/** Settings show the release version (when this is a release build) and the build id. */
+function versionText(): string {
+  return import.meta.env.VITE_APP_VERSION ? t('versionBuild', APP_VERSION, BUILD) : t('version', BUILD);
+}
+
 const settingsDlg = $<HTMLDialogElement>('settings');
 const settingsForm = settingsDlg.querySelector('form')!;
 
@@ -596,7 +601,7 @@ function openSettings(): void {
   for (const k of ['coords', 'lastMove', 'sound'] as const) {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
-  $('version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
+  $('version').textContent = versionText();
   refreshHistory();
   settingsDlg.showModal();
 }
@@ -623,7 +628,7 @@ function translateAll(): void {
   translatePage();
   showApkOffer();
   for (const el of document.querySelectorAll<HTMLElement>('[data-w]')) el.textContent = t('points', el.dataset.w!, el.dataset.h!);
-  $('version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
+  $('version').textContent = versionText();
   describeLevel();
   refreshHistory();
   refreshHome();

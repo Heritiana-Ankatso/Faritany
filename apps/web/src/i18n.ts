@@ -48,7 +48,7 @@ const en = {
   sound: 'Sound', soundHelp: 'A tap for each dot, a chime for a capture',
   confirmTap: 'Confirm each dot', confirmHelp: 'Tap a point twice to place a dot',
   confirmAuto: 'On small squares', confirmAlways: 'Always', confirmNever: 'Never',
-  language: 'Language', version: 'Version {0}', close: 'Close',
+  language: 'Language', version: 'Version {0}', versionBuild: 'Version {0} · build {1}', close: 'Close',
   updateReady: 'A new version is available.', update: 'Update', later: 'Later',
   newVersion: 'New version {0} available', download: 'Download', androidApp: 'Android app',
   // Record
@@ -114,7 +114,7 @@ const fr: Record<Key, string> = {
   sound: 'Son', soundHelp: 'Un petit bruit à chaque point, un carillon à chaque capture',
   confirmTap: 'Confirmer chaque point', confirmHelp: 'Toucher deux fois un point pour le poser',
   confirmAuto: 'Sur les petits carreaux', confirmAlways: 'Toujours', confirmNever: 'Jamais',
-  language: 'Langue', version: 'Version {0}', close: 'Fermer',
+  language: 'Langue', version: 'Version {0}', versionBuild: 'Version {0} · build {1}', close: 'Fermer',
   updateReady: 'Une nouvelle version est disponible.', update: 'Mettre à jour', later: 'Plus tard',
   newVersion: 'Nouvelle version {0} disponible', download: 'Télécharger', androidApp: 'Application Android',
   recordHelp: 'Copiez ou enregistrez cette partie, ou collez ou ouvrez une feuille de partie pour la charger. Un coup s’écrit colonne-ligne, en comptant à partir de 1 en haut à gauche ; B (bleu) et R (rouge) disent qui joue.',
