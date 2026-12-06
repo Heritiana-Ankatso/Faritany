@@ -10,6 +10,7 @@ cargo build --release
 cargo test --release
 ./target/release/faritany-engine            # text protocol on stdin/stdout
 ./target/release/faritany-engine bench 20 24 1000
+./target/release/faritany-engine levelbench 20 24 100   # time of each level mid-game
 ```
 
 ## Checking the rules against the TypeScript core
@@ -42,6 +43,52 @@ Monte Carlo tree search, UCT with RAVE (all moves as first):
   them; measured no better). 1 makes random games take a capture near the last two
   moves, else block one (five times slower, and no better in tests, so off). Results
   in `match/results-reading/README.md`.
+
+## Strength levels
+
+`set level N` (1 to 7) chooses a level. No level plays a random or deliberately bad
+move: a weaker level knows fewer patterns and thinks less, and always plays the best
+move it finds with what it has. Every level knows one-move captures and blocks and
+avoids walking into traps (tree priors). Table in `src/search.rs` (`LEVEL_TABLE`),
+tests on positions in `tests/levels.rs`, match results in `match/levels.md`.
+
+| Level | Knows, beyond one-move captures and blocks | Random games | Time cap | Searches |
+| --- | --- | --- | --- | --- |
+| 1 | nothing more | 300 | 1.5 s | 1 |
+| 2 | its own capture threats (*roa andro*) | 300 | 1.5 s | 1 |
+| 3 | as 2 | 1000 | 2.5 s | 1 |
+| 4 | reads forced captures of 2 own moves for both sides: incoming *n'aiza n'aiza* and *mampisafidy* | 1500 | 3.5 s | 1 |
+| 5 | reads 3 moves; nets a runner beside its wall with a cap or a jump of 1; checks its own break-ins | 3000 | 5 s | 2 |
+| 6 | reads 3 moves (more nodes); nets with jumps up to 2 | 7000 | 7 s | 3 |
+| 7 | reads 4 moves; nets with jumps up to 3 | 16000 | 9 s | 4 |
+
+- The number of random games sets the strength, so a level plays the same on a fast
+  and a slow device; the time cap only bounds the wait. The readings are not cut by the
+  cap, except the break-in checks, which stop after 40% of it.
+- Short searches (the most visited move has fewer than 16 visits) choose by estimated
+  value (results, priors and all-moves-as-first), not by visits, which would favour the
+  first points in board order.
+- A reading that proves something (our forced capture, a point that stops the
+  opponent's, a net) weighs 40 + games/50 visits, so a long search's random games do
+  not drown it.
+- Nets: the solver with quiet moves around the opponent's last dot when it is beside
+  one of our straight walls (a break-in or a runner); the quiet reach is the longest
+  jump. Break-in checks: before playing beside an enemy straight wall of 3 or more,
+  read whether the opponent nets that dot; at most 12 per move, longest walls first.
+- *Comparing andro* is not a separate piece of knowledge: the search weighs races only
+  through its readings and random games.
+
+## WebAssembly
+
+`wasm/faritany_engine.wasm` is the same engine for the web app (built with
+`wasm/build.sh`, needs the `wasm32-unknown-unknown` target). It is committed, so the
+app builds with Node alone; `wasm/source.sha256` records the sources it was built from
+and CI fails when they differ. wasm32-unknown-unknown has no clock (`Instant::now`
+panics) and no threads: the clock comes from JavaScript (`src/clock.rs`, import
+`env.now_ms`), and searches there run on one thread; the app runs a level's parallel
+searches in separate workers (`set share K`) and merges their `rootstats` as `search`
+merges threads. `wasm/faritany-engine.js` loads it; `node engine/wasm/smoke-test.mjs`
+checks it.
 
 ## Tactical reading (`src/tactics.rs`)
 
@@ -83,7 +130,12 @@ empty line. Points are `x y` from 0, `x` across and `y` down (point index
 | `play X Y` | plays a dot for the player to move, or `? illegal move` |
 | `bestmove` | searches and answers `= X Y` without playing it |
 | `genmove` | searches, plays the move and answers `= X Y` |
+| `set level N` | strength level 1 to 7 (resets the search settings) |
+| `levels`, `levelinfo N` | number of levels; what level N knows and its budget |
 | `set time MS` / `set playouts N` / `set threads N` / `set seed N` / `set radius N` | search settings |
+| `set share K` | this search is one of K run in parallel elsewhere: plays its part of the random games |
+| `lastsearch` | statistics of the last search (also on stderr) |
+| `rootstats` | every root move of the last search: `x,y:visits:win rate:estimated value` |
 | `set tactics N` / `set solvermoves N` / `set solvernodes N` / `set counterthreats 0 or 1` | tactics in the search (see above) |
 | `put X Y P`, `toplay P` | set up a position: a dot of player P (1 Blue, 2 Red) without resolving captures; who moves |
 | `threats` | `= 1: x,y:dots ...; 2: ...` capture points of both players |

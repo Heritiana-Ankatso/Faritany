@@ -20,7 +20,7 @@ node engine/match/show.ts results.jsonl 7 20       # game 7, a board every 20 mo
 - **Openings.** Each opening is the usual cross of four dots near the centre (position
   and orientation vary) plus one random dot for each player within 3 points. Opening
   `k` is played by games `2k` and `2k + 1` with colours swapped. Blue moves first.
-- **Turns.** Alternation only (the external engines do not know *capturer plays again*).
+- **Turns.** Alternation; `--again 1` plays with *capturer plays again* (our own engines only: the external engines do not know this rule).
 - **End.** A game ends when no free point is left (rule 6); there is no agreement to
   stop and no grounding.
 - **Time.** The same time per move for every engine; no pondering.

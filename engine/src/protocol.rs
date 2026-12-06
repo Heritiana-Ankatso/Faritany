@@ -1,0 +1,291 @@
+//! The text protocol (see engine/README.md), shared by the native program
+//! (stdin/stdout) and the WebAssembly build (`wasm.rs`).
+
+use crate::board::Board;
+use crate::search::{search, Config};
+use crate::tactics::{capture_points, describe, solve, straight_runs, SolveConfig};
+
+/// One engine: settings and the current board.
+pub struct Engine {
+    pub cfg: Config,
+    pub board: Board,
+    /// Statistics of the last search, for `lastsearch`.
+    last: String,
+    /// Every root move of the last search, for `rootstats`.
+    root: String,
+}
+
+/// The answer to one command.
+pub struct Reply {
+    pub ok: bool,
+    pub text: String,
+    /// The command was `quit`.
+    pub quit: bool,
+}
+
+impl Reply {
+    fn ok(text: impl Into<String>) -> Reply {
+        Reply { ok: true, text: text.into(), quit: false }
+    }
+    fn err(text: impl Into<String>) -> Reply {
+        Reply { ok: false, text: text.into(), quit: false }
+    }
+    /// `= text` or `? text`, then an empty line.
+    pub fn render(&self) -> String {
+        format!(
+            "{}{}{}\n\n",
+            if self.ok { "=" } else { "?" },
+            if self.text.is_empty() { "" } else { " " },
+            self.text
+        )
+    }
+}
+
+impl Default for Engine {
+    fn default() -> Engine {
+        Engine::new()
+    }
+}
+
+impl Engine {
+    pub fn new() -> Engine {
+        Engine {
+            cfg: Config::default(),
+            board: Board::new(20, 24, false),
+            last: String::new(),
+            root: String::new(),
+        }
+    }
+
+    /// Handle one command line. Blank lines give `None`.
+    pub fn handle(&mut self, line: &str) -> Option<Reply> {
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        if parts.is_empty() {
+            return None;
+        }
+        let num = |k: usize| parts.get(k).and_then(|s| s.parse::<u64>().ok());
+        let board = &mut self.board;
+        Some(match parts[0] {
+            "name" => Reply::ok("faritany-draft"),
+            "version" => Reply::ok(env!("CARGO_PKG_VERSION")),
+            "newgame" => match (num(1), num(2)) {
+                (Some(w), Some(h)) if (3..=99).contains(&w) && (3..=99).contains(&h) => {
+                    let again = num(3).unwrap_or(0) == 1;
+                    let make = if num(4) == Some(1) { Board::with_cross } else { Board::new };
+                    *board = make(w as usize, h as usize, again);
+                    Reply::ok("")
+                }
+                _ => Reply::err("usage: newgame W H [again 0|1] [cross 0|1]"),
+            },
+            "play" => match (num(1), num(2)) {
+                (Some(x), Some(y)) => match board.index(x as usize, y as usize) {
+                    Some(i) => match board.play(i) {
+                        Ok(_) => Reply::ok(""),
+                        Err(e) => Reply::err(e),
+                    },
+                    None => Reply::err("off the board"),
+                },
+                _ => Reply::err("usage: play X Y"),
+            },
+            "genmove" | "bestmove" => {
+                let apply = parts[0] == "genmove";
+                if board.over {
+                    return Some(Reply::err("game over"));
+                }
+                let r = search(board, &self.cfg);
+                match r.best {
+                    Some(i) => {
+                        let (x, y) = board.xy(i);
+                        if apply {
+                            let _ = board.play(i);
+                        }
+                        let info: Vec<String> = r
+                            .top
+                            .iter()
+                            .map(|&(m, v, w)| {
+                                let (mx, my) = board.xy(m);
+                                format!("{},{}:{}:{:.2}", mx, my, v, w)
+                            })
+                            .collect();
+                        self.last = format!("playouts {} top {}", r.playouts, info.join(" "));
+                        let root: Vec<String> = r
+                            .root
+                            .iter()
+                            .map(|&(m, v, w, e)| {
+                                let (mx, my) = board.xy(m);
+                                format!("{},{}:{}:{:.4}:{:.4}", mx, my, v, w, e)
+                            })
+                            .collect();
+                        self.root = format!("playouts {} moves {}", r.playouts, root.join(" "));
+                        #[cfg(not(target_arch = "wasm32"))]
+                        eprintln!("{}", self.last);
+                        Reply::ok(format!("{} {}", x, y))
+                    }
+                    None => Reply::err("no move"),
+                }
+            }
+            "lastsearch" => Reply::ok(self.last.clone()),
+            "levels" => Reply::ok(crate::search::LEVELS.to_string()),
+            "levelinfo" => match num(1) {
+                Some(n) if (1..=crate::search::LEVELS as u64).contains(&n) => {
+                    let l = crate::search::LEVEL_TABLE[n as usize - 1];
+                    let (net_moves, reach) = l.nets.unwrap_or((0, 0));
+                    Reply::ok(format!(
+                        "threats {} reads {} nets {} reach {} playouts {} time {} threads {}",
+                        l.threats as u8, l.reads, net_moves, reach, l.playouts, l.time_ms, l.threads
+                    ))
+                }
+                _ => Reply::err("usage: levelinfo N"),
+            },
+            "rootstats" => Reply::ok(self.root.clone()),
+            "set" => {
+                let cfg = &mut self.cfg;
+                let ok = match (parts.get(1).copied(), num(2)) {
+                    (Some("level"), Some(v)) if (1..=crate::search::LEVELS as u64).contains(&v) => {
+                        let seed = cfg.seed;
+                        *cfg = Config::level(v as u32);
+                        cfg.seed = seed;
+                        true
+                    }
+                    (Some("share"), Some(v)) if v >= 1 => {
+                        cfg.share = v as usize;
+                        true
+                    }
+                    (Some("time"), Some(v)) => {
+                        cfg.time_ms = v;
+                        true
+                    }
+                    (Some("playouts"), Some(v)) => {
+                        cfg.playouts = v;
+                        true
+                    }
+                    (Some("threads"), Some(v)) if v >= 1 => {
+                        cfg.threads = v as usize;
+                        true
+                    }
+                    (Some("seed"), Some(v)) => {
+                        cfg.seed = v;
+                        true
+                    }
+                    (Some("tactics"), Some(v)) => {
+                        cfg.tactics = v as u32;
+                        true
+                    }
+                    (Some("solvermoves"), Some(v)) if (1..=6).contains(&v) => {
+                        cfg.solver_moves = v as usize;
+                        true
+                    }
+                    (Some("counterthreats"), Some(v)) if v <= 1 => {
+                        cfg.counter_threats = v == 1;
+                        true
+                    }
+                    (Some("solvernodes"), Some(v)) => {
+                        cfg.solver_nodes = v;
+                        true
+                    }
+                    (Some("radius"), Some(v)) => {
+                        cfg.radius = v as usize;
+                        true
+                    }
+                    _ => false,
+                };
+                if ok {
+                    Reply::ok("")
+                } else {
+                    Reply::err(
+                        "usage: set level|time|playouts|threads|share|seed|radius|tactics|solvermoves|solvernodes N",
+                    )
+                }
+            }
+            "put" => match (num(1), num(2), num(3)) {
+                // put X Y P: set up a position (no capture is resolved)
+                (Some(x), Some(y), Some(p)) => match board.index(x as usize, y as usize) {
+                    Some(i) => match board.put(i, p as u8) {
+                        Ok(()) => Reply::ok(""),
+                        Err(e) => Reply::err(e),
+                    },
+                    None => Reply::err("off the board"),
+                },
+                _ => Reply::err("usage: put X Y 1|2"),
+            },
+            "toplay" => match num(1) {
+                Some(p) if p == 1 || p == 2 => {
+                    board.turn = p as u8;
+                    Reply::ok("")
+                }
+                _ => Reply::err("usage: toplay 1|2"),
+            },
+            "threats" => {
+                let mut parts_out = Vec::new();
+                for p in [1u8, 2] {
+                    let list: Vec<String> = capture_points(board, p)
+                        .iter()
+                        .map(|c| {
+                            let (x, y) = board.xy(c.at);
+                            format!("{},{}:{}", x, y, c.dots)
+                        })
+                        .collect();
+                    parts_out.push(format!("{}: {}", p, list.join(" ")));
+                }
+                Reply::ok(parts_out.join("; "))
+            }
+            "solve" => {
+                // solve [moves N] [gain G] [target X Y] [for P] [nodes K] [quiet R] [answer 0|1] [wide R]
+                let mut cfg = SolveConfig::default();
+                let mut attacker = board.turn;
+                let mut k = 1;
+                let mut ok = true;
+                while k < parts.len() {
+                    match (parts[k], num(k + 1)) {
+                        ("moves", Some(v)) if (1..=8).contains(&v) => cfg.moves = v as usize,
+                        ("gain", Some(v)) if v >= 1 => cfg.min_gain = v as i32,
+                        ("for", Some(v)) if v == 1 || v == 2 => attacker = v as u8,
+                        ("nodes", Some(v)) if v >= 1 => cfg.node_limit = v,
+                        ("quiet", Some(v)) if v <= 8 => cfg.quiet = Some(v as usize),
+                        ("answer", Some(v)) if v <= 1 => cfg.defender_first = v == 1,
+                        ("wide", Some(v)) if v <= 10 => cfg.wide = Some(v as usize),
+                        ("target", Some(x)) => {
+                            match num(k + 2).and_then(|y| board.index(x as usize, y as usize)) {
+                                Some(i) => {
+                                    cfg.target = Some(i);
+                                    k += 1;
+                                }
+                                None => ok = false,
+                            }
+                        }
+                        _ => ok = false,
+                    }
+                    k += 2;
+                }
+                if !ok || board.over {
+                    Reply::err(
+                        "usage: solve [moves N] [gain G] [target X Y] [for 1|2] [nodes K] [quiet R] [answer 0|1] [wide R]",
+                    )
+                } else {
+                    let s = solve(board, attacker, &cfg);
+                    Reply::ok(describe(board, &s))
+                }
+            }
+            "features" => match (num(1), num(2)) {
+                (Some(x), Some(y)) => match board.index(x as usize, y as usize) {
+                    Some(i) => {
+                        let enemy = if num(3) == Some(1) || num(3) == Some(2) {
+                            3 - num(3).unwrap() as u8
+                        } else {
+                            3 - board.turn
+                        };
+                        let r = straight_runs(board, i, enemy);
+                        Reply::ok(format!("along {:?} across {:?} group {}", r.along, r.across, r.group))
+                    }
+                    None => Reply::err("off the board"),
+                },
+                _ => Reply::err("usage: features X Y [for 1|2]"),
+            },
+            "score" => Reply::ok(format!("{} {}", board.score[1], board.score[2])),
+            "turn" => Reply::ok(board.turn.to_string()),
+            "showboard" => Reply::ok(format!("\n{}", board.picture().trim_end())),
+            "quit" => Reply { ok: true, text: String::new(), quit: true },
+            _ => Reply::err("unknown command"),
+        })
+    }
+}

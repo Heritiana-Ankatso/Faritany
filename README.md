@@ -10,9 +10,9 @@ The rules are in [docs/rules.md](docs/rules.md).
 | Folder | What it is |
 | --- | --- |
 | `packages/rules` | TypeScript rules core: moves, walls, captures, traps, score. No dependencies. |
-| `apps/web` | The app for browsers: two players on one device. |
+| `apps/web` | The app for browsers: play the computer (levels 1 to 7) or two players on one device. |
 
-Planned next: a computer opponent with strength levels, and the Android app.
+Planned next: a stronger computer opponent, lessons, and the Android app.
 
 ## Developing
 

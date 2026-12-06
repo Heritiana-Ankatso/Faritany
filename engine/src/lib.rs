@@ -1,4 +1,8 @@
 //! Faritany engine, first draft: rules (`board`) and search (`search`).
 pub mod board;
+pub mod clock;
+pub mod protocol;
 pub mod search;
 pub mod tactics;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;

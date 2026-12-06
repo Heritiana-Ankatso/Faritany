@@ -1,9 +1,19 @@
-// Draws the board as a squared page and maps between screen and board points.
+// Draws the board as a squared exercise-book page and maps between screen and
+// board points. Colours come from CSS variables, so the themes live in style.css.
 import type { Game } from '@faritany/rules';
 
-const INK = ['', '#1e46b4', '#c0262c'];
-const WASH = ['', 'rgba(30,70,180,0.18)', 'rgba(192,38,44,0.18)'];
-const MAX_STEP = 64;
+const MAX_STEP = 72;
+const POP_MS = 220;
+
+interface Ink {
+  paper: string; grid: string; margin: string; edge: string; label: string; mark: string;
+  ink: [string, string, string]; wash: [string, string, string];
+}
+
+export interface Marks {
+  lastMove: boolean;
+  coords: boolean;
+}
 
 export class View {
   /** CSS pixels between two neighbouring points. */
@@ -13,15 +23,46 @@ export class View {
   private oy = 0;
   /** Point awaiting a second tap, or -1. */
   pending = -1;
+  /** Point under the mouse, or -1. */
+  hover = -1;
+  /** Points circled in the colour of the player to move (diagrams). */
+  rings: number[] = [];
+  marks: Marks = { lastMove: true, coords: false };
+  private ink!: Ink;
+  /** Animation of the newest dot and the captures it made. */
+  private popAt = 0;
+  private popPoint = -1;
+  private popCaptures = 0;
+  private frame = 0;
 
-  constructor(private canvas: HTMLCanvasElement, private game: () => Game) {}
+  constructor(private canvas: HTMLCanvasElement, private game: () => Game) {
+    this.readInk();
+  }
+
+  /** Read the theme's colours again (after a theme change). */
+  readInk(): void {
+    const css = getComputedStyle(document.documentElement);
+    const v = (name: string) => css.getPropertyValue(name).trim();
+    this.ink = {
+      paper: v('--paper'), grid: v('--grid'), margin: v('--margin'), edge: v('--page-edge'),
+      label: v('--label'), mark: v('--mark'),
+      ink: ['', v('--blue'), v('--red')], wash: ['', v('--blue-wash'), v('--red-wash')],
+    };
+  }
 
   private get cols() { return this.game().options.width; }
   private get rows() { return this.game().options.height; }
+  /** Room for coordinates around the page, in steps. */
+  private get pad() { return this.marks.coords ? 1.6 : 1; }
 
   private fitStep(): number {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    return Math.min(w / (this.cols + 1), h / (this.rows + 1), MAX_STEP);
+    return Math.min(w / (this.cols - 1 + 2 * this.pad), h / (this.rows - 1 + 2 * this.pad), MAX_STEP);
+  }
+
+  /** True when the whole page is on screen. */
+  get fitted(): boolean {
+    return this.step <= this.fitStep() + 0.01;
   }
 
   fit(): void {
@@ -30,6 +71,15 @@ export class View {
     this.oy = (this.canvas.clientHeight - (this.rows - 1) * this.step) / 2;
     this.draw();
   }
+
+  /** After the canvas changed size: fit again if the whole page was shown, else keep the zoom. */
+  resized(): void {
+    if (this.wasFitted) this.fit();
+    else this.transform(0, 0, 1);
+  }
+
+  /** The whole page was shown at the last draw. */
+  private wasFitted = true;
 
   /** Scale by `factor` keeping the screen point (x, y) still, then shift by (dx, dy). */
   transform(x: number, y: number, factor: number, dx = 0, dy = 0): void {
@@ -42,11 +92,34 @@ export class View {
     this.draw();
   }
 
-  /** Keep at least the middle of the screen on the page. */
+  /** Zoom in or out around the centre of the screen. */
+  zoom(factor: number): void {
+    this.transform(this.canvas.clientWidth / 2, this.canvas.clientHeight / 2, factor);
+  }
+
+  /** Keep the page on screen: centred when smaller than the screen, else no gap at its edges. */
   private clamp(): void {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    this.ox = Math.min(w / 2, Math.max(w / 2 - (this.cols - 1) * this.step, this.ox));
-    this.oy = Math.min(h / 2, Math.max(h / 2 - (this.rows - 1) * this.step, this.oy));
+    const m = this.pad * this.step;
+    const fitAxis = (o: number, n: number, size: number) => {
+      const page = (n - 1) * this.step + 2 * m;
+      if (page <= size) return (size - (n - 1) * this.step) / 2;
+      return Math.min(m, Math.max(size - m - (n - 1) * this.step, o));
+    };
+    this.ox = fitAxis(this.ox, this.cols, w);
+    this.oy = fitAxis(this.oy, this.rows, h);
+  }
+
+  /** Bring point `i` into view if it is near or past an edge of the screen. */
+  reveal(i: number): void {
+    const [x, y] = this.xy(i);
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    const m = this.step * 2;
+    let dx = 0;
+    let dy = 0;
+    if (x < m) dx = m - x; else if (x > w - m) dx = w - m - x;
+    if (y < m) dy = m - y; else if (y > h - m) dy = h - m - y;
+    if (dx || dy) this.transform(0, 0, 1, dx, dy);
   }
 
   get spacing(): number { return this.step; }
@@ -63,62 +136,144 @@ export class View {
     return [this.ox + c * this.step, this.oy + ((i - c) / this.cols) * this.step];
   }
 
+  /** Animate the newest dot (and its captures, if any). */
+  pop(point: number, captured: boolean): void {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.popAt = performance.now();
+    this.popPoint = point;
+    this.popCaptures = captured ? 1 : 0;
+    cancelAnimationFrame(this.frame);
+    const tick = () => {
+      this.draw();
+      if (performance.now() - this.popAt < POP_MS) this.frame = requestAnimationFrame(tick);
+    };
+    this.frame = requestAnimationFrame(tick);
+  }
+
   draw(): void {
     const canvas = this.canvas;
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
     const ctx = canvas.getContext('2d')!;
-    ctx.scale(dpr, dpr);
-
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.wasFitted = this.fitted;
+    ctx.clearRect(0, 0, w, h);
+    const ink = this.ink;
+    const g = this.game();
     const s = this.step;
     const right = this.ox + (this.cols - 1) * s;
     const bottom = this.oy + (this.rows - 1) * s;
-    ctx.fillStyle = '#fdfcf7';
-    ctx.fillRect(this.ox - s / 2, this.oy - s / 2, right - this.ox + s, bottom - this.oy + s);
-    ctx.strokeStyle = '#b9cbe0';
+    const m = this.pad * s;
+    const t = Math.min(1, (performance.now() - this.popAt) / POP_MS);
+    const easing = 1 - (1 - t) ** 3;
+
+    // The page, its squares and the red margin line of an exercise book.
+    ctx.fillStyle = ink.paper;
+    ctx.shadowColor = ink.edge;
+    ctx.shadowBlur = 12;
+    ctx.fillRect(this.ox - m, this.oy - m, right - this.ox + 2 * m, bottom - this.oy + 2 * m);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = ink.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let c = 0; c < this.cols; c++) {
-      ctx.moveTo(this.ox + c * s, this.oy);
-      ctx.lineTo(this.ox + c * s, bottom);
+      const x = Math.round(this.ox + c * s) + 0.5;
+      ctx.moveTo(x, this.oy - m);
+      ctx.lineTo(x, bottom + m);
     }
     for (let r = 0; r < this.rows; r++) {
-      ctx.moveTo(this.ox, this.oy + r * s);
-      ctx.lineTo(right, this.oy + r * s);
+      const y = Math.round(this.oy + r * s) + 0.5;
+      ctx.moveTo(this.ox - m, y);
+      ctx.lineTo(right + m, y);
     }
     ctx.stroke();
+    ctx.strokeStyle = ink.margin;
+    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.beginPath();
+    const mx = this.ox - m * 0.55;
+    ctx.moveTo(mx, this.oy - m);
+    ctx.lineTo(mx, bottom + m);
+    ctx.stroke();
 
-    const g = this.game();
-    for (const capture of g.captures) this.drawCapture(ctx, capture.points, capture.owner);
+    if (this.marks.coords) this.drawCoords(ctx);
 
-    const radius = Math.max(2, s * 0.22);
-    const dot = (i: number) => {
+    const captures = g.captures;
+    captures.forEach((capture, k) => {
+      const fresh = this.popCaptures && k === captures.length - 1 && t < 1;
+      ctx.globalAlpha = fresh ? easing : 1;
+      this.drawCapture(ctx, capture.points, capture.owner);
+      ctx.globalAlpha = 1;
+    });
+
+    const radius = Math.max(2.2, s * 0.22);
+    const dot = (i: number, r = radius) => {
       ctx.beginPath();
-      ctx.arc(...this.xy(i), radius, 0, 2 * Math.PI);
+      ctx.arc(...this.xy(i), r, 0, 2 * Math.PI);
     };
+    const last = g.moves.at(-1);
     g.dots.forEach((p, i) => {
       if (!p) return;
-      dot(i);
-      ctx.fillStyle = INK[p];
+      const grow = i === this.popPoint && i === last && t < 1 ? 0.4 + 0.6 * easing + 0.25 * Math.sin(Math.PI * t) : 1;
+      dot(i, radius * grow);
+      ctx.fillStyle = ink.ink[p];
       ctx.fill();
     });
 
-    const last = g.moves.at(-1);
-    if (last !== undefined) {
-      dot(last);
-      ctx.lineWidth = Math.max(1, s * 0.08);
-      ctx.strokeStyle = '#1d2430';
+    if (last !== undefined && this.marks.lastMove) {
+      dot(last, radius + Math.max(2, s * 0.12));
+      ctx.lineWidth = Math.max(1.5, s * 0.07);
+      ctx.strokeStyle = ink.mark;
       ctx.stroke();
     }
-    if (this.pending >= 0) {
-      dot(this.pending);
-      ctx.globalAlpha = 0.45;
-      ctx.fillStyle = INK[g.turn];
+    const ghost = (i: number, alpha: number) => {
+      dot(i);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = ink.ink[g.turn];
       ctx.fill();
       ctx.globalAlpha = 1;
+    };
+    if (this.hover >= 0 && this.hover !== this.pending) ghost(this.hover, 0.3);
+    for (const i of this.rings) {
+      dot(i, Math.max(radius * 2, 9));
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = ink.ink[g.turn];
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (this.pending >= 0) {
+      ghost(this.pending, 0.55);
+      // A ring around the point waiting for the second tap, easy to see under a finger.
+      dot(this.pending, Math.max(radius * 2.2, 14));
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = ink.ink[g.turn];
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  /** Column numbers along the top and row numbers down the left, every fifth when crowded. */
+  private drawCoords(ctx: CanvasRenderingContext2D): void {
+    const s = this.step;
+    const every = s >= 22 ? 1 : s >= 12 ? 5 : 10;
+    ctx.fillStyle = this.ink.label;
+    ctx.font = `${Math.max(9, Math.min(13, s * 0.45))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let c = 0; c < this.cols; c++) {
+      if ((c + 1) % every && c) continue;
+      ctx.fillText(String(c + 1), this.ox + c * s, this.oy - s * 0.95);
+    }
+    ctx.textAlign = 'right';
+    for (let r = 0; r < this.rows; r++) {
+      if ((r + 1) % every && r) continue;
+      ctx.fillText(String(r + 1), this.ox - s * 0.75, this.oy + r * s);
     }
   }
 
@@ -152,12 +307,13 @@ export class View {
       });
       area.closePath();
     }
-    ctx.fillStyle = WASH[owner];
+    ctx.fillStyle = this.ink.wash[owner];
     ctx.fill(area);
 
-    ctx.strokeStyle = INK[owner];
+    ctx.strokeStyle = this.ink.ink[owner];
     ctx.lineWidth = Math.max(1.5, this.step * 0.1);
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
     for (const [a, b] of edges.values()) {
       ctx.moveTo(...this.xy(a));
