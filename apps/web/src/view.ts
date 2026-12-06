@@ -25,6 +25,8 @@ export class View {
   pending = -1;
   /** Point under the mouse, or -1. */
   hover = -1;
+  /** A suggested move (Hint), or -1. */
+  hint = -1;
   /** Points circled in the colour of the player to move (diagrams). */
   rings: number[] = [];
   marks: Marks = { lastMove: true, coords: false };
@@ -238,6 +240,14 @@ export class View {
       ctx.globalAlpha = 1;
     };
     if (this.hover >= 0 && this.hover !== this.pending) ghost(this.hover, 0.3);
+    if (this.hint >= 0 && !g.dots[this.hint]) {
+      // The suggestion: a faint dot of the player to move in a solid ring.
+      if (this.hint !== this.hover) ghost(this.hint, 0.35);
+      dot(this.hint, Math.max(radius * 1.9, 10));
+      ctx.lineWidth = Math.max(2, s * 0.08);
+      ctx.strokeStyle = ink.mark;
+      ctx.stroke();
+    }
     for (const i of this.rings) {
       dot(i, Math.max(radius * 2, 9));
       ctx.lineWidth = 2;

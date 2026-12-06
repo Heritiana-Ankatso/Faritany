@@ -62,6 +62,10 @@ let shownGame: Game = game;
 let thinking = false;
 /** A short message about the computer's answer to a request to stop, etc. */
 let notice = '';
+/** The position the engine is looking for a hint in, or null. */
+let hintBusy: Game | null = null;
+/** The last hint and the position it is for; shown only while that position is on the board. */
+let hint: { game: Game; move: number } | null = null;
 /** Moves played when the computer last proposed to stop. */
 let proposedAt = -100;
 const view = new View(canvas, () => shownGame);
@@ -126,6 +130,7 @@ function show(next: Screen): void {
   } else {
     cancelSearch();
     thinking = false;
+    hintBusy = null;
   }
 }
 
@@ -159,6 +164,7 @@ function renderPage(): void {
 // ---------------------------------------------------------------- game flow
 
 function update(next: Game, opts: { animate?: boolean } = {}): void {
+  stopHint();
   const before = game;
   game = next;
   review = null;
@@ -213,6 +219,8 @@ function refresh(): void {
   $<HTMLButtonElement>('btn-undo').disabled = game.moves.length === 0 || (vsComputer() && !game.moves.some((_, k) => moverAt(k) === setup.human));
   $<HTMLButtonElement>('btn-review').disabled = game.moves.length === 0;
   $<HTMLButtonElement>('btn-stop').disabled = game.over || (vsComputer() && thinking);
+  $<HTMLButtonElement>('btn-hint').disabled = !canHint();
+  view.hint = hint && hint.game === game && review === null ? hint.move : -1;
   view.marks = { lastMove: prefs.lastMove, coords: prefs.coords };
   view.draw();
 }
@@ -226,11 +234,16 @@ function statusText(): string {
     return vsComputer() ? t(isComputer(w) ? 'computerWins' : 'youWin') : t('wins', colourName(w));
   }
   if (view.pending >= 0) return t('tapAgain');
+  if (hintBusy === g) return t('hintLooking');
   if (notice) return notice;
   const asked = g.stopRequests[0];
   if (asked) {
     if (vsComputer() && isComputer(asked)) return t('compProposes');
     return t('wantsStop', playerName(asked), playerName((3 - asked) as Player));
+  }
+  if (hint && hint.game === g) {
+    const w = g.options.width;
+    return t('hintShown', `${(hint.move % w) + 1}-${Math.floor(hint.move / w) + 1}`);
   }
   if (thinking) return `${t('thinking', t('computer'))}…`;
   const again = g.options.captureAgain && g.moves.length >= 2 && moverAt(g.moves.length - 1) === g.turn;
@@ -286,6 +299,41 @@ async function think(): Promise<void> {
   }
   update(next);
   view.reveal(choice.move);
+}
+
+// ---------------------------------------------------------------- hint
+
+/** A hint can be asked for on the turn of a person, when nothing else is going on. */
+function canHint(): boolean {
+  return screen === 'play' && review === null && !game.over && !thinking && hintBusy === null && !isComputer(game.turn);
+}
+
+/**
+ * The engine's choice at the game's level for the player to move, shown as a mark on
+ * the board until the position changes. It changes nothing in the game.
+ */
+async function requestHint(): Promise<void> {
+  if (!canHint()) return;
+  const g = game;
+  hintBusy = g;
+  hint = null;
+  notice = '';
+  refresh();
+  const choice = await chooseMove(g, setup.level);
+  if (hintBusy !== g) return; // cancelled: a move, undo, review or leaving the game
+  hintBusy = null;
+  if (game !== g || review !== null) return refresh();
+  if (!choice || !isLegal(g, choice.move)) notice = t('hintFailed');
+  else hint = { game: g, move: choice.move };
+  refresh();
+  if (hint) view.reveal(hint.move);
+}
+
+/** Abandon a hint search in progress (its workers are needed, or its position is gone). */
+function stopHint(): void {
+  if (hintBusy === null) return;
+  hintBusy = null;
+  cancelSearch();
 }
 
 /** The result for the computer as it stands: 1 ahead, 0.5 level, 0 behind. */
@@ -375,6 +423,7 @@ function lookCapture(direction: -1 | 1): void {
 function startReview(): void {
   cancelSearch();
   thinking = false;
+  hintBusy = null;
   look(game.moves.length);
 }
 
@@ -511,6 +560,7 @@ $('fit').addEventListener('click', () => view.fit());
 
 $('btn-undo').addEventListener('click', undo);
 $('btn-review').addEventListener('click', startReview);
+$('btn-hint').addEventListener('click', () => void requestHint());
 $('rv-first').addEventListener('click', () => look(0));
 $('rv-prev').addEventListener('click', () => look((review ?? 0) - 1));
 $('rv-next').addEventListener('click', () => look((review ?? 0) + 1));
