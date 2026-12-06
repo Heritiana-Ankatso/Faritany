@@ -127,10 +127,13 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/certs.txt" >> "$GITHUB_STEP_SUMMARY"
-          signers=$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/certs.txt" || true)
-          actual=$(awk -F': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}' "$RUNNER_TEMP/certs.txt" | tr -d ' :' | tr '[:upper:]' '[:lower:]')
+          # "Signer #1 certificate SHA-256 digest: <hex>" (wording can vary between build-tools versions).
+          digests=$(grep -iE 'SHA-256 digest' "$RUNNER_TEMP/certs.txt" | sed -E 's/^.*digest:[[:space:]]*//' | tr -d ' :\r' | tr '[:upper:]' '[:lower:]' || true)
+          signers=$(printf '%s\n' "$digests" | grep -c . || true)
+          actual=$(printf '%s\n' "$digests" | head -1)
           if [[ "$signers" != 1 || "$actual" != "$PINNED" ]]; then
-            echo "::error::The APK is not signed with the pinned release certificate ($actual, expected $PINNED)"
+            cat "$RUNNER_TEMP/certs.txt"
+            echo "::error::The APK is not signed with the pinned release certificate (found $signers signer(s): $actual; expected $PINNED)"
             exit 1
           fi
           cp "$apk" Faritany.apk
