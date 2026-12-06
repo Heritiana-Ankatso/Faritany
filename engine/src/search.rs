@@ -627,6 +627,47 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             // Otherwise nothing stops it: the dots are lost. Let them fall: no
             // reward for defending. Moves there stay free to be judged on
             // their merits (restraining, preparing a counter-attack).
+            if !any_stop && cfg.tactics & 64 != 0 {
+                // Spend the move where it still counts: attack, or make the
+                // dots that are not doomed harder to take (anchor, extend).
+                let cands = candidates(root, cfg.radius);
+                for m in threat_moves(root, me, &cands) {
+                    root_prior.entry(m).or_insert((30.0, 24.0));
+                }
+                let zone_near = |i: usize| {
+                    let (x, y) = root.xy(i);
+                    theirs.zone.iter().any(|&z| {
+                        let (zx, zy) = root.xy(z);
+                        x.abs_diff(zx).max(y.abs_diff(zy)) <= 2
+                    })
+                };
+                for &i in &cands {
+                    if root_prior.contains_key(&i) || !root.is_legal(i) || zone_near(i) {
+                        continue;
+                    }
+                    let (x, y) = root.xy(i);
+                    let mut own = 0;
+                    let mut foe = 0;
+                    for dy in -1i32..=1 {
+                        for dx in -1i32..=1 {
+                            let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                            if (dx != 0 || dy != 0) && nx >= 0 && ny >= 0 && (nx as usize) < root.w && (ny as usize) < root.h {
+                                let j = ny as usize * root.w + nx as usize;
+                                if root.territory[j] == 0 {
+                                    if root.dots[j] == me {
+                                        own += 1;
+                                    } else if root.dots[j] != 0 {
+                                        foe += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if own >= 2 && foe >= 1 {
+                        root_prior.insert(i, (14.0, 10.0));
+                    }
+                }
+            }
         }
         // A forced capture of our own: favour its first move.
         let mut mine = solve(root, me, &scfg);
