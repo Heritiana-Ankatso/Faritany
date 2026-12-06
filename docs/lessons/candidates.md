@@ -14,3 +14,17 @@ are the solver's judgement within its search depth.
 
 Looked for and not found: deliberately giving up a dot. In 1,732 recorded engine games
 29 cases looked like it; of the 17 largest, none needed the gift for the later capture.
+
+## The owner's answers, 6 December 2026
+
+(`data/owner-answers-20261206.jsonl`.) **1. Strike back at the lone dot: yes.** It forces
+Red to defend. Blue then strikes at the upper *n'aiza n'aiza*, which has a weak spot,
+forcing Red to defend again; Blue should keep going upward, because Red may attack the
+isolated dot used to strike back, and if Red tries, that attack can be broken like the
+other group. **2. Guard the lone dot first: yes** (wall of 3). **3. The outer line is a
+refuge: yes.** **Chase point (5,2):** the position and the line are right; the dashed
+circle I drew is part of the *mampisafidy* threat still to come, not part of the chase.
+**Orange dot in the straight one-andro drawing: Blue dot, as read.**
+**Group holding captured territory: no, it is not safe.** Red can still capture it, but
+the Red dot it captured is gone for good (rule decided, in `docs/rules.md` of pull
+request 9).

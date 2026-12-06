@@ -1,0 +1,8 @@
+{"at": "2026-12-06T00:53:10.453Z", "card": "jump", "answer": "yes", "comment": "", "moves": []}
+{"at": "2026-12-06T00:55:09.700Z", "lesson": "jump", "lang": "en", "verdict": "publish", "comment": ""}
+{"at": "2026-12-06T04:05:13.700Z", "card": "strike-back", "answer": "yes", "comment": "Yes, striking back on the lone dot is the correct way for Blue. It forces Red to defend. Then Blue strikes on the upper n'aiza n'aiza; which has a weak spot, forcing Red to defend once again. Blue should continue upward, in anticipation of Red's possible attack on his isolated dot (the one used to strike back at the lone point). In this position, if Red attemps to capture it, it can break the n'aiza n'aiza like the other group.\n", "moves": [[5, 4], [6, 5], [7, 4], [4, 4], [3, 5], [6, 4], [5, 3], [6, 3]]}
+{"at": "2026-12-06T04:05:43.863Z", "card": "guard", "answer": "yes", "comment": "", "moves": []}
+{"at": "2026-12-06T04:07:41.139Z", "card": "edge", "answer": "yes", "comment": "", "moves": []}
+{"at": "2026-12-06T04:08:55.700Z", "card": "safe-territory", "answer": "no", "comment": "Red can still capture a blue territory, but it doesn't free the capture red dot (that one is gone for good). ", "moves": [[5, 6], [6, 6], [8, 9], [7, 5], [10, 7], [6, 4], [10, 3], [5, 3], [8, 0], [4, 4], [1, 7], [3, 5], [0, 1], [4, 6], [2, 10], [5, 7]]}
+{"at": "2026-12-06T04:11:07.698Z", "card": "chase-52", "answer": "no", "comment": "That is how the chase went. That dashed circle should not be there within the chase. It's part of the incoming mapisafidy threat.", "moves": [[5, 2], [5, 1], [6, 2], [7, 2], [6, 1], [6, 0], [7, 1], [8, 1], [7, 0]]}
+{"at": "2026-12-06T04:12:35.385Z", "card": "orange", "answer": "yes", "comment": "", "moves": []}
