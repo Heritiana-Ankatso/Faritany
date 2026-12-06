@@ -286,6 +286,14 @@ async function winners(bin: string, rec: GameRec, g: Game, moves: [number, numbe
 
 // ---------- scoring ----------
 
+/** Dots held by the side to move minus dots held by the other side. */
+function margin(p: Position): number {
+  const [w, h] = p.size;
+  const g = p.moves.reduce((g, [x, y]) => play(g, y * w + x), newGame({ width: w, height: h }));
+  const held = (q: Player) => g.dots.filter((d, i) => d && d !== q && g.territory[i] === q).length;
+  return held(p.toPlay) - held(p.toPlay === 1 ? 2 : 1);
+}
+
 async function score(args: Map<string, string>, failures: boolean) {
   const bin = args.get('--bin')!;
   const seeds = Number(args.get('--seeds') ?? 3);
@@ -310,7 +318,11 @@ async function score(args: Map<string, string>, failures: boolean) {
         ok = !inside;
       } else ok = p.good!.some(([gx, gy]) => gx === x && gy === y);
       // NARROW: the ATTACK positions with at most three winning first moves.
-      for (const key of p.kind === 'ATTACK' && p.good!.length <= 3 ? ['ATTACK', 'NARROW'] : [p.kind]) {
+      // close: the side to move is at most 5 dots ahead or behind (far behind or ahead,
+      // every move looks the same to a search that only counts wins).
+      const keys = p.kind === 'ATTACK' && p.good!.length <= 3 ? ['ATTACK', 'NARROW'] : [p.kind];
+      if (Math.abs(margin(p)) <= 5) keys.push(...keys.map((key) => `${key} close`));
+      for (const key of keys) {
         const v = tally.get(key) ?? [0, 0];
         tally.set(key, [v[0] + (ok ? 1 : 0), v[1] + 1]);
       }
@@ -318,6 +330,7 @@ async function score(args: Map<string, string>, failures: boolean) {
     }
   });
   const pct = (k: string) => { const [a, b] = tally.get(k) ?? [0, 0]; return `${k} ${b ? ((100 * a) / b).toFixed(1) : '-'}% (${a}/${b})`; };
+  console.log(`  close: ${['SAVE', 'DOOMED', 'ATTACK', 'NARROW'].map((k) => pct(`${k} close`)).join(' | ')}`);
   console.log(`${bin.replace(/^.*\//, '')} ${args.get('--opts') ?? ''} seeds ${seeds}: ${['SAVE', 'DOOMED', 'ATTACK', 'NARROW', 'LABEL'].map(pct).join(' | ')} | ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
