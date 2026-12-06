@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Faritany patterns</title>
+  <style>
+    :root { --bg:#ece7da; --surface:#fbf9f3; --paper:#fdfcf6; --grid:#bccde3; --margin:rgba(214,72,84,.55); --page-edge:rgba(70,55,25,.2);
+      --label:#6f7d8e; --mark:#1d2430; --blue:#1f47b5; --red:#c42a31; --blue-wash:rgba(31,71,181,.17); --red-wash:rgba(196,42,49,.17); }
+    body { margin:0; background:var(--bg); color:#1d2430; font:16px/1.45 system-ui,sans-serif; }
+    main { max-width:900px; margin:0 auto; padding:12px; }
+    canvas { display:block; width:100%; height:60vh; touch-action:manipulation; }
+    nav, .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+    button, select { font:inherit; min-height:40px; padding:4px 14px; border:1px solid #bdb49e; border-radius:10px; background:var(--surface); cursor:pointer; }
+    button.chosen { background:#1f47b5; color:#fff; }
+    textarea { width:100%; box-sizing:border-box; font:inherit; min-height:64px; }
+    h1 { font-size:20px; margin:4px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="row"><select id="cards" aria-label="Pattern"></select><label><input type="checkbox" id="links" checked /> lines between linked dots</label></div>
+  <h1 id="title"></h1>
+  <p id="question"></p>
+  <canvas id="board"></canvas>
+  <div class="row">
+    <button id="restart">Start again</button><button id="back">Back</button><button id="next">Next move of the line</button>
+    <span id="status" aria-live="polite"></span>
+  </div>
+  <p>Tap a crossing to play your own move; the colour to move alternates. <button id="pass">Pass (other colour)</button></p>
+  <div class="row" id="answers"><button data-a="yes">Yes, that is right</button><button data-a="no">No</button><button data-a="unsure">Not sure</button></div>
+  <textarea id="comment" placeholder="Your comment (any language)"></textarea>
+  <div class="row"><button id="save">Save my answer and the board</button><span id="saved" aria-live="polite"></span></div>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
