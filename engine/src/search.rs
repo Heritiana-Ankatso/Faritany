@@ -7,7 +7,7 @@
 
 use crate::board::{other, Board, Player};
 use crate::clock::now_ms;
-use crate::tactics::{solve, straight_runs, threat_moves, SolveConfig, Status};
+use crate::tactics::{solve, straight_runs, threat_moves, Solution, SolveConfig, Status};
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -31,7 +31,9 @@ pub struct Config {
     /// capture threat (a capture two own moves away, *roa andro*); 8 the root
     /// reads nets (quiet moves ahead, the jump ahead) around the opponent's
     /// last dot, and around each of its own break-in moves beside a straight
-    /// enemy wall, avoiding those that get netted.
+    /// enemy wall, avoiding those that get netted; 16 the root reads
+    /// preparations for both sides: forced captures that may begin with a
+    /// quiet move (*n'aiza n'aiza* prepared several *andro* ahead).
     pub tactics: u32,
     /// Root solver: attacker moves and node budget per side.
     pub solver_moves: usize,
@@ -42,6 +44,10 @@ pub struct Config {
     pub net_moves: usize,
     pub net_quiet: usize,
     pub net_nodes: u64,
+    /// Preparation reading (tactics bit 16): enemy dots tried as targets and
+    /// node budget for each.
+    pub prepare_targets: usize,
+    pub prepare_nodes: u64,
     /// This search is one of `share` parallel searches run elsewhere (the web
     /// app's workers), whose root statistics are merged as threads are: it
     /// plays its part of `playouts`.
@@ -70,6 +76,8 @@ impl Default for Config {
             net_moves: 4,
             net_quiet: 2,
             net_nodes: 20_000,
+            prepare_targets: 6,
+            prepare_nodes: 800,
             share: 1,
             // Measured: with counter-threat defences the root solver gave no
             // significant gain (+21 Elo, 50 games); without them +147 and +168.
@@ -666,6 +674,37 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             }
         }
     }
+    if cfg.tactics & 16 != 0 {
+        let me = root.turn;
+        let sure = 40.0 + cfg.playouts as f32 / 50.0;
+        // Stop after 30% of the time cap: each node is costly on a full board.
+        let stop_at = (cfg.time_ms > 0).then(|| started + 0.3 * cfg.time_ms as f64);
+        // A forced capture of our own is proven (counter-threats tried): play it.
+        // The random games misjudge such moves and would talk the search out of it.
+        if let Some((s, _)) = preparation(root, me, cfg, stop_at) {
+            if let Some(m) = s.line[0].at {
+                return SearchResult {
+                    best: Some(m),
+                    playouts: 0,
+                    top: vec![(m, 0, 1.0)],
+                    root: vec![(m, 0, 1.0, 1.0)],
+                };
+            }
+        }
+        // A forced capture of the opponent's that starts quietly: favour what stops it.
+        if let Some((s, scfg)) = preparation(root, other(me), cfg, stop_at) {
+            for &z in &s.zone {
+                let mut after = root.clone();
+                if after.is_legal(z)
+                    && after.play(z).is_ok()
+                    && (after.over || solve(&after, other(me), &scfg).status != Status::Forced)
+                {
+                    let e = root_prior.entry(z).or_insert((0.0, 0.0));
+                    *e = (sure, 0.95 * sure);
+                }
+            }
+        }
+    }
     if cfg.tactics & 4 != 0 {
         for m in threat_moves(root, root.turn, &cands) {
             root_prior.entry(m).or_insert((12.0, 9.0));
@@ -747,6 +786,57 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         top,
         root,
     }
+}
+
+/// A forced capture by `attacker` of at most three own moves in which moves
+/// before the capture need not threaten anything, as long as they are within two
+/// points of the target. Targets: the other side's dots, nearest to the last
+/// moves first, skipping those next to a target already tried.
+fn preparation(
+    root: &Board,
+    attacker: Player,
+    cfg: &Config,
+    stop_at: Option<f64>,
+) -> Option<(Solution, SolveConfig)> {
+    let apart = |a: usize, b: usize| {
+        let ((ax, ay), (bx, by)) = (root.xy(a), root.xy(b));
+        ax.abs_diff(bx).max(ay.abs_diff(by))
+    };
+    let mut dots: Vec<usize> = (0..root.len())
+        .filter(|&i| root.dots[i] == other(attacker) && root.territory[i] == 0)
+        .collect();
+    dots.sort_by_key(|&i| {
+        root.last
+            .iter()
+            .filter(|&&l| l != usize::MAX)
+            .map(|&l| apart(i, l))
+            .min()
+            .unwrap_or(0)
+    });
+    let mut tried: Vec<usize> = Vec::new();
+    for t in dots {
+        if tried.len() >= cfg.prepare_targets || stop_at.is_some_and(|t| now_ms() >= t) {
+            break;
+        }
+        if tried.iter().any(|&u| apart(t, u) <= 1) {
+            continue;
+        }
+        tried.push(t);
+        let scfg = SolveConfig {
+            moves: 3,
+            quiet: Some(2),
+            target: Some(t),
+            node_limit: cfg.prepare_nodes,
+            // A quiet move leaves the defender free: always try counter-threats.
+            counter_threats: true,
+            ..SolveConfig::default()
+        };
+        let s = solve(root, attacker, &scfg);
+        if s.status == Status::Forced {
+            return Some((s, scfg));
+        }
+    }
+    None
 }
 
 /// Run `job(0..n)` on `n` threads and collect the results in order.
