@@ -583,7 +583,30 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         let sure = 40.0 + cfg.playouts as f32 / 50.0;
         // What the opponent threatens: favour the points their win depends on,
         // strongly those that stop it (checked by reading again after them).
-        let theirs = solve(root, other(me), &scfg);
+        let mut theirs = solve(root, other(me), &scfg);
+        if theirs.status != Status::Forced && cfg.tactics & 32 != 0 {
+            // Threats that need a quiet first move (a net closing in): read them
+            // target by target, on our dots near the opponent's last move.
+            let near = |a: usize, b: usize| {
+                let (ax, ay) = root.xy(a);
+                let (bx, by) = root.xy(b);
+                ax.abs_diff(bx).max(ay.abs_diff(by))
+            };
+            for a in root.last.iter().copied().take(1).filter(|&a| a != usize::MAX) {
+                let mut targets: Vec<usize> = (0..root.dots.len())
+                    .filter(|&i| root.dots[i] == me && root.territory[i] == 0 && near(a, i) <= 4)
+                    .collect();
+                targets.sort_by_key(|&i| near(a, i));
+                for t in targets.into_iter().take(10) {
+                    let c = SolveConfig { target: Some(t), quiet: Some(2), moves: scfg.moves + 1, node_limit: scfg.node_limit.max(40_000), ..scfg.clone() };
+                    let s = solve(root, other(me), &c);
+                    if s.status == Status::Forced {
+                        theirs = s;
+                        break;
+                    }
+                }
+            }
+        }
         if theirs.status == Status::Forced {
             let mut any_stop = false;
             for &z in &theirs.zone {
@@ -606,7 +629,49 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             // their merits (restraining, preparing a counter-attack).
         }
         // A forced capture of our own: favour its first move.
-        let mine = solve(root, me, &scfg);
+        let mut mine = solve(root, me, &scfg);
+        if mine.status != Status::Forced && cfg.tactics & 32 != 0 {
+            // Attacks that start with a quiet move: target by target, on enemy
+            // dots near the last two moves played.
+            let near = |a: usize, b: usize| {
+                let (ax, ay) = root.xy(a);
+                let (bx, by) = root.xy(b);
+                ax.abs_diff(bx).max(ay.abs_diff(by))
+            };
+            // Enemy dots with our dots pressing around them, the most pressed first.
+            let _ = near;
+            let mut targets: Vec<(usize, usize)> = Vec::new();
+            for i in 0..root.dots.len() {
+                if root.dots[i] != other(me) || root.territory[i] != 0 {
+                    continue;
+                }
+                let (x, y) = root.xy(i);
+                let mut pressing = 0usize;
+                for dy in -2i32..=2 {
+                    for dx in -2i32..=2 {
+                        let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                        if nx >= 0 && ny >= 0 && (nx as usize) < root.w && (ny as usize) < root.h {
+                            let j = ny as usize * root.w + nx as usize;
+                            if root.dots[j] == me && root.territory[j] == 0 {
+                                pressing += 1;
+                            }
+                        }
+                    }
+                }
+                if pressing >= 2 {
+                    targets.push((usize::MAX - pressing, i));
+                }
+            }
+            targets.sort();
+            for (_, t) in targets.into_iter().take(16) {
+                let c = SolveConfig { target: Some(t), quiet: Some(2), moves: scfg.moves + 1, node_limit: scfg.node_limit.max(40_000), ..scfg.clone() };
+                let s = solve(root, me, &c);
+                if s.status == Status::Forced {
+                    mine = s;
+                    break;
+                }
+            }
+        }
         if mine.status == Status::Forced {
             if let Some(m) = mine.line[0].at {
                 root_prior.insert(m, (sure, 0.95 * sure));
