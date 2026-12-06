@@ -18,7 +18,7 @@ def fold(conv, norm):
 
 def main():
     saved = torch.load(sys.argv[1], map_location="cpu", weights_only=True)
-    net = Net()
+    net = Net(saved["channels"], saved["blocks"])
     net.load_state_dict(saved["state"])
     net.eval()
     layers = [fold(net.stem, net.stem_n)]

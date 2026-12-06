@@ -16,7 +16,7 @@ import torch.nn.functional as F
 from torch import nn
 
 PLANES = 7
-CHANNELS = 64
+CHANNELS = 64  # default width and depth (--channels, --blocks)
 BLOCKS = 6
 
 
@@ -41,25 +41,25 @@ def encode(rec):
 
 
 class Block(nn.Module):
-    def __init__(self):
+    def __init__(self, c):
         super().__init__()
-        self.a = nn.Conv2d(CHANNELS, CHANNELS, 3, padding=1, bias=False)
-        self.an = nn.BatchNorm2d(CHANNELS)
-        self.b = nn.Conv2d(CHANNELS, CHANNELS, 3, padding=1, bias=False)
-        self.bn = nn.BatchNorm2d(CHANNELS)
+        self.a = nn.Conv2d(c, c, 3, padding=1, bias=False)
+        self.an = nn.BatchNorm2d(c)
+        self.b = nn.Conv2d(c, c, 3, padding=1, bias=False)
+        self.bn = nn.BatchNorm2d(c)
 
     def forward(self, x):
         return F.relu(x + self.bn(self.b(F.relu(self.an(self.a(x))))))
 
 
 class Net(nn.Module):
-    def __init__(self):
+    def __init__(self, channels=CHANNELS, blocks=BLOCKS):
         super().__init__()
-        self.stem = nn.Conv2d(PLANES, CHANNELS, 3, padding=1, bias=False)
-        self.stem_n = nn.BatchNorm2d(CHANNELS)
-        self.blocks = nn.Sequential(*[Block() for _ in range(BLOCKS)])
-        self.policy = nn.Conv2d(CHANNELS, 1, 1)
-        self.value = nn.Conv2d(CHANNELS, 8, 1)
+        self.stem = nn.Conv2d(PLANES, channels, 3, padding=1, bias=False)
+        self.stem_n = nn.BatchNorm2d(channels)
+        self.blocks = nn.Sequential(*[Block(channels) for _ in range(blocks)])
+        self.policy = nn.Conv2d(channels, 1, 1)
+        self.value = nn.Conv2d(channels, 8, 1)
         self.value_out = nn.Linear(8, 1)
 
     def forward(self, x):
@@ -140,6 +140,8 @@ def main():
     ap.add_argument("model")
     ap.add_argument("--epochs", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--channels", type=int, default=CHANNELS)
+    ap.add_argument("--blocks", type=int, default=BLOCKS)
     args = ap.parse_args()
     torch.manual_seed(1)
     random.seed(1)
@@ -147,7 +149,7 @@ def main():
     data = load(args.positions)
     x, pi, z = data["train"]
     print(f"{len(x)} training and {len(data['test'][0])} held-out positions, on {device}", flush=True)
-    net = Net().to(device)
+    net = Net(args.channels, args.blocks).to(device)
     steps = max(1, len(x) // args.batch)
     opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, 3e-3, total_steps=steps * args.epochs)
@@ -165,7 +167,7 @@ def main():
             sched.step()
         m = measure(net, data["test"], device)
         print(f"epoch {epoch + 1}: " + " ".join(f"{k} {v:.3f}" for k, v in m.items()), flush=True)
-        torch.save({"state": net.state_dict(), "channels": CHANNELS, "blocks": BLOCKS}, args.model)
+        torch.save({"state": net.state_dict(), "channels": args.channels, "blocks": args.blocks}, args.model)
 
 
 if __name__ == "__main__":
