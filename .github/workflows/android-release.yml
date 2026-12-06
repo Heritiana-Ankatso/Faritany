@@ -116,10 +116,18 @@ jobs:
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           apk=apps/web/android/app/build/outputs/apk/release/app-release.apk
-          "$bt/zipalign" -c -p 4 "$apk"
-          "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"
+          if ! "$bt/zipalign" -c -v -p 4 "$apk" > "$RUNNER_TEMP/za.txt" 2>&1; then
+            tail -5 "$RUNNER_TEMP/za.txt"
+            echo "::error::zipalign says the APK is not aligned"
+            exit 1
+          fi
+          if ! "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt" 2>&1; then
+            cat "$RUNNER_TEMP/certs.txt"
+            echo "::error::apksigner could not verify the APK"
+            exit 1
+          fi
           cat "$RUNNER_TEMP/certs.txt" >> "$GITHUB_STEP_SUMMARY"
-          signers=$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/certs.txt")
+          signers=$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/certs.txt" || true)
           actual=$(awk -F': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}' "$RUNNER_TEMP/certs.txt" | tr -d ' :' | tr '[:upper:]' '[:lower:]')
           if [[ "$signers" != 1 || "$actual" != "$PINNED" ]]; then
             echo "::error::The APK is not signed with the pinned release certificate ($actual, expected $PINNED)"
