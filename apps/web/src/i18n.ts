@@ -19,6 +19,7 @@ const en = {
   engineFailed: 'The computer could not move. Try Undo, or start a new game.',
   // Tools
   undo: 'Undo', back: 'Previous move', forward: 'Next move', first: 'Start of the game', last: 'Current position',
+  prevCapture: 'Previous capture (Shift+←)', nextCapture: 'Next capture (Shift+→)',
   stop: 'Stop', fit: 'Whole page', zoomIn: 'Zoom in', zoomOut: 'Zoom out', record: 'Game record',
   home: 'Home', review: 'Review',
   reviewing: 'Move {0} of {1}', playFromHere: 'Play on from here', backToGame: 'Back to the game',
@@ -87,6 +88,7 @@ const fr: Record<Key, string> = {
   playsAgain: '{0} a capturé et rejoue',
   engineFailed: 'L’ordinateur n’a pas pu jouer. Essayez Reprendre, ou une nouvelle partie.',
   undo: 'Reprendre', back: 'Coup précédent', forward: 'Coup suivant', first: 'Début de la partie', last: 'Position actuelle',
+  prevCapture: 'Capture précédente (Maj+←)', nextCapture: 'Capture suivante (Maj+→)',
   stop: 'Arrêter', fit: 'Page entière', zoomIn: 'Agrandir', zoomOut: 'Réduire', record: 'Feuille de partie',
   home: 'Accueil', review: 'Revoir',
   reviewing: 'Coup {0} sur {1}', playFromHere: 'Continuer d’ici', backToGame: 'Retour à la partie',

@@ -1,6 +1,7 @@
 import {
   DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, score, winner,
 } from '@faritany/rules';
+import { captureMoves, nextCapture, previousCapture } from './capture-jump';
 import { type Choice, cancelSearch, chooseMove, warmUp } from './engine-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
 import { renderJumpLesson } from './jump-lesson';
@@ -206,6 +207,8 @@ function refresh(): void {
     range.value = String(review);
     $('rv-label').textContent = t('reviewing', review!, game.moves.length);
     $<HTMLButtonElement>('rv-first').disabled = $<HTMLButtonElement>('rv-prev').disabled = review === 0;
+    $<HTMLButtonElement>('rv-cap-prev').disabled = previousCapture(capturesOfGame(), review!) === null;
+    $<HTMLButtonElement>('rv-cap-next').disabled = nextCapture(capturesOfGame(), review!) === null;
   }
   $<HTMLButtonElement>('btn-undo').disabled = game.moves.length === 0 || (vsComputer() && !game.moves.some((_, k) => moverAt(k) === setup.human));
   $<HTMLButtonElement>('btn-review').disabled = game.moves.length === 0;
@@ -355,6 +358,20 @@ function look(moves: number): void {
   refresh();
 }
 
+/** The review positions just after each capture of the current game (cached per game). */
+let capturesFor: { game: Game; at: number[] } | null = null;
+function capturesOfGame(): number[] {
+  if (capturesFor?.game !== game) capturesFor = { game, at: captureMoves(game.options, game.moves) };
+  return capturesFor.at;
+}
+
+/** Jump to the previous (-1) or next (+1) capture; does nothing when there is none. */
+function lookCapture(direction: -1 | 1): void {
+  if (review === null) return;
+  const to = direction < 0 ? previousCapture(capturesOfGame(), review) : nextCapture(capturesOfGame(), review);
+  if (to !== null) look(to);
+}
+
 function startReview(): void {
   cancelSearch();
   thinking = false;
@@ -470,7 +487,10 @@ canvas.addEventListener('wheel', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (screen !== 'play' || document.querySelector('dialog[open]') || (e.target as HTMLElement).matches('input, textarea')) return;
-  if (e.key === 'ArrowLeft') {
+  if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (review === null) startReview();
+    lookCapture(e.key === 'ArrowLeft' ? -1 : 1);
+  } else if (e.key === 'ArrowLeft') {
     if (review === null) startReview();
     look((review ?? game.moves.length) - 1);
   } else if (e.key === 'ArrowRight' && review !== null) {
@@ -494,6 +514,8 @@ $('btn-review').addEventListener('click', startReview);
 $('rv-first').addEventListener('click', () => look(0));
 $('rv-prev').addEventListener('click', () => look((review ?? 0) - 1));
 $('rv-next').addEventListener('click', () => look((review ?? 0) + 1));
+$('rv-cap-prev').addEventListener('click', () => lookCapture(-1));
+$('rv-cap-next').addEventListener('click', () => lookCapture(1));
 $('rv-last').addEventListener('click', () => look(game.moves.length));
 $('rv-range').addEventListener('input', () => look(Number($<HTMLInputElement>('rv-range').value)));
 $('rv-done').addEventListener('click', endReview);
