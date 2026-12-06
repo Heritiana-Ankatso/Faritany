@@ -585,12 +585,37 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
         // strongly those that stop it (checked by reading again after them).
         let theirs = solve(root, other(me), &scfg);
         if theirs.status == Status::Forced {
+            let mut any_stop = false;
             for &z in &theirs.zone {
                 let mut after = root.clone();
                 let stops = after.is_legal(z)
                     && after.play(z).is_ok()
                     && (after.over || solve(&after, other(me), &scfg).status != Status::Forced);
-                root_prior.insert(z, if stops { (sure, 0.95 * sure) } else { (20.0, 17.0) });
+                any_stop |= stops;
+                if stops {
+                    root_prior.insert(z, (sure, 0.95 * sure));
+                }
+            }
+            if any_stop {
+                for &z in &theirs.zone {
+                    root_prior.entry(z).or_insert((20.0, 17.0));
+                }
+            } else {
+                // Nothing stops it: the dots are lost. Let them fall: no
+                // reward for defending, and a discouragement for adding dots
+                // in and around the doomed zone (they would only be taken too).
+                let (w, h) = (root.w as i64, root.h as i64);
+                for &z in &theirs.zone {
+                    let (zx, zy) = (z % root.w, z / root.w);
+                    for dy in -2i64..=2 {
+                        for dx in -2i64..=2 {
+                            let (x, y) = (zx as i64 + dx, zy as i64 + dy);
+                            if x >= 0 && y >= 0 && x < w && y < h {
+                                root_prior.entry(y as usize * root.w + x as usize).or_insert((25.0, 0.0));
+                            }
+                        }
+                    }
+                }
             }
         }
         // A forced capture of our own: favour its first move.
