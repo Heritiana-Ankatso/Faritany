@@ -1,0 +1,28 @@
+[
+ {"name":"naiza-1-skewed","andro":1,"blueAndro":2,"rows":[
+  ".RR?....",
+  "RBB?RR..",
+  "RB.BBR..",
+  ".RRRRBBB",
+  "..BBB..."]},
+ {"name":"naiza-1-straight","andro":1,"blueAndro":2,"rows":[
+  "...?....",
+  ".RR?R...",
+  "RBBB.R..",
+  "RB.BBR..",
+  ".RRRRBBB",
+  "..BBB..."]},
+ {"name":"naiza-2-skewed","andro":2,"blueAndro":3,"rows":[
+  ".RR??...",
+  "RBB??R..",
+  "RB.BBR..",
+  ".RRRRBBB",
+  "...BB..."]},
+ {"name":"naiza-2-straight","andro":2,"blueAndro":3,"rows":[
+  "..??....",
+  ".R??R...",
+  "RBB..R..",
+  "RB.BBR..",
+  ".RRRRBBB",
+  "...BB..."]}
+]

@@ -27,6 +27,8 @@ export class View {
   hover = -1;
   /** Points circled in the colour of the player to move (diagrams). */
   rings: number[] = [];
+  /** Draw a line between neighbouring dots of one colour (the pattern app). */
+  links = false;
   marks: Marks = { lastMove: true, coords: false };
   private ink!: Ink;
   /** Animation of the newest dot and the captures it made. */
@@ -210,6 +212,8 @@ export class View {
       ctx.globalAlpha = 1;
     });
 
+    if (this.links) this.drawLinks(ctx);
+
     const radius = Math.max(2.2, s * 0.22);
     const dot = (i: number, r = radius) => {
       ctx.beginPath();
@@ -256,6 +260,31 @@ export class View {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+  }
+
+  /** Straight links solid, diagonal links dashed (the enemy may cross some). */
+  private drawLinks(ctx: CanvasRenderingContext2D): void {
+    const g = this.game();
+    const W = this.cols;
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = Math.max(1.5, this.step * 0.07);
+    g.dots.forEach((p, i) => {
+      if (!p || g.territory[i]) return;
+      const x = i % W;
+      // East, south, south-east, south-west: each pair once.
+      for (const [d, dx, diagonal] of [[1, 1, 0], [W, 0, 0], [W + 1, 1, 1], [W - 1, -1, 1]]) {
+        const j = i + d;
+        if (x + dx < 0 || x + dx >= W || g.dots[j] !== p || g.territory[j]) continue;
+        ctx.strokeStyle = this.ink.ink[p];
+        ctx.setLineDash(diagonal ? [4, 4] : []);
+        ctx.beginPath();
+        ctx.moveTo(...this.xy(i));
+        ctx.lineTo(...this.xy(j));
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
   }
 
   /** Column numbers along the top and row numbers down the left, every fifth when crowded. */
