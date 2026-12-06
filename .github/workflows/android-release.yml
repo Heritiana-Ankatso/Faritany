@@ -1,0 +1,153 @@
+# Publishes a signed Android release: Actions > Android release > Run workflow, with a
+# version like 0.2.0. The APK is attached to the GitHub release v<version> as Faritany.apk,
+# so https://github.com/Heritiana-Ankatso/Faritany/releases/latest/download/Faritany.apk
+# always gives the newest one. Every release is signed with the same key (repository
+# secrets) and must match the certificate pinned in apps/web/android/signing.sha256,
+# otherwise installed copies could not update.
+name: Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, like 0.2.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Releases are made from main only (this run is on $GITHUB_REF)"
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]]; then
+            echo "::error::Version must look like 0.2.0 (minor and patch below 1000), got '$VERSION'"
+            exit 1
+          fi
+          code=$(( BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3] ))
+          if (( code < 1 || code > 2100000000 )); then
+            echo "::error::Version code $code is out of range"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists: pick a new version"
+            exit 1
+          fi
+          if gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release v$VERSION already exists: pick a new version"
+            exit 1
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION, version code $code" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the pinned certificate
+        id: pin
+        run: |
+          pinned=$(grep -v '^#' apps/web/android/signing.sha256 | tr -d ' :\n' | tr '[:upper:]' '[:lower:]')
+          if [[ ! "$pinned" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::apps/web/android/signing.sha256 must hold the release certificate SHA-256 (it says '$pinned')"
+            exit 1
+          fi
+          echo "sha256=$pinned" >> "$GITHUB_OUTPUT"
+
+      - name: Release key
+        env:
+          KEYSTORE_B64: ${{ secrets.FARITANY_KEYSTORE_B64 }}
+        run: |
+          if [[ -z "$KEYSTORE_B64" ]]; then
+            echo "::error::The FARITANY_KEYSTORE_B64 secret is missing"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/faritany.p12"
+          echo "FARITANY_KEYSTORE_PATH=$RUNNER_TEMP/faritany.p12" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            apps/web/android/**/*.gradle*
+            apps/web/android/**/gradle-wrapper.properties
+      - run: npm ci
+      - name: Build the web app
+        env:
+          VITE_APP_VERSION: ${{ inputs.version }}
+          VITE_CHANNEL: release
+        run: npm run build
+      - name: Copy the web app into the Android project
+        working-directory: apps/web
+        run: npx cap sync android
+
+      # Gradle signs (and aligns) the release APK with the key from the environment.
+      - name: Build the release APK
+        working-directory: apps/web/android
+        env:
+          FARITANY_VERSION_CODE: ${{ steps.version.outputs.code }}
+          FARITANY_VERSION_NAME: ${{ inputs.version }}
+          FARITANY_KEYSTORE_PASSWORD: ${{ secrets.FARITANY_KEYSTORE_PASSWORD }}
+          FARITANY_KEY_ALIAS: ${{ secrets.FARITANY_KEY_ALIAS }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Check the signature
+        env:
+          PINNED: ${{ steps.pin.outputs.sha256 }}
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=apps/web/android/app/build/outputs/apk/release/app-release.apk
+          "$bt/zipalign" -c -p 4 "$apk"
+          "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"
+          cat "$RUNNER_TEMP/certs.txt" >> "$GITHUB_STEP_SUMMARY"
+          signers=$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$RUNNER_TEMP/certs.txt")
+          actual=$(awk -F': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}' "$RUNNER_TEMP/certs.txt" | tr -d ' :' | tr '[:upper:]' '[:lower:]')
+          if [[ "$signers" != 1 || "$actual" != "$PINNED" ]]; then
+            echo "::error::The APK is not signed with the pinned release certificate ($actual, expected $PINNED)"
+            exit 1
+          fi
+          cp "$apk" Faritany.apk
+          sha256sum Faritany.apk >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PINNED: ${{ steps.pin.outputs.sha256 }}
+        run: |
+          apk_sha=$(sha256sum Faritany.apk | cut -d' ' -f1)
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          Install: open this page on an Android phone, download **Faritany.apk** and open it (allow installing from your browser when asked). Installing it over an earlier release keeps your games.
+
+          Installation : ouvrez cette page sur un téléphone Android, téléchargez **Faritany.apk** et ouvrez-le (autorisez l’installation depuis le navigateur si demandé). L’installer par-dessus une version précédente garde vos parties.
+
+          - APK SHA-256: \`$apk_sha\`
+          - Signing certificate SHA-256: \`$PINNED\`
+          NOTES
+          gh release create "v$VERSION" Faritany.apk \
+            --target "$GITHUB_SHA" --latest \
+            --title "Faritany $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/faritany.p12" "$RUNNER_TEMP/certs.txt"
