@@ -274,3 +274,26 @@ fn break_in_is_avoided_from_level_5_when_the_wall_is_long() {
         }
     }
 }
+
+/// The score utility steers the search but `root` keeps the pure win rate, and
+/// the direct capture is still found.
+#[test]
+fn score_utility_keeps_pure_rates_and_finds_the_capture() {
+    let b = board(&DIRECT, 1);
+    for weight in [0.0f32, 0.5] {
+        let mut c = level(4);
+        c.playouts = 3000;
+        c.score_weight = weight;
+        let r = search(&b, &c);
+        assert_eq!(r.best.map(|m| b.xy(m)), Some((6, 5)), "weight {weight}");
+        for &(_, v, rate, value) in &r.root {
+            assert!((0.0..=1.0).contains(&rate), "rate {rate}");
+            assert!((0.0..=1.0).contains(&value), "value {value}");
+            let _ = v;
+        }
+        // Visited moves report win/draw/loss counts only: a multiple of one half.
+        let top = r.root.iter().find(|t| t.1 >= 50).unwrap();
+        let wins = top.2 * top.1 as f32;
+        assert!((wins * 2.0 - (wins * 2.0).round()).abs() < 0.05, "wins {wins} not half-integral");
+    }
+}

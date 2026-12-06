@@ -196,6 +196,14 @@ impl Engine {
                         cfg.threads = v as usize;
                         true
                     }
+                    (Some("scoreweight"), Some(v)) if v <= 100 => {
+                        cfg.score_weight = v as f32 / 100.0;
+                        true
+                    }
+                    (Some("scorescale"), Some(v)) => {
+                        cfg.score_scale = v as f32 / 10.0;
+                        true
+                    }
                     (Some("seed"), Some(v)) => {
                         cfg.seed = v;
                         true
@@ -226,7 +234,7 @@ impl Engine {
                     Reply::ok("")
                 } else {
                     Reply::err(
-                        "usage: set level|time|playouts|threads|share|seed|radius|tactics|solvermoves|solvernodes N",
+                        "usage: set level|time|playouts|threads|share|seed|radius|tactics|scoreweight|scorescale|solvermoves|solvernodes N",
                     )
                 }
             }

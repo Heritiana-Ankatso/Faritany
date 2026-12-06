@@ -60,6 +60,14 @@ pub struct Config {
     /// Root solver tries the defender's counter-threats (`set counterthreats`;
     /// off in the search, on in the `solve` command).
     pub counter_threats: bool,
+    /// Score utility (`set scoreweight`, hundredths): the share of the search
+    /// value that comes from the score margin gained since the root instead of
+    /// from win/draw/loss alone. Without it a decided game (far ahead or far
+    /// behind) gives every move the same value and the search stops caring
+    /// about dots. 0: pure win rate. `rootstats` always reports the pure win rate.
+    pub score_weight: f32,
+    /// Margin scale of that utility in dots (`set scorescale`, tenths; 0: auto).
+    pub score_scale: f32,
 }
 
 impl Default for Config {
@@ -89,6 +97,8 @@ impl Default for Config {
             // Measured: with counter-threat defences the root solver gave no
             // significant gain (+21 Elo, 50 games); without them +147 and +168.
             counter_threats: false,
+            score_weight: 0.0,
+            score_scale: 0.0,
         }
     }
 }
@@ -198,6 +208,9 @@ struct Node {
     n_children: u32,
     visits: u32,
     wins: f32,
+    /// Pure win/draw/loss results (what `rootstats` reports); `wins` holds the
+    /// utility the search follows.
+    pwins: f32,
     rave_n: f32,
     rave_w: f32,
     prior_n: f32,
@@ -214,6 +227,7 @@ impl Node {
             n_children: 0,
             visits: 0,
             wins: 0.0,
+            pwins: 0.0,
             rave_n: 0.0,
             rave_w: 0.0,
             prior_n: 0.0,
@@ -260,6 +274,10 @@ struct Tree {
     pool: Vec<usize>,
     amaf: Vec<u8>,
     root_player: Player,
+    /// Score margin of each player at the root (index = player), and the scale
+    /// of the score utility (`Config::score_weight`).
+    root_margin: [i32; 3],
+    score_scale: f32,
     /// Extra prior (visits, wins) for root moves, from the tactical solver.
     root_prior: std::collections::HashMap<usize, (f32, f32)>,
     /// The network's probability of every point at the root (empty: none).
@@ -471,10 +489,22 @@ impl Tree {
         };
         let r1 = result(1);
         let r2 = result(2);
+        let (u1, u2) = if self.cfg.score_weight > 0.0 {
+            let sw = self.cfg.score_weight;
+            let s = self.score_scale;
+            let util = |p: Player, r: f32| -> f32 {
+                let d = (b.score[p as usize] - b.score[other(p) as usize]) - self.root_margin[p as usize];
+                (1.0 - sw) * r + sw * (0.5 + 0.5 * (d as f32 / s).tanh())
+            };
+            (util(1, r1), util(2, r2))
+        } else {
+            (r1, r2)
+        };
         for &k in &path {
             let node = &mut self.nodes[k];
             node.visits += 1;
-            node.wins += if node.player == 1 { r1 } else { r2 };
+            node.wins += if node.player == 1 { u1 } else { u2 };
+            node.pwins += if node.player == 1 { r1 } else { r2 };
             if node.expanded {
                 let start = node.first_child as usize;
                 let end = start + node.n_children as usize;
@@ -483,7 +513,7 @@ impl Tree {
                     let m = ch.mv as usize;
                     if self.amaf[m] == ch.player {
                         ch.rave_n += 1.0;
-                        ch.rave_w += if ch.player == 1 { r1 } else { r2 };
+                        ch.rave_w += if ch.player == 1 { u1 } else { u2 };
                     }
                 }
             }
@@ -531,6 +561,15 @@ fn search_thread(
         pool: candidates(root, cfg.playout_radius),
         amaf: vec![0; root.len()],
         root_player: root.turn,
+        root_margin: {
+            let d = root.score[1] - root.score[2];
+            [0, d, -d]
+        },
+        score_scale: if cfg.score_scale > 0.0 {
+            cfg.score_scale
+        } else {
+            (0.15 * ((root.w * root.h) as f32).sqrt()).max(2.0)
+        },
         root_prior: root_prior.clone(),
         root_policy: root_policy.clone(),
     };
@@ -558,7 +597,7 @@ fn search_thread(
             RootMove {
                 mv: ch.mv as usize,
                 visits: ch.visits,
-                wins: ch.wins,
+                wins: ch.pwins,
                 value: t.value(c, 1.0),
             }
         })
