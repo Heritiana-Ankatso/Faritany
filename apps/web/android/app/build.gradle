@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// Release signing comes from the environment (CI decodes the key from repository secrets).
+// Without it, release builds fall back to the debug key, so local and pull-request builds work.
+def releaseKeystore = System.getenv("FARITANY_KEYSTORE_PATH")
+def releasePassword = System.getenv("FARITANY_KEYSTORE_PASSWORD")
+def releaseAlias = System.getenv("FARITANY_KEY_ALIAS")
+def hasReleaseKey = releaseKeystore && releasePassword && releaseAlias && file(releaseKeystore).exists()
+
 android {
     namespace = "mg.faritany.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,9 +14,9 @@ android {
         applicationId "mg.faritany.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // CI sets these from the run number.
-        versionCode((System.getenv("APP_VERSION_CODE") ?: "1") as Integer)
-        versionName System.getenv("APP_VERSION_NAME") ?: "0.1.0"
+        // The release workflow sets these from the version it publishes.
+        versionCode((System.getenv("FARITANY_VERSION_CODE") ?: "1") as Integer)
+        versionName System.getenv("FARITANY_VERSION_NAME") ?: "0.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,8 +24,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(releaseKeystore)
+                storeType "pkcs12"
+                storePassword releasePassword
+                keyAlias releaseAlias
+                keyPassword releasePassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            // A test build installs beside the released app instead of replacing it.
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+        }
         release {
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
