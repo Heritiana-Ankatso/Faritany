@@ -42,7 +42,13 @@ function ask(w: Worker, job: SearchJob): Promise<SearchReply> {
     const onMessage = (e: MessageEvent<SearchReply>) => {
       if (e.data.id === job.id) done(e.data);
     };
-    const onError = (e: ErrorEvent) => done({ id: job.id, ok: false, error: e.message || 'worker error' });
+    const onError = (e: ErrorEvent) => {
+      // A worker that failed (to load, say) would never answer again: replace it next time.
+      const k = pool.indexOf(w);
+      if (k >= 0) delete pool[k];
+      w.terminate();
+      done({ id: job.id, ok: false, error: e.message || 'worker error' });
+    };
     w.addEventListener('message', onMessage);
     w.addEventListener('error', onError);
     w.postMessage(job);
