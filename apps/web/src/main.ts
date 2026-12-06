@@ -3,6 +3,7 @@ import {
 } from '@faritany/rules';
 import { type Choice, cancelSearch, chooseMove, warmUp } from './engine-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
+import { renderJumpLesson } from './jump-lesson';
 import { renderLearn } from './learn';
 import { DEFAULT_LEVEL, LEVELS, LEVEL_KNOWS, LEVEL_PLAYOUTS } from './levels';
 import { type Prefs, applyTheme, loadPrefs, savePrefs } from './prefs';
@@ -133,8 +134,13 @@ function openLearn(tab: 'howTo' | 'learn'): void {
   $('tab-howto').setAttribute('aria-selected', String(tab === 'howTo'));
   $('tab-learn').setAttribute('aria-selected', String(tab === 'learn'));
   show('learnpage');
-  renderLearn($('learn-body'), tab);
+  renderPage();
   $('learn-body').scrollTop = 0;
+}
+
+function renderPage(): void {
+  renderLearn($('learn-body'), learnTab);
+  if (learnTab === 'learn') renderJumpLesson($('learn-body'));
 }
 
 // ---------------------------------------------------------------- game flow
@@ -595,7 +601,7 @@ function translateAll(): void {
   $('version').textContent = t('version', BUILD);
   describeLevel();
   refreshHome();
-  if (screen === 'learnpage') renderLearn($('learn-body'), learnTab);
+  if (screen === 'learnpage') renderPage();
   refresh();
 }
 

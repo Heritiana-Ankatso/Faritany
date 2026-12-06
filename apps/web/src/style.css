@@ -277,3 +277,7 @@ textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-rad
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Lessons with boards to tap. */
+canvas.lesson-board { display: block; width: 100%; max-width: 520px; aspect-ratio: 4 / 3; touch-action: manipulation; }
+.lesson .answers { display: flex; gap: 8px; margin-top: 8px; }
