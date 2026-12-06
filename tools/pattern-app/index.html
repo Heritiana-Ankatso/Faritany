@@ -13,12 +13,41 @@
     nav, .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
     button, select { font:inherit; min-height:40px; padding:4px 14px; border:1px solid #bdb49e; border-radius:10px; background:var(--surface); cursor:pointer; }
     button.chosen { background:#1f47b5; color:#fff; }
+    nav button.chosen { font-weight:600; }
+    .lesson { background:var(--surface); border-radius:14px; padding:4px 16px 16px; }
+    canvas.lesson-board { width:100%; max-width:520px; height:auto; aspect-ratio:4/3; }
+    .answers { display:flex; gap:8px; }
     textarea { width:100%; box-sizing:border-box; font:inherit; min-height:64px; }
     h1 { font-size:20px; margin:4px 0; }
   </style>
 </head>
 <body>
 <main>
+  <nav>
+    <button data-tab="patterns" class="chosen">1. Cards</button>
+    <button data-tab="lesson">2. The lesson</button>
+    <button data-tab="own">3. Send a position</button>
+  </nav>
+  <section id="lesson" hidden>
+    <p><button data-lang="en">English</button> <button data-lang="fr">Français</button></p>
+    <div id="lesson-body"></div>
+    <p>Your verdict on the lesson: what is wrong, unclear, too easy or missing?</p>
+    <textarea id="lesson-comment" placeholder="Your comment (any language)"></textarea>
+    <div class="row"><button data-verdict="publish">Publish it</button><button data-verdict="change">Not yet: change it</button><span id="lesson-saved" aria-live="polite"></span></div>
+  </section>
+  <section id="own" hidden>
+    <p>Draw a position that needs 3 andro or more. Choose a colour and tap; tapping a dot again removes it.</p>
+    <div class="row"><button data-brush="1" class="chosen">Blue dot</button><button data-brush="2">Red dot</button><button data-brush="mark">Circle a key point</button><button id="own-undo">Undo</button><button id="own-clear">Clear</button></div>
+    <canvas id="own-board"></canvas>
+    <div class="row">
+      <label>To move <select id="own-turn"><option value="1">Blue</option><option value="2">Red</option></select></label>
+      <label>Attacker <select id="own-attacker"><option value="1">Blue</option><option value="2" selected>Red</option></select></label>
+      <label>Andro needed <select id="own-andro"><option>3</option><option>4</option><option>5</option><option>6</option><option value="0">more / unsure</option></select></label>
+    </div>
+    <textarea id="own-comment" placeholder="What happens in this position?"></textarea>
+    <div class="row"><button id="own-save">Send this position</button><span id="own-saved" aria-live="polite"></span></div>
+  </section>
+  <section id="patterns">
   <div class="row"><select id="cards" aria-label="Pattern"></select><label><input type="checkbox" id="links" checked /> lines between linked dots</label></div>
   <h1 id="title"></h1>
   <p id="question"></p>
@@ -31,6 +60,7 @@
   <div class="row" id="answers"><button data-a="yes">Yes, that is right</button><button data-a="no">No</button><button data-a="unsure">Not sure</button></div>
   <textarea id="comment" placeholder="Your comment (any language)"></textarea>
   <div class="row"><button id="save">Save my answer and the board</button><span id="saved" aria-live="polite"></span></div>
+  </section>
 </main>
 <script type="module" src="./main.ts"></script>
 </body>

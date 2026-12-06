@@ -1,6 +1,7 @@
 # Pattern app
 
-Shows patterns found while studying the game and asks about each one. Walls round
+Three tabs: cards that show patterns found while studying the game and ask about each
+one, the jump-ahead lesson to try as a learner, and a board to draw and send positions. Walls round
 captured territory are drawn as in the game; lines join linked dots (dashed when
 diagonal). Answers are saved in `answers.jsonl` beside this file.
 

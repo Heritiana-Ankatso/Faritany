@@ -1,4 +1,6 @@
 import { isLegal, newGame, play, type Game } from '../../packages/rules/src/index.ts';
+import { renderJumpLesson } from '../../apps/web/src/jump-lesson.ts';
+import { lang, setLang } from '../../apps/web/src/i18n.ts';
 import { View } from '../../apps/web/src/view.ts';
 import { CARDS, type Card, type P } from './cards.ts';
 
@@ -85,17 +87,99 @@ for (const b of $('answers').children) {
     for (const o of $('answers').children) o.classList.toggle('chosen', o === b);
   };
 }
-$('save').onclick = async () => {
+/** Append one record to answers.jsonl, and say so beside the button. */
+async function send(note: string, body: object): Promise<void> {
+  const r = await fetch('/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  $(note).textContent = r?.ok ? 'Saved.' : 'Not saved: is the app still running?';
+}
+$('save').onclick = () => {
   const w = game.options.width;
-  const body = {
+  void send('saved', {
     card: card.id, answer, comment: $<HTMLTextAreaElement>('comment').value,
     moves: game.moves.map((m): P => [m % w, Math.floor(m / w)]),
-  };
-  const r = await fetch('/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
-  $('saved').textContent = r?.ok ? 'Saved.' : 'Not saved: is the app still running?';
+  });
 };
-window.addEventListener('resize', () => view.resized());
+
+// ---- the lesson, as a learner sees it
+function lesson(): void {
+  $('lesson-body').replaceChildren();
+  renderJumpLesson($('lesson-body'));
+}
+for (const b of document.querySelectorAll<HTMLElement>('[data-lang]')) {
+  b.onclick = () => { setLang(b.dataset.lang as 'en' | 'fr'); lesson(); };
+}
+for (const b of document.querySelectorAll<HTMLElement>('[data-verdict]')) {
+  b.onclick = () => void send('lesson-saved', {
+    lesson: 'jump', lang, verdict: b.dataset.verdict, comment: $<HTMLTextAreaElement>('lesson-comment').value,
+  });
+}
+
+// ---- a position of the owner's own
+const OWN = { width: 20, height: 16 };
+let own = newGame(OWN);
+let marks: number[] = [];
+let brush = '1';
+let drawn: [Uint8Array, number[]][] = [];
+const ownView = new View($<HTMLCanvasElement>('own-board'), () => own);
+ownView.links = true;
+function showOwn(): void {
+  ownView.rings = marks;
+  ownView.draw();
+}
+function remember(): void {
+  drawn.push([own.dots.slice(), [...marks]]);
+}
+$('own-board').onclick = (e) => {
+  const i = ownView.pointAt(e.offsetX, e.offsetY);
+  if (i < 0) return;
+  remember();
+  if (brush === 'mark') marks = marks.includes(i) ? marks.filter((m) => m !== i) : [...marks, i];
+  else own.dots[i] = own.dots[i] ? 0 : Number(brush);
+  $('own-saved').textContent = '';
+  showOwn();
+};
+for (const b of document.querySelectorAll<HTMLElement>('[data-brush]')) {
+  b.onclick = () => {
+    brush = b.dataset.brush!;
+    for (const o of document.querySelectorAll('[data-brush]')) o.classList.toggle('chosen', o === b);
+  };
+}
+$('own-undo').onclick = () => {
+  const last = drawn.pop();
+  if (!last) return;
+  own = { ...own, dots: last[0] };
+  marks = last[1];
+  showOwn();
+};
+$('own-clear').onclick = () => {
+  remember();
+  own = newGame(OWN);
+  marks = [];
+  showOwn();
+};
+$('own-save').onclick = () => {
+  const xy = (i: number): P => [i % OWN.width, Math.floor(i / OWN.width)];
+  const of = (p: number) => [...own.dots.keys()].filter((i) => own.dots[i] === p).map(xy);
+  const value = (id: string) => Number($<HTMLSelectElement>(id).value);
+  void send('own-saved', {
+    position: { size: [OWN.width, OWN.height], blue: of(1), red: of(2), marks: marks.map(xy) },
+    toPlay: value('own-turn'), attacker: value('own-attacker'), andro: value('own-andro'),
+    comment: $<HTMLTextAreaElement>('own-comment').value,
+  });
+};
+
+// ---- tabs
+function tab(name: string): void {
+  for (const id of ['patterns', 'lesson', 'own']) $(id).hidden = id !== name;
+  for (const b of document.querySelectorAll<HTMLElement>('[data-tab]')) b.classList.toggle('chosen', b.dataset.tab === name);
+  if (name === 'lesson' && !$('lesson-body').childElementCount) lesson();
+  if (name === 'patterns') view.fit();
+  if (name === 'own') { ownView.fit(); showOwn(); }
+}
+for (const b of document.querySelectorAll<HTMLElement>('[data-tab]')) b.onclick = () => tab(b.dataset.tab!);
+window.addEventListener('resize', () => { view.resized(); ownView.resized(); });
 const query = new URLSearchParams(location.search);
 open(query.get('card') ?? CARDS[0].id);
 // ?step=N shows the card with N moves of its line played.
 for (let k = 0; k < Math.min(Number(query.get('step') ?? 0), card.line.length); k++) move(index(game, card.line[k]), true);
+if (query.get('tab')) tab(query.get('tab')!);

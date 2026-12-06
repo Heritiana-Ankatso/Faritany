@@ -25,3 +25,11 @@ that matters.
 | level 5 | 8/8 | 116/120 | 111/120 | 0/8 |
 
 The reply is a move that threatens nothing at once and prepares two *n'aiza n'aiza*.
+
+## The owner's games
+
+`owner-games.ts` asks an engine for the owner's key moves in two games (a break-in
+caught against a wall of four; a long game with *n'aiza n'aiza*), and whether its
+reader can prove each one. On 6 December 2026 the reader proved all nine, but the
+engine often chose something else; moves 5 (the jump) and 62 were missed at every
+setting.
