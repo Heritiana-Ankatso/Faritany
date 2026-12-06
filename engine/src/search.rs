@@ -600,23 +600,10 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
                 for &z in &theirs.zone {
                     root_prior.entry(z).or_insert((20.0, 17.0));
                 }
-            } else {
-                // Nothing stops it: the dots are lost. Let them fall: no
-                // reward for defending, and a discouragement for adding dots
-                // in and around the doomed zone (they would only be taken too).
-                let (w, h) = (root.w as i64, root.h as i64);
-                for &z in &theirs.zone {
-                    let (zx, zy) = (z % root.w, z / root.w);
-                    for dy in -2i64..=2 {
-                        for dx in -2i64..=2 {
-                            let (x, y) = (zx as i64 + dx, zy as i64 + dy);
-                            if x >= 0 && y >= 0 && x < w && y < h {
-                                root_prior.entry(y as usize * root.w + x as usize).or_insert((25.0, 0.0));
-                            }
-                        }
-                    }
-                }
             }
+            // Otherwise nothing stops it: the dots are lost. Let them fall: no
+            // reward for defending. Moves there stay free to be judged on
+            // their merits (restraining, preparing a counter-attack).
         }
         // A forced capture of our own: favour its first move.
         let mine = solve(root, me, &scfg);
