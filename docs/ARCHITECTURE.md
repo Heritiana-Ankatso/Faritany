@@ -1,0 +1,58 @@
+# Architecture map
+
+Short on purpose. For details follow the links; for rules see [rules.md](rules.md).
+Points are indices `y * width + x`. Players: 1 Blue (moves first), 2 Red.
+
+## Big picture
+
+```
+packages/rules (TS referee) <── apps/web (UI) ──> engine/wasm (Rust engine as WebAssembly, in Web Workers)
+        ▲                           │                        ▲
+        │ crosscheck / match        └─ Capacitor ─> apps/web/android (APK)
+engine/src (Rust: rules + MCTS + tactics, same code → native binary and .wasm)
+packages/study (TS): analysis tools that produce docs/lessons data
+```
+
+npm workspaces: `packages/*`, `apps/*`. The engine is a separate Cargo crate (no dependencies).
+
+## packages/rules: the rules core
+`src/index.ts` (~250 lines, no deps): `newGame`, `play`, `isLegal`, `score`, `winner`,
+`requestStop`, `replay`; types `Game`, `Options` (size, `captureAgain`, `start`), `Player`.
+Immutable: `play` returns a new `Game`. Tests in `test/rules.test.ts`.
+
+## engine/: Rust engine (details: [engine/README.md](../engine/README.md))
+- `src/board.rs`: board, walls, captures, traps (port of the TS rules).
+- `src/search.rs`: MCTS (UCT+RAVE), strength `LEVEL_TABLE` (levels 1 to 7).
+- `src/tactics.rs`: forced-capture solver, threats, forks (also used for teaching).
+- `src/protocol.rs`: GTP-like text commands (table in the README); `main.rs`: stdin/stdout CLI,
+  `bench`, `levelbench`, `randgames`; `lib.rs` (module list); `wasm.rs` + `clock.rs`: WebAssembly entry, JS clock.
+- `tests/`: `rules.rs`, `tactics.rs`, `levels.rs`.
+- `wasm/`: **committed** build (`faritany_engine.wasm`, JS loader `faritany-engine.js` + `.d.ts`),
+  `build.sh`, `source-hash.sh` / `source.sha256` (hash of the sources it was built from), `smoke-test.mjs`.
+- `tools/crosscheck.ts`: replays engine random games through `packages/rules`.
+- `match/`: engine-vs-engine runner (`runner.ts`, referee = TS rules), analysis scripts, and
+  stored results (`results*/`, large `.jsonl`: do not read, use `stats.py` / `show.ts`). See `match/README.md`.
+
+## apps/web: the app (Vite, plain TypeScript, no framework)
+- `index.html`, `src/main.ts` (~880 lines: screens, game flow, settings: the big one), `src/view.ts` (board drawing/input), `src/style.css`.
+- Computer player: `engine-client.ts` (picks level, runs parallel searches, merges) → `engine-worker.ts` (one search in a Worker, loads the wasm) ; `levels.ts` (level budgets, mirror `LEVEL_TABLE`).
+- Content: `i18n.ts` (en/fr strings, `t()`), `learn.ts` (how-to/lessons text + diagrams), `jump-lesson.ts` (interactive lesson).
+- Game data: `record.ts` (read/write game record text), `history.ts` (saved games, localStorage), `capture-jump.ts` (review: jump between captures), `prefs.ts`, `sound.ts`.
+- Updates: `update.ts` (web: new build via `version.json`), `release.ts` (Android: checks GitHub Releases for newer APK).
+- `public/`: `sw.js` (service worker), `manifest.webmanifest`, icon.
+- `android/`: Capacitor project (`mg.faritany.app`); `signing.sha256` pins the release cert. `capacitor.config.json`.
+- Tests: `test/` (vitest) for capture-jump, history, jump-lesson, release.
+
+## packages/study + docs/lessons
+`packages/study/src` (`collect`, `long`, `patterns`, `race`): solver-based studies on the engine's
+forced captures. `docs/lessons/` holds the lesson text (`race.md`, `glossary.md`) and raw data
+(`race-study.jsonl`).
+
+## CI and deployment (`.github/workflows`)
+- `ci.yml`: typecheck, tests, build; Rust tests; rules cross-check.
+- `pages.yml`: on push to `main`, publishes `apps/web/dist` to GitHub Pages.
+- `android.yml`: test APK (debug key) on every PR/push. `android-release.yml`: manual signed release.
+
+## Known gaps
+- README says CI checks `wasm/source.sha256`, but no workflow runs `source-hash.sh` yet.
+- The root README lists only `packages/rules` and `apps/web`; the engine and study are not mentioned.
