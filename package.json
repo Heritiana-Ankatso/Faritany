@@ -6,6 +6,7 @@
     "test": "vitest run",
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
+    "check-map": "node scripts/check-map.mjs",
     "typecheck": "tsc -p packages/rules && tsc -p packages/study && tsc -p apps/web"
   },
   "devDependencies": {
