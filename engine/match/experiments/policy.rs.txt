@@ -1,0 +1,82 @@
+//! Learned move preference for random games: a reply next to the previous
+//! move is chosen by weight, from the 3 x 3 pattern around the candidate and
+//! its offset from that move. Weights come from `match/train_policy.py`
+//! (trained on games of the engine itself), stored in `policy.bin`.
+
+use crate::board::{Board, Player};
+
+pub const OFFSETS: usize = 24; // 5 x 5 around the previous move, without it
+pub const PATTERNS: usize = 65536; // 4 states for each of 8 neighbours
+
+/// Offset id (0..24) of (dx, dy), |dx|, |dy| <= 2, not (0, 0).
+#[inline]
+pub fn offset_id(dx: i32, dy: i32) -> usize {
+    let k = ((dy + 2) * 5 + (dx + 2)) as usize;
+    if k > 12 { k - 1 } else { k }
+}
+
+/// 3 x 3 pattern around `i` for the player `me`: each neighbour is 0 free,
+/// 1 own live dot, 2 enemy live dot, 3 off the board or inside a captured area.
+#[inline]
+pub fn pattern(b: &Board, i: usize, me: Player) -> usize {
+    let (w, h) = (b.w as i32, b.h as i32);
+    let (x, y) = ((i % b.w) as i32, (i / b.w) as i32);
+    let mut p = 0usize;
+    for dy in -1..=1i32 {
+        for dx in -1..=1i32 {
+            if dx == 0 && dy == 0 {
+                continue;
+            }
+            let (xx, yy) = (x + dx, y + dy);
+            let s = if xx < 0 || yy < 0 || xx >= w || yy >= h {
+                3
+            } else {
+                let j = (yy * w + xx) as usize;
+                if b.territory[j] != 0 {
+                    3
+                } else if b.dots[j] == 0 {
+                    0
+                } else if b.dots[j] == me {
+                    1
+                } else {
+                    2
+                }
+            };
+            p = p * 4 + s;
+        }
+    }
+    p
+}
+
+pub struct Policy {
+    /// exp(offset weight + pattern weight) is the sampling weight.
+    pub off: [f32; OFFSETS],
+    pub pat: Vec<f32>,
+}
+
+impl Policy {
+    /// Weights from the bytes of `policy.bin`: OFFSETS then PATTERNS f32
+    /// (little endian), as log weights. Empty or wrong size: uniform.
+    pub fn from_bytes(bytes: &[u8]) -> Policy {
+        let mut off = [1.0f32; OFFSETS];
+        let mut pat = vec![1.0f32; PATTERNS];
+        if bytes.len() == 4 * (OFFSETS + PATTERNS) {
+            let f = |k: usize| f32::from_le_bytes(bytes[4 * k..4 * k + 4].try_into().unwrap());
+            for k in 0..OFFSETS {
+                off[k] = f(k).exp();
+            }
+            for k in 0..PATTERNS {
+                pat[k] = f(OFFSETS + k).exp();
+            }
+        }
+        Policy { off, pat }
+    }
+}
+
+pub static POLICY_BYTES: &[u8] = include_bytes!("policy.bin");
+
+pub fn default_policy() -> &'static Policy {
+    use std::sync::OnceLock;
+    static P: OnceLock<Policy> = OnceLock::new();
+    P.get_or_init(|| Policy::from_bytes(POLICY_BYTES))
+}
