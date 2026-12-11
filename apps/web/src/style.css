@@ -121,7 +121,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .logo { width: 72px; height: 72px; stroke: none; margin-bottom: 4px; }
 .logo .b { fill: var(--blue); }
 .logo .r { fill: var(--red); }
-.logo-wall { fill: var(--blue-wash); stroke: var(--blue); stroke-width: 2.5; }
+.logo-wall { fill: var(--blue-wash); stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; }
+.logo-diag { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; }
+.logo-hatch { fill: none; stroke: var(--blue); stroke-width: .7; stroke-opacity: .7; }
 .home h1 { font-size: 44px; letter-spacing: -0.5px; font-weight: 750; }
 .tagline { margin: 6px 0 0; color: var(--muted); max-width: 30ch; }
 .home-menu { display: grid; gap: 10px; }
