@@ -1,0 +1,194 @@
+diff --git a/engine/src/lib.rs b/engine/src/lib.rs
+index 1072357..f5a42f9 100644
+--- a/engine/src/lib.rs
++++ b/engine/src/lib.rs
+@@ -1,6 +1,7 @@
+ //! Faritany engine, first draft: rules (`board`) and search (`search`).
+ pub mod board;
+ pub mod clock;
++pub mod policy;
+ pub mod protocol;
+ pub mod search;
+ pub mod tactics;
+diff --git a/engine/src/main.rs b/engine/src/main.rs
+index ed54aea..34b1242 100644
+--- a/engine/src/main.rs
++++ b/engine/src/main.rs
+@@ -36,6 +36,12 @@ fn main() {
+             let threads = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(1);
+             levelbench(w, h, opening, threads);
+         }
++        Some("gen") => {
++            // gen W H GAMES PLAYOUTS SEED OUT: self-play move records for
++            // training the random-game policy (see match/train_policy.py).
++            let g = |k: usize, d: u64| args.get(k).and_then(|s| s.parse().ok()).unwrap_or(d);
++            gen(g(2, 13) as usize, g(3, 13) as usize, g(4, 10), g(5, 3000), g(6, 1), args.get(7).cloned().unwrap_or("gen.txt".into()));
++        }
+         _ => protocol(),
+     }
+ }
+@@ -199,3 +205,71 @@ fn levelbench(w: usize, h: usize, opening: usize, threads: usize) {
+         );
+     }
+ }
++
++/// Self-play with the search; one line per move that lies within 2 points of the
++/// previous move: `chosen n offset:pattern ...` over the legal points there.
++fn gen(w: usize, h: usize, games: u64, playouts: u64, seed: u64, out: String) {
++    use faritany_engine::policy::{offset_id, pattern};
++    let threads = 4u64;
++    let per = (games + threads - 1) / threads;
++    let outs: Vec<String> = std::thread::scope(|s| {
++        let hs: Vec<_> = (0..threads)
++            .map(|t| {
++                s.spawn(move || {
++                    let mut text = String::new();
++                    let mut rng = Rng::new(seed * 1000 + t);
++                    for _ in 0..per {
++                        let mut b = Board::with_cross(w, h, false);
++                        for _ in 0..4 {
++                            let c = candidates(&b, 2);
++                            let i = c[rng.below(c.len())];
++                            b.play(i).unwrap();
++                        }
++                        let mut cfg = Config::default();
++                        cfg.playouts = playouts;
++                        cfg.time_ms = 0;
++                        cfg.threads = 1;
++                        cfg.seed = rng.next();
++                        while !b.over {
++                            let Some(m) = search(&b, &cfg).best else { break };
++                            let last = b.last[0];
++                            if last != usize::MAX {
++                                let (lx, ly) = ((last % w) as i32, (last / w) as i32);
++                                let me = b.turn;
++                                let mut row = Vec::new();
++                                let mut chosen = None;
++                                for dy in -2..=2i32 {
++                                    for dx in -2..=2i32 {
++                                        let (x, y) = (lx + dx, ly + dy);
++                                        if (dx == 0 && dy == 0) || x < 0 || y < 0 || x >= w as i32 || y >= h as i32 {
++                                            continue;
++                                        }
++                                        let i = y as usize * w + x as usize;
++                                        if !b.is_legal(i) {
++                                            continue;
++                                        }
++                                        if i == m {
++                                            chosen = Some(row.len());
++                                        }
++                                        row.push(format!("{}:{}", offset_id(dx, dy), pattern(&b, i, me)));
++                                    }
++                                }
++                                if let Some(c) = chosen {
++                                    if row.len() > 1 {
++                                        text.push_str(&format!("{} {} {}\n", c, row.len(), row.join(" ")));
++                                    }
++                                }
++                            }
++                            if b.play(m).is_err() {
++                                break;
++                            }
++                        }
++                    }
++                    text
++                })
++            })
++            .collect();
++        hs.into_iter().map(|h| h.join().unwrap()).collect()
++    });
++    std::fs::write(out, outs.concat()).unwrap();
++}
+diff --git a/engine/src/protocol.rs b/engine/src/protocol.rs
+index b47f940..f6ec867 100644
+--- a/engine/src/protocol.rs
++++ b/engine/src/protocol.rs
+@@ -146,6 +146,7 @@ impl Engine {
+                     (Some("margin_w"), Some(v)) => cfg.margin_w = v,
+                     (Some("margin_s"), Some(v)) => cfg.margin_s = v,
+                     (Some("local_p"), Some(v)) => cfg.local_p = v,
++                    (Some("use_policy"), Some(v)) => cfg.use_policy = v > 0.5,
+                     (Some("local_own"), Some(v)) => cfg.local_own = v,
+                     (Some("local_r"), Some(v)) => cfg.local_r = v as usize,
+                     (Some("uct_c"), Some(v)) => cfg.uct_c = v,
+diff --git a/engine/src/search.rs b/engine/src/search.rs
+index 589e42f..8a762ac 100644
+--- a/engine/src/search.rs
++++ b/engine/src/search.rs
+@@ -61,6 +61,9 @@ pub struct Config {
+     /// Of the local replies, the share that goes next to the mover's own
+     /// previous move (extending a wall) instead of the opponent's.
+     pub local_own: f32,
++    /// Local replies are chosen by the learned weights (`policy`) within 2
++    /// points of the previous move, instead of uniformly within `local_r`.
++    pub use_policy: bool,
+ }
+ 
+ impl Default for Config {
+@@ -91,6 +94,7 @@ impl Default for Config {
+             local_p: 0.65,
+             local_r: 1,
+             local_own: 0.0,
++            use_policy: false,
+         }
+     }
+ }
+@@ -415,6 +419,58 @@ impl Tree {
+                 } else {
+                     b.last[0]
+                 };
++                if self.cfg.use_policy {
++                    let pol = crate::policy::default_policy();
++                    let me = b.turn;
++                    let (lx, ly) = ((l % b.w) as i32, (l / b.w) as i32);
++                    let mut cand = [(0usize, 0f32); 24];
++                    let mut nc = 0;
++                    let mut sum = 0f32;
++                    for dy in -2..=2i32 {
++                        for dx in -2..=2i32 {
++                            let (xx, yy) = (lx + dx, ly + dy);
++                            if (dx == 0 && dy == 0) || xx < 0 || yy < 0 || xx >= b.w as i32 || yy >= b.h as i32 {
++                                continue;
++                            }
++                            let i = yy as usize * b.w + xx as usize;
++                            if !b.is_free(i) {
++                                continue;
++                            }
++                            let wgt = pol.off[crate::policy::offset_id(dx, dy)]
++                                * pol.pat[crate::policy::pattern(b, i, me)];
++                            cand[nc] = (i, wgt);
++                            nc += 1;
++                            sum += wgt;
++                        }
++                    }
++                    let mut played = false;
++                    for _ in 0..3 {
++                        if nc == 0 || sum <= 0.0 {
++                            break;
++                        }
++                        let mut t = (self.rng.next() >> 40) as f32 / 16777216.0 * sum;
++                        let mut k = 0;
++                        while k + 1 < nc && t >= cand[k].1 {
++                            t -= cand[k].1;
++                            k += 1;
++                        }
++                        let (i, wgt) = cand[k];
++                        if b.is_legal(i) && !b.in_enemy_enclosure(i) {
++                            let p = b.turn;
++                            if b.play(i).is_ok() && self.amaf[i] == 0 {
++                                self.amaf[i] = p;
++                            }
++                            played = true;
++                            break;
++                        }
++                        cand[k] = cand[nc - 1];
++                        nc -= 1;
++                        sum -= wgt;
++                    }
++                    if played {
++                        continue;
++                    }
++                }
+                 let r = self.cfg.local_r;
+                 let (x, y) = (l % b.w, l / b.w);
+                 let (x0, x1) = (x.saturating_sub(r), (x + r).min(b.w - 1));
