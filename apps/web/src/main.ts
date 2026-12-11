@@ -2,7 +2,8 @@ import {
   DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, score, winner,
 } from '@faritany/rules';
 import { captureMoves, nextCapture, previousCapture } from './capture-jump';
-import { type Choice, cancelSearch, chooseMove, warmUp } from './engine-client';
+import { type Choice, cancelSearch, chooseMove as chooseOwnMove, warmUp } from './engine-client';
+import { DEFAULT_KD_TIME, KD_TIMES, chooseKdMove, setKdProgress } from './kd-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
 import { renderJumpLesson } from './jump-lesson';
 import { renderLearn } from './learn';
@@ -27,6 +28,10 @@ interface Setup {
   /** The human's colour against the computer. */
   human: Player;
   level: number;
+  /** The computer: our own engine, or KataGoDots (a neural net, see engine/katagodots). */
+  engine: 'faritany' | 'katagodots';
+  /** KataGoDots' thinking time, an index of KD_TIMES. */
+  kdTime: number;
 }
 
 interface Saved {
@@ -60,6 +65,8 @@ let game: Game = loadGame();
 let review: number | null = null;
 let shownGame: Game = game;
 let thinking = false;
+/** Share of the KataGoDots net downloaded so far (percent) while it is loading, else null. */
+let kdLoading: number | null = null;
 /** A short message about the computer's answer to a request to stop, etc. */
 let notice = '';
 /** The position the engine is looking for a hint in, or null. */
@@ -70,8 +77,24 @@ let hint: { game: Game; move: number } | null = null;
 let proposedAt = -100;
 const view = new View(canvas, () => shownGame);
 
+/** The computer's move in `g`, from the engine chosen in the setup. */
+function chooseMove(g: Game, level: number): Promise<Choice | null> {
+  return setup.engine === 'katagodots' ? chooseKdMove(g, KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]) : chooseOwnMove(g, level);
+}
+
+/** 'level 3' or 'KataGoDots, 8 s'. */
+function engineLabel(): string {
+  return setup.engine === 'katagodots' ? t('kdLabel', KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]) : t('levelN', setup.level);
+}
+function computerName(): string {
+  return setup.engine === 'katagodots' ? `${t('computer')} · ${engineLabel()}` : t('computerLevel', setup.level);
+}
+function recordComputer(): string {
+  return setup.engine === 'katagodots' ? `KataGoDots ${KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]}s` : `Computer level ${setup.level}`;
+}
+
 function loadSetup(): Setup {
-  const fallback: Setup = { mode: 'computer', human: 1, level: DEFAULT_LEVEL };
+  const fallback: Setup = { mode: 'computer', human: 1, level: DEFAULT_LEVEL, engine: 'faritany', kdTime: DEFAULT_KD_TIME };
   try {
     const s = JSON.parse(localStorage.getItem(SETUP_STORE)!) as Setup;
     if (s && (s.mode === 'computer' || s.mode === 'local')) return { ...fallback, ...s };
@@ -84,7 +107,7 @@ function loadSetup(): Setup {
 function loadGame(): Game {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE)!) as Saved;
-    if (saved.setup) setup = saved.setup;
+    if (saved.setup) setup = { ...saved.setup, engine: saved.setup.engine ?? 'faritany', kdTime: saved.setup.kdTime ?? DEFAULT_KD_TIME };
     stops = saved.stops ?? [];
     gameId = saved.id === undefined ? newGameId() : saved.id;
     let g = replay(saved.options, saved.moves);
@@ -140,7 +163,7 @@ function refreshHome(): void {
   $('home-new').classList.toggle('primary', !going);
   if (going) {
     const o = game.options;
-    const who = vsComputer() ? t('computerLevel', setup.level) : t('vsHuman');
+    const who = vsComputer() ? computerName() : t('vsHuman');
     $('continue-sub').textContent = `${t('continueSub', who, game.moves.length)} · ${o.width} × ${o.height}`;
   }
   $('home-version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
@@ -196,7 +219,7 @@ function refresh(): void {
     const card = $(`card${p}`);
     card.querySelector('.name')!.textContent = playerName(p);
     card.querySelector('.sub')!.textContent = vsComputer()
-      ? (isComputer(p) ? `${colourName(p)} · ${t('levelN', setup.level)}` : colourName(p))
+      ? (isComputer(p) ? (setup.engine === 'katagodots' ? 'KataGoDots' : `${colourName(p)} · ${engineLabel()}`) : colourName(p))
       : '';
     card.querySelector('.score')!.textContent = String(score(g, p));
     card.classList.toggle('turn', !over && g.turn === p);
@@ -245,7 +268,7 @@ function statusText(): string {
     const w = g.options.width;
     return t('hintShown', `${(hint.move % w) + 1}-${Math.floor(hint.move / w) + 1}`);
   }
-  if (thinking) return `${t('thinking', t('computer'))}…`;
+  if (thinking) return kdLoading !== null ? t('kdLoading', kdLoading) : `${t('thinking', t('computer'))}…`;
   const again = g.options.captureAgain && g.moves.length >= 2 && moverAt(g.moves.length - 1) === g.turn;
   if (again) return t('playsAgain', playerName(g.turn));
   if (vsComputer() && !isComputer(g.turn)) return t('yourTurn');
@@ -274,6 +297,13 @@ function maybeThink(): void {
   if (screen !== 'play' || thinking || review !== null || game.over || !isComputer(game.turn)) return;
   void think();
 }
+
+setKdProgress((share) => {
+  const percent = share >= 1 ? null : Math.round(share * 100);
+  if (percent === kdLoading) return;
+  kdLoading = percent;
+  if (thinking || hintBusy !== null) refresh();
+});
 
 async function think(): Promise<void> {
   thinking = true;
@@ -610,6 +640,8 @@ function openSetup(): void {
   const o = game.options;
   radio(setupForm, 'mode', setup.mode);
   radio(setupForm, 'human', String(setup.human));
+  radio(setupForm, 'engine', setup.engine);
+  radio(setupForm, 'kdtime', String(setup.kdTime));
   $<HTMLInputElement>('level').value = String(setup.level);
   const size = Object.entries(SIZES).find(([, s]) => s.width === o.width && s.height === o.height)?.[0] ?? 'medium';
   radio(setupForm, 'size', size);
@@ -624,6 +656,9 @@ function openSetup(): void {
 function syncSetup(): void {
   const mode = new FormData(setupForm).get('mode');
   $('computer-opts').hidden = mode !== 'computer';
+  const kd = new FormData(setupForm).get('engine') === 'katagodots';
+  $('own-opts').hidden = kd;
+  $('kd-opts').hidden = !kd;
   describeLevel();
 }
 
@@ -636,6 +671,8 @@ setupDlg.addEventListener('close', () => {
     mode: form.get('mode') === 'local' ? 'local' : 'computer',
     human: form.get('human') === '2' ? 2 : 1,
     level: Math.min(LEVELS, Math.max(1, Number(form.get('level')) || DEFAULT_LEVEL)),
+    engine: form.get('engine') === 'katagodots' ? 'katagodots' : 'faritany',
+    kdTime: Math.min(KD_TIMES.length - 1, Math.max(0, Number(form.get('kdtime') ?? DEFAULT_KD_TIME))),
   };
   const size = SIZES[(form.get('size') as keyof typeof SIZES) ?? 'medium'] ?? SIZES.medium;
   startGame({ ...size, captureAgain: form.get('again') === 'yes', start: form.get('start') === 'cross' ? 'cross' : 'empty' });
@@ -721,7 +758,7 @@ const recordText = $<HTMLTextAreaElement>('record-text');
 
 function currentRecord(started = new Date()): string {
   const names: { [k: string]: string } = vsComputer()
-    ? { Blue: setup.human === 1 ? 'Player' : `Computer level ${setup.level}`, Red: setup.human === 2 ? 'Player' : `Computer level ${setup.level}` }
+    ? { Blue: setup.human === 1 ? 'Player' : recordComputer(), Red: setup.human === 2 ? 'Player' : recordComputer() }
     : {};
   return writeRecord(game, { ...names, Date: started.toISOString().slice(0, 10) }, stops);
 }
