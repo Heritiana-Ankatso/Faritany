@@ -138,6 +138,24 @@ impl Engine {
                 _ => Reply::err("usage: levelinfo N"),
             },
             "rootstats" => Reply::ok(self.root.clone()),
+            "tune" => {
+                // tune NAME VALUE: float search parameters, for experiments.
+                let v = parts.get(2).and_then(|t| t.parse::<f32>().ok());
+                let cfg = &mut self.cfg;
+                match (parts.get(1).copied(), v) {
+                    (Some("margin_w"), Some(v)) => cfg.margin_w = v,
+                    (Some("margin_s"), Some(v)) => cfg.margin_s = v,
+                    (Some("local_p"), Some(v)) => cfg.local_p = v,
+                    (Some("local_own"), Some(v)) => cfg.local_own = v,
+                    (Some("local_r"), Some(v)) => cfg.local_r = v as usize,
+                    (Some("uct_c"), Some(v)) => cfg.uct_c = v,
+                    (Some("rave_k"), Some(v)) => cfg.rave_k = v,
+                    (Some("expand_after"), Some(v)) => cfg.expand_after = v as u32,
+                    (Some("playout_radius"), Some(v)) => cfg.playout_radius = v as usize,
+                    _ => return Some(Reply::err("usage: tune margin_w|margin_s|uct_c|rave_k|expand_after|playout_radius VALUE")),
+                }
+                Reply::ok("")
+            }
             "set" => {
                 let cfg = &mut self.cfg;
                 let ok = match (parts.get(1).copied(), num(2)) {

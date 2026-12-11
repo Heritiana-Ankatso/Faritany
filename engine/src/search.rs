@@ -49,6 +49,18 @@ pub struct Config {
     /// Root solver tries the defender's counter-threats (`set counterthreats`;
     /// off in the search, on in the `solve` command).
     pub counter_threats: bool,
+    /// Weight (0 to 1) of the score margin in the value of a random game; the
+    /// rest is win/draw/loss. 0 is the old behaviour.
+    pub margin_w: f32,
+    /// Scale (in dots) of the margin: value 0.5 + 0.5 tanh(margin / scale).
+    pub margin_s: f32,
+    /// Random games: chance (0 to 1) that a move is a local reply, next to
+    /// the previous move (within `local_r`), instead of anywhere.
+    pub local_p: f32,
+    pub local_r: usize,
+    /// Of the local replies, the share that goes next to the mover's own
+    /// previous move (extending a wall) instead of the opponent's.
+    pub local_own: f32,
 }
 
 impl Default for Config {
@@ -74,6 +86,11 @@ impl Default for Config {
             // Measured: with counter-threat defences the root solver gave no
             // significant gain (+21 Elo, 50 games); without them +147 and +168.
             counter_threats: false,
+            margin_w: 0.0,
+            margin_s: 10.0,
+            local_p: 0.65,
+            local_r: 1,
+            local_own: 0.0,
         }
     }
 }
@@ -263,8 +280,8 @@ impl Tree {
             let mut node = Node::new(i as u32, me);
             let mine = b.capture_preview(i, me);
             if mine > 0 {
-                node.prior_n = 20.0;
-                node.prior_w = 20.0;
+                node.prior_n = 40.0;
+                node.prior_w = 40.0;
             } else {
                 let theirs = b.capture_preview(i, them);
                 if theirs > 0 {
@@ -387,6 +404,41 @@ impl Tree {
                     continue;
                 }
             }
+            if self.cfg.local_p > 0.0 && b.last[0] != usize::MAX
+                && (self.rng.next() >> 40) as f32 / 16777216.0 < self.cfg.local_p
+            {
+                let l = if b.last[1] != usize::MAX
+                    && self.cfg.local_own > 0.0
+                    && ((self.rng.next() >> 40) as f32 / 16777216.0) < self.cfg.local_own
+                {
+                    b.last[1]
+                } else {
+                    b.last[0]
+                };
+                let r = self.cfg.local_r;
+                let (x, y) = (l % b.w, l / b.w);
+                let (x0, x1) = (x.saturating_sub(r), (x + r).min(b.w - 1));
+                let (y0, y1) = (y.saturating_sub(r), (y + r).min(b.h - 1));
+                let side = x1 - x0 + 1;
+                let total = side * (y1 - y0 + 1);
+                let start = self.rng.below(total);
+                let mut played = false;
+                for t in 0..total {
+                    let q = (start + t) % total;
+                    let i = (y0 + q / side) * b.w + x0 + q % side;
+                    if b.is_free(i) && b.is_legal(i) && !b.in_enemy_enclosure(i) {
+                        let p = b.turn;
+                        if b.play(i).is_ok() && self.amaf[i] == 0 {
+                            self.amaf[i] = p;
+                        }
+                        played = true;
+                        break;
+                    }
+                }
+                if played {
+                    continue;
+                }
+            }
             let j = k + self.rng.below(n - k);
             self.pool.swap(k, j);
             let i = self.pool[k];
@@ -438,14 +490,20 @@ impl Tree {
             idx = c;
         }
         self.playout(&mut b);
+        let (mw, ms) = (self.cfg.margin_w, self.cfg.margin_s);
         let result = |p: Player| -> f32 {
             let d = b.score[p as usize] - b.score[other(p) as usize];
-            if d > 0 {
+            let wl = if d > 0 {
                 1.0
             } else if d == 0 {
                 0.5
             } else {
                 0.0
+            };
+            if mw > 0.0 {
+                (1.0 - mw) * wl + mw * (0.5 + 0.5 * (d as f32 / ms).tanh())
+            } else {
+                wl
             }
         };
         let r1 = result(1);
@@ -738,6 +796,21 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             .map(|t| t.0),
         None => cands.first().copied(),
     };
+    // A capture that the search rates nearly as high as its best move wins the
+    // tie: captured dots are what the score counts (random games rate many
+    // moves alike in a won position).
+    let best = best.map(|bm| {
+        let mut me = root.clone();
+        let val = |m: usize| all.iter().find(|t| t.0 == m).map_or(0.0, |t| t.3);
+        if me.capture_preview(bm, root.turn) > 0 {
+            return bm;
+        }
+        let vb = val(bm);
+        all.iter()
+            .filter(|t| t.1 > 0 && me.capture_preview(t.0, root.turn) > 0 && t.3 + 0.08 >= vb)
+            .max_by(|a, b| a.3.partial_cmp(&b.3).unwrap_or(std::cmp::Ordering::Equal))
+            .map_or(bm, |t| t.0)
+    });
     let mut top: Vec<(usize, u32, f32)> = all.iter().filter(|t| t.1 > 0).map(|t| (t.0, t.1, t.2)).collect();
     top.truncate(5);
     let root = all;
