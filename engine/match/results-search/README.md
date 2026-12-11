@@ -44,3 +44,19 @@ predicts the search's own moves well (56 % first choice on held-out moves, 9 % b
 chance) but, used for the replies in random games, plays no better than uniform
 neighbours: a policy that imitates strong moves is not a good random-game policy,
 which needs variety. A learned *value* is the part that could change the evaluation.
+
+## Ring-gap safety (off by default: `tune safety 1`)
+
+`ring_gaps` finds groups that enemy dots nearly enclose (flood fill where enemy dots
+and one-point gaps between them block) and favours the gap points at the root. On the
+lost game of 11 December it fires before the 8-dot fork (move 47) and before the 22-dot
+loss (moves 123 and 125), pointing at the capture points. In play it is not
+distinguishable from noise:
+
+| File | Test | Games | W-D-L | Elo (95 %) |
+|---|---|---|---|---|
+| s1-13 | safety vs without, 13x13, 3000 random games | 96 | 48-4-44 | +14 [-54, +84] |
+| s1-20x24 | same on 20x24, 1500 random games | 48 | 26-0-22 | +29 [-71, +134] |
+
+The restart-from-the-lost-game test (`rescue_run.py`, 18 games each) gave -12.4
+without and -13.1 with. Left in the code, off.
