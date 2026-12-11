@@ -36,6 +36,20 @@ fn main() {
             let threads = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(1);
             levelbench(w, h, opening, threads);
         }
+        Some("selfplay") => {
+            // selfplay W H GAMES PLAYOUTS SEED OUT [THREADS]: positions with the search's
+            // visit counts and the final result, for training a net (nn/train_net.py).
+            let g = |k: usize, d: u64| args.get(k).and_then(|s| s.parse().ok()).unwrap_or(d);
+            selfplay(
+                g(2, 13) as usize,
+                g(3, 13) as usize,
+                g(4, 10),
+                g(5, 3000),
+                g(6, 1),
+                args.get(7).cloned().unwrap_or("selfplay.txt".into()),
+                g(8, 4),
+            );
+        }
         _ => protocol(),
     }
 }
@@ -198,4 +212,85 @@ fn levelbench(w: usize, h: usize, opening: usize, threads: usize) {
             r.playouts
         );
     }
+}
+
+/// Self-play for net training. One line per position:
+/// `W H turn last diff dots territory policy` where `dots` and `territory` have
+/// one digit per point (row by row; territory = the player whose captured area
+/// it lies in), `diff` is the final score of Blue minus Red, and `policy` is
+/// `point:visits,...` of the search. The first moves are sampled from the
+/// visits (temperature 1) for variety, later ones are the best move.
+fn selfplay(w: usize, h: usize, games: u64, playouts: u64, seed: u64, out: String, threads: u64) {
+    let per = (games + threads - 1) / threads;
+    let outs: Vec<String> = std::thread::scope(|s| {
+        let hs: Vec<_> = (0..threads)
+            .map(|t| {
+                s.spawn(move || {
+                    let mut text = String::new();
+                    let mut rng = Rng::new(seed * 1000 + t);
+                    for _ in 0..per {
+                        let mut b = Board::with_cross(w, h, false);
+                        for _ in 0..2 {
+                            let c = candidates(&b, 2);
+                            let i = c[rng.below(c.len())];
+                            b.play(i).unwrap();
+                        }
+                        let mut cfg = Config::default();
+                        cfg.playouts = playouts;
+                        cfg.time_ms = 0;
+                        cfg.threads = 1;
+                        let mut lines: Vec<String> = Vec::new();
+                        let mut ply = 0;
+                        while !b.over {
+                            cfg.seed = rng.next();
+                            let r = search(&b, &cfg);
+                            let Some(best) = r.best else { break };
+                            let tot: f32 = r.root.iter().map(|t| t.1 as f32).sum();
+                            let pol: Vec<String> = r
+                                .root
+                                .iter()
+                                .filter(|t| t.1 > 0)
+                                .map(|t| format!("{}:{}", t.0, t.1))
+                                .collect();
+                            let digits = |v: &Vec<u8>| v.iter().map(|&d| (b'0' + d) as char).collect::<String>();
+                            let last = if b.last[0] == usize::MAX { -1 } else { b.last[0] as i64 };
+                            lines.push(format!(
+                                "{} {} {} {} @ {} {} {}",
+                                w,
+                                h,
+                                b.turn,
+                                last,
+                                digits(&b.dots),
+                                digits(&b.territory),
+                                pol.join(",")
+                            ));
+                            let mut mv = best;
+                            if ply < 24 && tot > 0.0 {
+                                let mut x = (rng.next() >> 40) as f32 / 16777216.0 * tot;
+                                for t in r.root.iter().filter(|t| t.1 > 0) {
+                                    if x < t.1 as f32 {
+                                        mv = t.0;
+                                        break;
+                                    }
+                                    x -= t.1 as f32;
+                                }
+                            }
+                            if b.play(mv).is_err() {
+                                break;
+                            }
+                            ply += 1;
+                        }
+                        let diff = b.score[1] as i64 - b.score[2] as i64;
+                        for l in lines {
+                            text.push_str(&l.replacen('@', &diff.to_string(), 1));
+                            text.push('\n');
+                        }
+                    }
+                    text
+                })
+            })
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    std::fs::write(out, outs.concat()).unwrap();
 }

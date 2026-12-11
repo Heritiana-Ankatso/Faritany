@@ -138,6 +138,36 @@ impl Engine {
                 _ => Reply::err("usage: levelinfo N"),
             },
             "rootstats" => Reply::ok(self.root.clone()),
+            #[cfg(not(target_arch = "wasm32"))]
+            "neteval" => {
+                // neteval PATH: value and best points of a net file for this position.
+                match parts.get(1).map(|p| std::fs::read(p)) {
+                    Some(Ok(bytes)) => match crate::nn::Net::from_bytes(&bytes) {
+                        Ok(net) => {
+                            let (pol, v) = net.eval(board);
+                            let mut idx: Vec<usize> = (0..pol.len()).filter(|&i| board.is_free(i)).collect();
+                            idx.sort_by(|&a, &b| pol[b].partial_cmp(&pol[a]).unwrap());
+                            let top: Vec<String> = idx
+                                .iter()
+                                .take(5)
+                                .map(|&i| format!("{},{}:{:.2}", i % board.w, i / board.w, pol[i]))
+                                .collect();
+                            Reply::ok(format!("value {:.3} top {}", v, top.join(" ")))
+                        }
+                        Err(e) => Reply::err(e),
+                    },
+                    _ => Reply::err("usage: neteval PATH"),
+                }
+            }
+            "ringgaps" => {
+                let g = crate::search::ring_gaps(board, board.turn);
+                Reply::ok(
+                    g.iter()
+                        .map(|&(m, n, _)| format!("{},{}:{}", m % board.w, m / board.w, n))
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                )
+            }
             "tune" => {
                 // tune NAME VALUE: float search parameters, for experiments.
                 let v = parts.get(2).and_then(|t| t.parse::<f32>().ok());
@@ -146,6 +176,7 @@ impl Engine {
                     (Some("margin_w"), Some(v)) => cfg.margin_w = v,
                     (Some("margin_s"), Some(v)) => cfg.margin_s = v,
                     (Some("local_p"), Some(v)) => cfg.local_p = v,
+                    (Some("safety"), Some(v)) => cfg.safety = v > 0.5,
                     (Some("local_own"), Some(v)) => cfg.local_own = v,
                     (Some("local_r"), Some(v)) => cfg.local_r = v as usize,
                     (Some("uct_c"), Some(v)) => cfg.uct_c = v,

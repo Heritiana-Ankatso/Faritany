@@ -61,6 +61,9 @@ pub struct Config {
     /// Of the local replies, the share that goes next to the mover's own
     /// previous move (extending a wall) instead of the opponent's.
     pub local_own: f32,
+    /// Root: favour the moves that break a group out of a ring of enemy dots
+    /// that is nearly closed (`ring_gaps`).
+    pub safety: bool,
 }
 
 impl Default for Config {
@@ -91,6 +94,7 @@ impl Default for Config {
             local_p: 0.65,
             local_r: 1,
             local_own: 0.0,
+            safety: false,
         }
     }
 }
@@ -724,6 +728,13 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
             }
         }
     }
+    if cfg.safety {
+        for (m, n, w) in ring_gaps(root, root.turn) {
+            let e = root_prior.entry(m).or_insert((0.0, 0.0));
+            e.0 += n;
+            e.1 += w;
+        }
+    }
     if cfg.tactics & 4 != 0 {
         for m in threat_moves(root, root.turn, &cands) {
             root_prior.entry(m).or_insert((12.0, 9.0));
@@ -837,4 +848,90 @@ fn parallel<T: Send, F: Fn(usize) -> T + Sync>(n: usize, job: F) -> Vec<T> {
 #[cfg(target_arch = "wasm32")]
 fn parallel<T, F: Fn(usize) -> T>(n: usize, job: F) -> Vec<T> {
     (0..n).map(job).collect()
+}
+
+/// Groups of `me` that enemy dots nearly enclose, and the gap moves that break
+/// out. The enemy's live dots block movement in 4 directions (a chain of
+/// 8-linked dots is a wall); a free point between two enemy dots on opposite
+/// sides (a gap of one point) counts as closed as well. Flood from the dots
+/// of `me`: a region that cannot reach the edge of the board (the edge is not
+/// part of a wall) or has few free points is nearly enclosed. The gap points
+/// beside such a region are returned as `(point, prior visits, prior wins)`,
+/// the more strongly the more dots are at stake. Also the opposite: the gaps
+/// of a nearly enclosed enemy region, which we close, with a weaker prior.
+pub fn ring_gaps(b: &Board, me: Player) -> Vec<(usize, f32, f32)> {
+    let mut out: Vec<(usize, f32, f32)> = Vec::new();
+    for (owner, mine) in [(me, true), (other(me), false)] {
+        let foe = other(owner);
+        let (w, h) = (b.w as i32, b.h as i32);
+        let n = b.len();
+        let live_foe = |i: usize| b.dots[i] == foe && b.territory[i] == 0;
+        let virt = |i: usize| -> bool {
+            if !b.is_free(i) {
+                return false;
+            }
+            let (x, y) = ((i % b.w) as i32, (i / b.w) as i32);
+            for (dx, dy) in [(1, 0), (0, 1), (1, 1), (1, -1)] {
+                let (ax, ay, bx, by) = (x + dx, y + dy, x - dx, y - dy);
+                if ax < 0 || ay < 0 || bx < 0 || by < 0 || ax >= w || bx >= w || ay >= h || by >= h {
+                    continue;
+                }
+                if live_foe(ay as usize * b.w + ax as usize) && live_foe(by as usize * b.w + bx as usize) {
+                    return true;
+                }
+            }
+            false
+        };
+        let mut comp = vec![0u32; n];
+        let mut next = 1u32;
+        for s in 0..n {
+            if comp[s] != 0 || !(b.dots[s] == owner && b.territory[s] == 0) {
+                continue;
+            }
+            // flood from this dot
+            let mut stack = vec![s];
+            comp[s] = next;
+            let (mut dots, mut free, mut edge) = (0u32, 0u32, false);
+            let mut gaps: Vec<usize> = Vec::new();
+            while let Some(i) = stack.pop() {
+                let (x, y) = ((i % b.w) as i32, (i / b.w) as i32);
+                if x == 0 || y == 0 || x == w - 1 || y == h - 1 {
+                    edge = true;
+                }
+                if b.dots[i] == owner {
+                    dots += 1;
+                } else {
+                    free += 1;
+                }
+                for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                    let (xx, yy) = (x + dx, y + dy);
+                    if xx < 0 || yy < 0 || xx >= w || yy >= h {
+                        continue;
+                    }
+                    let j = yy as usize * b.w + xx as usize;
+                    if comp[j] == next || b.territory[j] != 0 || live_foe(j) {
+                        continue;
+                    }
+                    if virt(j) {
+                        if !gaps.contains(&j) {
+                            gaps.push(j);
+                        }
+                        continue;
+                    }
+                    comp[j] = next;
+                    stack.push(j);
+                }
+            }
+            next += 1;
+            let cramped = !edge || free < 40;
+            if dots >= 4 && cramped && !gaps.is_empty() && gaps.len() <= 12 {
+                let stake = (dots as f32).min(40.0);
+                let (pn, pw) = if mine { (stake, 0.9 * stake) } else { (0.3 * stake, 0.27 * stake) };
+                for g in gaps {
+                    out.push((g, pn, pw));
+                }
+            }
+        }
+    }
+    out
 }
