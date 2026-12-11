@@ -160,7 +160,7 @@ class Draft implements Engine {
     await this.proc.gtp(`set threads ${threads}`, 5000);
     for (const kv of this.opts.split(',').filter((s) => s)) {
       const [k, v] = kv.split('=');
-      const r = await this.proc.gtp(`set ${k} ${v}`, 5000);
+      const r = await this.proc.gtp(k.startsWith('t_') ? `tune ${k.slice(2)} ${v}` : `set ${k} ${v}`, 5000);
       if (!r.ok) throw new Error(`${this.name}: set ${k} ${v}: ${r.text}`);
     }
   }
