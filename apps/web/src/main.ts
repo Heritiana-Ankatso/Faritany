@@ -6,6 +6,7 @@ import { type Choice, cancelSearch, chooseMove as chooseOwnMove, warmUp } from '
 import { DEFAULT_KD_TIME, KD_TIMES, chooseKdMove, setKdProgress } from './kd-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
 import { renderJumpLesson } from './jump-lesson';
+import { renderTrapsLesson } from './traps-lesson';
 import { renderLearn } from './learn';
 import { DEFAULT_LEVEL, LEVELS, LEVEL_KNOWS, LEVEL_PLAYOUTS } from './levels';
 import { type Prefs, applyTheme, loadPrefs, savePrefs } from './prefs';
@@ -181,7 +182,10 @@ function openLearn(tab: 'howTo' | 'learn'): void {
 
 function renderPage(): void {
   renderLearn($('learn-body'), learnTab);
-  if (learnTab === 'learn') renderJumpLesson($('learn-body'));
+  if (learnTab === 'learn') {
+    renderJumpLesson($('learn-body'));
+    renderTrapsLesson($('learn-body'));
+  }
 }
 
 // ---------------------------------------------------------------- game flow
