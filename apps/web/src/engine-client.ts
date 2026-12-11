@@ -5,6 +5,7 @@
 import type { Game } from '@faritany/rules';
 import type { RootMove, SearchJob, SearchReply } from './engine-worker';
 import { LEVEL_THREADS } from './levels';
+import { cancelKd } from './kd-client';
 import wasmUrl from '../../../engine/wasm/faritany_engine.wasm?url';
 
 /** Below this many visits for the most visited move, choose by estimated value (as the engine does). */
@@ -102,6 +103,7 @@ export async function chooseMove(game: Game, level: number): Promise<Choice | nu
 
 /** Stop every search in progress (undo, new game, leaving the game). */
 export function cancelSearch(): void {
+  cancelKd();
   generation++;
   for (const w of pool.splice(0)) w?.terminate();
 }

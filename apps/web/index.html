@@ -158,7 +158,22 @@
             <label><input type="radio" name="human" value="1" /><span><i class="ink-dot p1"></i><span data-t="bluePlays"></span></span></label>
             <label><input type="radio" name="human" value="2" /><span><i class="ink-dot p2"></i><span data-t="redPlays"></span></span></label>
           </fieldset>
-          <div class="level">
+          <fieldset class="seg engine">
+            <legend data-t="engine"></legend>
+            <label><input type="radio" name="engine" value="faritany" /><span><b data-t="engineFaritany"></b></span></label>
+            <label><input type="radio" name="engine" value="katagodots" /><span><b data-t="engineKd"></b></span></label>
+          </fieldset>
+          <div id="kd-opts" hidden>
+            <p class="level-knows"><span data-t="engineKdHelp"></span></p>
+            <fieldset class="seg">
+              <legend data-t="kdTime"></legend>
+              <label><input type="radio" name="kdtime" value="0" /><span>3 s</span></label>
+              <label><input type="radio" name="kdtime" value="1" /><span>8 s</span></label>
+              <label><input type="radio" name="kdtime" value="2" /><span>20 s</span></label>
+            </fieldset>
+            <p class="level-knows"><span data-t="kdSlow"></span></p>
+          </div>
+          <div class="level" id="own-opts">
             <div class="level-head"><b data-t="level"></b><output id="level-out"></output></div>
             <input id="level" name="level" type="range" min="1" max="7" step="1" list="level-ticks" />
             <datalist id="level-ticks"><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option></datalist>
@@ -222,6 +237,7 @@
             <button type="button" id="hist-copy" data-t="copyAll"></button>
           </div>
         </fieldset>
+        <p class="muted small"><span data-t="kdCredit"></span> <a href="https://github.com/KvanTTT/KataGoDots" target="_blank" rel="noopener">KataGoDots</a> · <a href="https://github.com/lightvector/KataGo" target="_blank" rel="noopener">KataGo</a></p>
         <p id="version" class="muted small"></p>
         <menu class="actions"><button value="close" class="primary" data-t="close"></button></menu>
       </form>
