@@ -45,6 +45,18 @@ describe('the Traps lesson: spotting a trap', () => {
     expect(poisoned(g)).toEqual([at(g, twin.point)]);
   });
 
+  it('keeps a loop that shares a stretch of wall with a captured area open', () => {
+    const s = SPOTS.find((q) => q.id === 'spot-stretch')!;
+    const g = diagramGame(s.pos);
+    expect(score(g, 1)).toBe(1);
+    expect(g.captures).toHaveLength(1);
+    // The loops share the two linked wall dots (3, 2) and (3, 3).
+    for (const p of [[3, 2], [3, 3]] as P[]) expect(g.dots[at(g, p)]).toBe(1);
+    expect(g.territory[at(g, s.point)]).toBe(0);
+    expect(poisoned(g)).toContain(at(g, s.point));
+    expect(outcome(g, at(g, s.point))).toEqual({ gained: 0, lost: 1 });
+  });
+
   it('lets a move that captures a wall dot of the trap live', () => {
     const b = SPOTS.find((s) => s.id === 'spot-break')!;
     const g = diagramGame(b.pos);

@@ -21,7 +21,7 @@ export interface Spot {
   /** What the rules say. */
   captured: boolean;
   /** Why, as a key of the lesson text. */
-  why: 'closed' | 'own' | 'shared' | 'break';
+  why: 'closed' | 'own' | 'shared' | 'stretch' | 'break';
 }
 
 /** Tap a move. `answers` do what the exercise asks; each of `wrong` is a tempting move that fails. */
@@ -58,6 +58,16 @@ const TWIN_LOOPS: Pos = {
 };
 
 /**
+ * The same, but the two loops share a stretch of wall: the dots (3, 2) and (3, 3). Blue has
+ * just closed the left loop with (2, 4) and captured the Red dot at (2, 2).
+ */
+const TWIN_STRETCH: Pos = {
+  rows: ['........', '..x.x...', '.xox.x..', '.x.x.x..', '....x...', '........', '........'],
+  turn: 1,
+  moves: [[2, 4]],
+};
+
+/**
  * Blue's loop around (3, 4) has the dot D = (3, 3) in its wall. Red's dots N, W and E
  * surround D, so Red's move at (3, 4) captures D: a wall dot of the trap.
  */
@@ -82,6 +92,7 @@ export const SPOTS: Spot[] = [
   { id: 'spot-loop', pos: BIG_LOOP, point: [2, 2], captured: true, why: 'closed' },
   { id: 'spot-own', pos: OWN_LOOP, point: [3, 2], captured: false, why: 'own' },
   { id: 'spot-twin', pos: TWIN_LOOPS, point: [4, 2], captured: true, why: 'shared' },
+  { id: 'spot-stretch', pos: TWIN_STRETCH, point: [4, 2], captured: true, why: 'stretch' },
   { id: 'spot-break', pos: BREAK, point: [3, 4], captured: false, why: 'break' },
 ];
 

@@ -36,6 +36,7 @@ export const TEXT: Record<'en' | 'fr', Text> = {
       closed: 'The circled point is inside a closed Blue loop that holds no Red dot. A trap can be larger than one point: every empty point inside it is poisoned.',
       own: 'It is Red’s own loop. A loop is a trap only for the other colour.',
       shared: 'Blue closed the left loop and captured the Red dot inside it. The right loop shares a dot with it but lies outside the captured area, so it is still an open trap.',
+      stretch: 'The two Blue loops share a stretch of wall, two dots. The left loop captured the Red dot, but the capture does not spread to the right loop: it lies outside the captured area, so it is still an open trap.',
       break: 'Red’s move closes a Red wall around the Blue dot above it, and that dot belongs to the loop’s wall. The same move captures a wall dot of the trap, so the trap is broken.',
     },
     exercise: {
@@ -68,6 +69,7 @@ export const TEXT: Record<'en' | 'fr', Text> = {
       closed: 'Le point entouré est dans une boucle bleue fermée qui ne contient aucun point rouge. Un piège peut dépasser un point : tous les points vides à l’intérieur sont empoisonnés.',
       own: 'C’est la boucle de Rouge lui-même. Une boucle n’est un piège que pour l’autre couleur.',
       shared: 'Bleu a fermé la boucle de gauche et capturé le point rouge qu’elle contenait. La boucle de droite partage un point avec elle mais reste hors de la zone capturée : c’est toujours un piège ouvert.',
+      stretch: 'Les deux boucles bleues partagent un tronçon de mur, deux points. La boucle de gauche a capturé le point rouge, mais la capture ne s’étend pas à celle de droite : elle est hors de la zone capturée, c’est toujours un piège ouvert.',
       break: 'Le coup de Rouge ferme un mur rouge autour du point bleu au-dessus, et ce point fait partie du mur de la boucle. Le même coup capture un point du mur du piège : le piège est brisé.',
     },
     exercise: {

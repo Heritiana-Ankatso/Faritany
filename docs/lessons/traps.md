@@ -27,6 +27,7 @@ is forced.
 | spot-loop | Blue loop around two empty points | Red inside is captured | yes |
 | spot-own | Red's own loop, Red to play | not captured | yes |
 | spot-twin | Two Blue loops sharing a dot; the left one has just captured a Red dot | right loop is still a trap | yes |
+| spot-stretch | Same, but the loops share a stretch of two wall dots | right loop is still a trap | yes |
 | spot-break | Red's move closes a wall round a dot of Blue's loop | not captured, Red gains 1 | yes; solver: forced capture, gain 1 |
 | order | Red to threaten a Blue dot; one approach point is inside Blue's loop | only the other point works | exhaustive: one answer of 43 |
 | setting | Blue to play; three corners of a diamond | only the fourth corner makes a trap | exhaustive: one answer of 44 |
@@ -49,9 +50,10 @@ trap's wall inside the captured area (so the capture is safe) or stopped Red by
 occupying a key point rather than by the trap. So there is no "setting a trap beats a
 forced capture" exercise: the setting exercise shows the trap only as a denied point.
 
-## To confirm with the owner
+## Decided: loops sharing wall with a captured area
 
-The "shared wall" case follows the reading that a loop sharing a wall dot with a
-captured area, but outside it, stays a trap (`spot-twin`). If rule 4 means something
-else by "a friendly loop that shares part of the wall of a captured area", that
-exercise and its text must change.
+Answer from the project owner (12 December 2026): a friendly loop outside a captured
+area stays a trap whether it shares one wall dot with that area or a stretch of wall
+(several dots). The closing of the captured area does not spread to it. `spot-twin`
+shares one dot, `spot-stretch` shares two; in both a Red dot played in the right loop
+is captured.
