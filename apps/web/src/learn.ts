@@ -106,6 +106,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         text: [
           'A loop around only empty points or friendly dots captures nothing and stays open: a trap.',
           'If the opponent later plays inside, that dot is captured, unless the same move captures a wall dot of the trap.',
+          'A loop that lies outside a captured area stays a trap even if it shares a wall dot, or a stretch of wall, with that area: the capture does not spread to it.',
         ],
         diagrams: [
           { d: TRAP, caption: 'A Blue loop around an empty point.' },
@@ -209,6 +210,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         text: [
           'Une boucle qui n’entoure que des points vides ou des points amis ne capture rien et reste ouverte : c’est un piège.',
           'Si l’adversaire joue ensuite à l’intérieur, ce point est capturé, sauf si le même coup capture un point du mur du piège.',
+          'Une boucle située hors d’une zone capturée reste un piège même si elle partage un point du mur, ou un tronçon de mur, avec cette zone : la capture ne s’étend pas à elle.',
         ],
         diagrams: [
           { d: TRAP, caption: 'Une boucle bleue autour d’un point vide.' },
