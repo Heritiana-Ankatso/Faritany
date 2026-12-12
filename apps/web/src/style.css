@@ -118,10 +118,12 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   box-shadow: var(--shadow);
 }
 .home-head { text-align: left; margin-bottom: 22px; }
-.logo { width: 72px; height: 72px; stroke: none; margin-bottom: 4px; }
+.logo { width: 80px; height: 80px; stroke: none; margin-bottom: 8px; }
 .logo .b { fill: var(--blue); }
 .logo .r { fill: var(--red); }
-.logo-wall { fill: var(--blue-wash); stroke: var(--blue); stroke-width: 2.5; }
+.logo-paper { fill: var(--paper); stroke: var(--page-edge); stroke-width: 1.5; }
+.logo-grid { stroke: var(--grid); stroke-width: 1.5; }
+.logo-wall { fill: var(--blue-wash); stroke: var(--blue); stroke-width: 3; }
 .home h1 { font-size: 44px; letter-spacing: -0.5px; font-weight: 750; }
 .tagline { margin: 6px 0 0; color: var(--muted); max-width: 30ch; }
 .home-menu { display: grid; gap: 10px; }
@@ -162,7 +164,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 /* Narrow phones: room for the names. The score keeps the player's colour, so the dot can go. */
 @media (max-width: 480px) {
   .topbar { gap: 4px; padding: 6px 4px; }
-  .topbar button.icon { width: 40px; border-radius: 12px; }
+  .topbar button.icon { width: 44px; height: 44px; border-radius: 12px; }
   .players { gap: 6px; }
   .card { gap: 6px; padding: 6px 8px; }
   .card .ink-dot { display: none; }
@@ -180,13 +182,13 @@ canvas#board { display: block; width: 100%; height: 100%; touch-action: none; cu
 .zoom button { background: var(--surface); box-shadow: var(--shadow); }
 
 .tools { grid-area: tools; display: flex; justify-content: center; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
-.tool { flex: 1; max-width: 140px; flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 4px; font-size: 13px; background: var(--surface); border-color: transparent; }
+.tool { flex: 1; max-width: 140px; flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 2px; font-size: 13px; line-height: 1.15; text-align: center; background: var(--surface); border-color: transparent; }
 
 .reviewbar { grid-area: review; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
 .review-nav { display: flex; align-items: center; gap: 4px; }
 .review-nav input { flex: 1; min-width: 0; accent-color: var(--accent); height: var(--tap); }
 /* Six buttons and the slider on a narrow phone: narrower buttons, still the full height. */
-@media (max-width: 420px) { .review-nav { gap: 0; } .review-nav button.icon { width: 42px; border-radius: 12px; } }
+@media (max-width: 420px) { .review-nav { gap: 0; } .review-nav button.icon { width: 44px; border-radius: 12px; } }
 .review-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .rv-label { margin-right: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -242,14 +244,16 @@ dialog h2 { font-size: 22px; }
   dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 18px 18px 0 0; max-height: 92dvh; }
   dialog form { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
+#computer-opts, #kd-opts { display: flex; flex-direction: column; gap: 14px; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+legend small { display: block; font-weight: 400; font-size: 13px; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg legend { width: 100%; }
 .seg label, .sizes label { position: relative; flex: 1 1 auto; }
 .seg input, .sizes input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label > span {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 8px 14px; text-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 8px 10px; text-align: center;
   border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface);
 }
 .seg input:checked + span, .sizes input:checked + span { border-color: var(--accent); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
