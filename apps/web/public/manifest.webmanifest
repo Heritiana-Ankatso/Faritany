@@ -3,7 +3,7 @@
   "short_name": "Faritany",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#e9e6dc",
-  "theme_color": "#e9e6dc",
+  "background_color": "#ece7da",
+  "theme_color": "#ece7da",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
