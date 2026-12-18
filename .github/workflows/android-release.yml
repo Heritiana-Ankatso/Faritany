@@ -4,6 +4,12 @@
 # always gives the newest one. Every release is signed with the same key (repository
 # secrets) and must match the certificate pinned in apps/web/android/signing.sha256,
 # otherwise installed copies could not update.
+#
+# In-app updates: the release also carries bundle.json (every web file with its SHA-256,
+# signed with the same key as bundle.json.sig) and each web file as an asset named
+# f-<sha256>. An installed app downloads only the files it does not have yet. When the
+# Android shell changed (apps/web/android/native-level raised), the app downloads the
+# new APK instead.
 name: Android release
 
 on:
@@ -26,6 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the earlier release tags, for the native-level check
 
       - name: Check the version
         id: version
@@ -67,6 +75,41 @@ jobs:
           fi
           echo "sha256=$pinned" >> "$GITHUB_OUTPUT"
 
+      # A web-files update cannot change the Android shell, so a release that changes it
+      # must raise apps/web/android/native-level: installed apps then fetch the new APK.
+      - name: Check the native level
+        run: |
+          level() { grep -v '^#' | tr -d ' \r\n'; }
+          now=$(level < apps/web/android/native-level)
+          if [[ ! "$now" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::apps/web/android/native-level must hold a positive whole number (it says '$now')"
+            exit 1
+          fi
+          prev=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          if [[ -z "$prev" ]]; then
+            echo "First release: native level $now" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          before=$(git show "$prev:apps/web/android/native-level" 2>/dev/null | level || true)
+          before=${before:-0}
+          shell=$(git diff --name-only "$prev" HEAD -- apps/web/android apps/web/capacitor.config.json \
+                    ':(exclude)apps/web/android/signing.sha256' ':(exclude)apps/web/android/native-level' \
+                    ':(exclude)apps/web/android/app/src/test')
+          cap_now=$(jq -r '.packages["node_modules/@capacitor/android"].version' package-lock.json)
+          cap_before=$(git show "$prev:package-lock.json" | jq -r '.packages["node_modules/@capacitor/android"].version')
+          if (( now < before )); then
+            echo "::error::native-level went down ($before in $prev, $now now)"
+            exit 1
+          fi
+          if [[ ( -n "$shell" || "$cap_now" != "$cap_before" ) && "$now" == "$before" ]]; then
+            echo "Changed since $prev:"; printf '%s\n' "$shell"
+            echo "Capacitor: $cap_before -> $cap_now"
+            echo "::error::The Android shell changed since $prev: raise apps/web/android/native-level to $((before + 1))"
+            exit 1
+          fi
+          if (( now > before )); then kind="APK (native level $before -> $now)"; else kind="web files only (native level $now)"; fi
+          echo "Installed apps update by: $kind" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Release key
         env:
           KEYSTORE_B64: ${{ secrets.FARITANY_KEYSTORE_B64 }}
@@ -96,6 +139,42 @@ jobs:
           VITE_APP_VERSION: ${{ inputs.version }}
           VITE_CHANNEL: release
         run: npm run build
+
+      # bundle.json lists the web files; it is signed with the release key, which the app
+      # checks against the key its own APK is signed with.
+      - name: Sign the file list
+        env:
+          VERSION: ${{ inputs.version }}
+          PINNED: ${{ steps.pin.outputs.sha256 }}
+          FARITANY_KEYSTORE_PASSWORD: ${{ secrets.FARITANY_KEYSTORE_PASSWORD }}
+        run: |
+          manifest=apps/web/dist/bundle.json
+          if [[ "$(jq -r .version "$manifest")" != "$VERSION" ]]; then
+            echo "::error::bundle.json is for version '$(jq -r .version "$manifest")', not $VERSION"
+            exit 1
+          fi
+          p12() { openssl pkcs12 -in "$FARITANY_KEYSTORE_PATH" -passin env:FARITANY_KEYSTORE_PASSWORD "$@" 2>/dev/null \
+                  || openssl pkcs12 -legacy -in "$FARITANY_KEYSTORE_PATH" -passin env:FARITANY_KEYSTORE_PASSWORD "$@"; }
+          p12 -nocerts -nodes -out "$RUNNER_TEMP/key.pem"
+          p12 -nokeys -clcerts -out "$RUNNER_TEMP/cert.pem"
+          fp=$(openssl x509 -in "$RUNNER_TEMP/cert.pem" -noout -fingerprint -sha256 | sed 's/.*=//' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          if [[ "$fp" != "$PINNED" ]]; then
+            echo "::error::The key in the secrets is not the pinned release key ($fp)"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/assets"
+          cp "$manifest" "$RUNNER_TEMP/assets/bundle.json"
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/assets/bundle.json.sig" "$manifest"
+          openssl x509 -in "$RUNNER_TEMP/cert.pem" -pubkey -noout > "$RUNNER_TEMP/pub.pem"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/pub.pem" -signature "$RUNNER_TEMP/assets/bundle.json.sig" "$manifest"
+          rm -f "$RUNNER_TEMP/key.pem"
+          # One asset per distinct file content, named by its hash.
+          jq -r '.files[] | "\(.sha256) \(.path)"' "$manifest" | sort -u -k1,1 | while read -r sha path; do
+            echo "$sha  apps/web/dist/$path" | sha256sum -c --quiet -
+            cp "apps/web/dist/$path" "$RUNNER_TEMP/assets/f-$sha"
+          done
+          echo "Web files: $(jq '.files | length' "$manifest"), $(ls "$RUNNER_TEMP/assets" | grep -c '^f-') distinct" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Copy the web app into the Android project
         working-directory: apps/web
         run: npx cap sync android
@@ -137,6 +216,8 @@ jobs:
             exit 1
           fi
           cp "$apk" Faritany.apk
+          # The APK must carry the same file list as the release.
+          unzip -p Faritany.apk assets/public/bundle.json | cmp - "$RUNNER_TEMP/assets/bundle.json"
           sha256sum Faritany.apk >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish the release
@@ -154,11 +235,11 @@ jobs:
           - APK SHA-256: \`$apk_sha\`
           - Signing certificate SHA-256: \`$PINNED\`
           NOTES
-          gh release create "v$VERSION" Faritany.apk \
+          gh release create "v$VERSION" Faritany.apk "$RUNNER_TEMP"/assets/* \
             --target "$GITHUB_SHA" --latest \
             --title "Faritany $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
           echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Delete the key
         if: always()
-        run: rm -f "$RUNNER_TEMP/faritany.p12" "$RUNNER_TEMP/certs.txt"
+        run: rm -f "$RUNNER_TEMP/faritany.p12" "$RUNNER_TEMP/certs.txt" "$RUNNER_TEMP/key.pem"

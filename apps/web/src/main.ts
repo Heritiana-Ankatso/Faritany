@@ -15,6 +15,7 @@ import { playSound } from './sound';
 import { Capacitor } from '@capacitor/core';
 import { BUILD, applyUpdate, watchForUpdates } from './update';
 import { APP_VERSION, CHANNEL, type Release, checkForRelease } from './release';
+import { type Plan, Updater, formatSize, percent } from './native-update';
 import { View } from './view';
 import './style.css';
 
@@ -686,11 +687,49 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-size]')) {
 // ---------------------------------------------------------------- Android app
 
 let apkOffer: Release | null = null;
+/** What the in-app updater found for apkOffer; null if it could not check (then the APK opens in the browser). */
+let apkPlan: Plan | null = null;
+let updating = false;
 $('android-app').hidden = Capacitor.isNativePlatform();
 
 function showApkOffer(): void {
   $('apkbar').hidden = !apkOffer;
-  if (apkOffer) $('apk-text').textContent = t('newVersion', apkOffer.version);
+  if (!apkOffer || updating) return;
+  $('apk-text').textContent = apkPlan?.kind === 'web' && apkPlan.bytes >= 0
+    ? t('newVersionSize', apkOffer.version, formatSize(apkPlan.bytes))
+    : t('newVersion', apkOffer.version);
+  $<HTMLButtonElement>('apk-get').disabled = false;
+}
+
+/** The in-app update: only the changed web files, or the new APK when the Android shell changed. */
+async function runUpdate(offer: Release): Promise<void> {
+  apkPlan ??= await Updater.plan({ version: offer.version }).catch(() => null);
+  if (!apkPlan) {
+    // No signed file list for this release, or it cannot be checked: fall back to the browser.
+    location.href = offer.url;
+    return;
+  }
+  updating = true;
+  const button = $<HTMLButtonElement>('apk-get');
+  button.disabled = true;
+  $('apk-text').textContent = t('downloadingPlain');
+  const listener = await Updater.addListener('progress', ({ done, total }) => {
+    const p = percent(done, total);
+    $('apk-text').textContent = p === null ? t('downloadingPlain') : t('downloading', p);
+  });
+  try {
+    const r = await Updater.apply({ version: offer.version });
+    // A web update reloads the app into the new version by itself.
+    if (r.needsPermission) $('apk-text').textContent = t('allowInstall');
+    else if (r.installing) $('apk-text').textContent = t('installing');
+    button.disabled = false;
+  } catch {
+    $('apk-text').textContent = t('updateFailed');
+    button.disabled = false;
+  } finally {
+    updating = false;
+    void listener.remove();
+  }
 }
 
 // ---------------------------------------------------------------- settings
@@ -885,8 +924,7 @@ $('tab-learn').addEventListener('click', () => openLearn('learn'));
 
 $('update').addEventListener('click', () => void applyUpdate());
 $('apk-get').addEventListener('click', () => {
-  // Capacitor opens a link outside the app in the system browser, which downloads the APK.
-  if (apkOffer) location.href = apkOffer.url;
+  if (apkOffer && !updating) void runUpdate(apkOffer);
 });
 $('later').addEventListener('click', () => {
   $('updatebar').hidden = true;
@@ -902,10 +940,16 @@ new ResizeObserver(() => {
 }).observe(canvas);
 show('home');
 if (nativeRelease) {
-  // The installed APK updates by downloading the next APK from GitHub Releases.
+  // This build started: the updater keeps it and deletes older downloaded files.
+  void Updater.ready().catch(() => {});
+  // Checks GitHub Releases for a newer version; the updater then says what it takes.
   const check = async () => {
-    if (document.visibilityState !== 'visible') return;
-    apkOffer = await checkForRelease();
+    if (document.visibilityState !== 'visible' || updating) return;
+    const offer = await checkForRelease();
+    if (offer && offer.version !== apkOffer?.version) {
+      apkPlan = await Updater.plan({ version: offer.version }).catch(() => null);
+    }
+    apkOffer = offer;
     showApkOffer();
   };
   document.addEventListener('visibilitychange', () => void check());
