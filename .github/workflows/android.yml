@@ -40,6 +40,9 @@ jobs:
           FARITANY_VERSION_CODE: ${{ github.run_number }}
           FARITANY_VERSION_NAME: 0.1.${{ github.run_number }}
         run: ./gradlew --no-daemon assembleDebug
+      - name: Test the two-device server (JUnit, on the build machine)
+        working-directory: apps/web/android
+        run: ./gradlew --no-daemon testDebugUnitTest
       - uses: actions/upload-artifact@v4
         with:
           name: Faritany-test-apk

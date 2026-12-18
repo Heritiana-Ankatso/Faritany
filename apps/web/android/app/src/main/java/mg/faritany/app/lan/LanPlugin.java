@@ -29,6 +29,8 @@ import org.json.JSONObject;
 public class LanPlugin extends Plugin {
     private LanServer server;
     private WebSocket client;
+    /** Numbers the guest's connections, so that events from an old one are told apart. */
+    private int clientSerial;
     private String pendingLink;
 
     // ------------------------------------------------------------ host
@@ -107,6 +109,10 @@ public class LanPlugin extends Plugin {
             return;
         }
         disconnectClient();
+        final int serial;
+        synchronized (this) {
+            serial = ++clientSerial;
+        }
         Thread t = new Thread(() -> {
             final WebSocket ws;
             try {
@@ -116,13 +122,18 @@ public class LanPlugin extends Plugin {
                 return;
             }
             synchronized (LanPlugin.this) {
+                if (serial != clientSerial) { // replaced meanwhile
+                    ws.close();
+                    call.reject("Replaced by a newer connection");
+                    return;
+                }
                 client = ws;
             }
-            call.resolve();
+            call.resolve(new JSObject().put("conn", serial));
             ws.run(new WebSocket.Handler() {
                 @Override
                 public void onText(WebSocket w, String text) {
-                    notifyListeners("client", new JSObject().put("kind", "text").put("text", text));
+                    notifyListeners("client", new JSObject().put("kind", "text").put("conn", serial).put("text", text));
                 }
 
                 @Override
@@ -130,7 +141,7 @@ public class LanPlugin extends Plugin {
                     synchronized (LanPlugin.this) {
                         if (client == w) client = null;
                     }
-                    notifyListeners("client", new JSObject().put("kind", "close"));
+                    notifyListeners("client", new JSObject().put("kind", "close").put("conn", serial));
                 }
             });
         }, "faritany-lan-client");
@@ -181,6 +192,18 @@ public class LanPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("url", link == null ? JSONObject.NULL : link);
         call.resolve(r);
+    }
+
+    /** A join link that started the app (handleOnNewIntent sees only those that come later). */
+    @Override
+    public void load() {
+        Intent intent = getActivity().getIntent();
+        Uri data = intent == null ? null : intent.getData();
+        if (data != null && "faritany".equals(data.getScheme())) {
+            synchronized (this) {
+                pendingLink = data.toString();
+            }
+        }
     }
 
     @Override
