@@ -58,3 +58,16 @@ Locally (Java 21 and the Android SDK needed):
 npm run build && (cd apps/web && npx cap sync android)
 (cd apps/web/android && ./gradlew assembleDebug)
 ```
+
+## Two phones / Deux téléphones
+
+In the Android app, **Host a game** on the home page lets a second phone play on the same
+board. Both phones must be on the same Wi‑Fi, or the second one on the first one's hotspot;
+no internet is needed. The hosting phone shows a QR code: scan it with the other phone's
+camera. The game opens in the Faritany app if it is installed there, otherwise in the
+browser (the hosting phone serves the game itself). How it works: `docs/two-devices.md`.
+
+Dans l’application Android, **Héberger une partie** permet à un second téléphone de jouer
+sur le même plateau, sur le même Wi‑Fi ou sur le point d’accès du premier. Scannez le code
+QR avec l’appareil photo de l’autre téléphone : la partie s’ouvre dans l’application
+Faritany si elle est installée, sinon dans le navigateur.
