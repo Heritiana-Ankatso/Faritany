@@ -22,6 +22,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Join links (faritany://host:port/join?key=...): the page a host serves
+                 opens the app with one when the app is installed (apps/web/src/net). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="faritany" />
+            </intent-filter>
+
         </activity>
 
         <provider

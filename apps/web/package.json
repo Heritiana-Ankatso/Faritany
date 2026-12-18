@@ -11,7 +11,8 @@
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
-    "@faritany/rules": "*"
+    "@faritany/rules": "*",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3"

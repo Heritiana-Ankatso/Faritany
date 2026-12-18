@@ -31,6 +31,8 @@
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></symbol>
       <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" /></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2" /></symbol>
       <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="2.5" /></symbol>
     </svg>
 
@@ -56,6 +58,10 @@
           <button id="home-new" class="menu-item">
             <svg aria-hidden="true"><use href="#i-plus-circle" /></svg>
             <span><b data-t="newGame"></b></span>
+          </button>
+          <button id="home-host" class="menu-item" hidden>
+            <svg aria-hidden="true"><use href="#i-wifi" /></svg>
+            <span><b data-t="hostGame"></b><small data-t="hostSub"></small></span>
           </button>
           <button id="home-howto" class="menu-item">
             <svg aria-hidden="true"><use href="#i-help" /></svg>
@@ -87,6 +93,7 @@
           <div id="card2" class="card p2"><span class="ink-dot"></span><span class="who"><b class="name"></b><small class="sub"></small></span><span class="score"></span></div>
         </div>
         <div class="top-actions">
+          <button id="btn-invite" class="icon" data-label="showCode" hidden><svg aria-hidden="true"><use href="#i-qr" /></svg></button>
           <button id="btn-record" class="icon" data-label="record"><svg aria-hidden="true"><use href="#i-doc" /></svg></button>
           <button id="btn-settings" class="icon" data-label="settings"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
         </div>
@@ -98,6 +105,10 @@
           <button id="zoom-in" class="icon" data-label="zoomIn"><svg aria-hidden="true"><use href="#i-plus" /></svg></button>
           <button id="zoom-out" class="icon" data-label="zoomOut"><svg aria-hidden="true"><use href="#i-minus" /></svg></button>
           <button id="fit" class="icon" data-label="fit"><svg aria-hidden="true"><use href="#i-fit" /></svg></button>
+        </div>
+        <div id="appbar" class="appbar" hidden>
+          <button id="app-open" class="primary" data-t="netOpenApp"></button>
+          <button id="app-later" class="icon" data-label="close"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
       </main>
       <div id="reviewbar" class="reviewbar" hidden>
@@ -142,6 +153,71 @@
       </header>
       <article id="learn-body" class="learn-body"></article>
     </section>
+
+    <!-- Joining a game hosted on another device -->
+    <section id="joinpage" class="screen home" hidden>
+      <div class="home-page">
+        <div class="home-head">
+          <h1 class="join-title" data-t="netJoinHead"></h1>
+          <p id="join-status" class="join-status" role="status" aria-live="polite"></p>
+          <p id="join-help" class="muted small" data-t="netJoinHelp"></p>
+        </div>
+        <nav class="home-menu">
+          <button id="join-app" class="menu-item primary" hidden><svg aria-hidden="true"><use href="#i-play" /></svg><span><b data-t="netOpenApp"></b></span></button>
+          <button id="join-browser" class="menu-item" hidden><svg aria-hidden="true"><use href="#i-play" /></svg><span><b data-t="netInBrowser"></b></span></button>
+          <button id="join-home" class="menu-item"><svg aria-hidden="true"><use href="#i-home" /></svg><span><b data-t="netToHome"></b></span></button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Host a game for a second device -->
+    <dialog id="hostsetup" aria-labelledby="hostsetup-head">
+      <form method="dialog">
+        <h2 id="hostsetup-head" data-t="hostGame"></h2>
+        <p class="muted small" data-t="hostHelp"></p>
+        <fieldset class="seg">
+          <legend data-t="youPlay"></legend>
+          <label><input type="radio" name="hcolour" value="1" /><span><i class="ink-dot p1"></i><span data-t="bluePlays"></span></span></label>
+          <label><input type="radio" name="hcolour" value="2" /><span><i class="ink-dot p2"></i><span data-t="redPlays"></span></span></label>
+        </fieldset>
+        <fieldset class="sizes">
+          <legend data-t="board"></legend>
+          <label><input type="radio" name="hsize" value="small" /><span><i class="mini s"></i><b data-t="small"></b><small data-size="13x13"></small></span></label>
+          <label><input type="radio" name="hsize" value="medium" /><span><i class="mini m"></i><b data-t="medium"></b><small data-size="20x24"></small></span></label>
+          <label><input type="radio" name="hsize" value="large" /><span><i class="mini l"></i><b data-t="large"></b><small data-size="32x39"></small></span></label>
+        </fieldset>
+        <fieldset class="seg">
+          <legend data-t="start"></legend>
+          <label><input type="radio" name="hstart" value="empty" /><span data-t="empty"></span></label>
+          <label><input type="radio" name="hstart" value="cross" /><span data-t="cross"></span></label>
+        </fieldset>
+        <fieldset class="seg">
+          <legend data-t="after"></legend>
+          <label><input type="radio" name="hagain" value="no" /><span data-t="alternate"></span></label>
+          <label><input type="radio" name="hagain" value="yes" /><span data-t="again"></span></label>
+        </fieldset>
+        <menu class="actions">
+          <button value="cancel" formnovalidate data-t="cancel"></button>
+          <button value="start" class="primary" data-t="hostStart"></button>
+        </menu>
+      </form>
+    </dialog>
+
+    <!-- The code the second device scans -->
+    <dialog id="hostcode" aria-labelledby="hostcode-head">
+      <form method="dialog">
+        <h2 id="hostcode-head" data-t="codeHead"></h2>
+        <div id="qr-box" class="qr-box"></div>
+        <p id="qr-url" class="qr-url"></p>
+        <div id="qr-nets" class="qr-nets"></div>
+        <p id="qr-none" class="error" hidden data-t="netNone"></p>
+        <p class="muted small" data-t="codeHelp"></p>
+        <menu class="actions">
+          <button type="button" id="qr-again" data-t="netLookAgain"></button>
+          <button value="close" class="primary" data-t="close"></button>
+        </menu>
+      </form>
+    </dialog>
 
     <!-- New game -->
     <dialog id="setup" aria-labelledby="setup-head">
@@ -270,7 +346,7 @@
         <p class="muted small" data-t="heldDots"></p>
         <menu class="actions">
           <button value="review" data-t="reviewGame"></button>
-          <button value="again" class="primary" data-t="playAgain"></button>
+          <button id="result-again" value="again" class="primary" data-t="playAgain"></button>
         </menu>
       </form>
     </dialog>
@@ -280,7 +356,7 @@
       <form method="dialog">
         <p id="confirm-text"></p>
         <menu class="actions">
-          <button value="cancel" data-t="cancel"></button>
+          <button id="confirm-cancel" value="cancel" data-t="cancel"></button>
           <button value="ok" class="primary" data-t="ok"></button>
         </menu>
       </form>
