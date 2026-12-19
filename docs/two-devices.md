@@ -26,8 +26,10 @@ game* resumes) is left as it was.
 
 - **Server** (`apps/web/android/.../lan/`). `LanServer` is a small HTTP and WebSocket
   server in plain Java (no libraries), started by the `Lan` Capacitor plugin. It listens
-  on port 8765 (another free port if that one is taken) and serves the app's own web files
-  from the APK, `/host.json` (app name, package and version) and a WebSocket at `/ws`.
+  on port 8765 (another free port if that one is taken) and serves the same web files
+  that the app shows (`BuildFiles`: the build installed by an in-app update, or the APK's
+  own files when there is none, looked up at every request, so a guest never gets an older
+  build than the host), `/host.json` (app name, package and version) and a WebSocket at `/ws`.
   It only passes messages between the app's JavaScript and the guest. The screen stays on
   while hosting.
 - **Who decides.** The hosting app keeps the game (`src/net/protocol.ts`, `HostSession`):
@@ -66,3 +68,5 @@ game* resumes) is left as it was.
 - `apps/web/test/net.test.ts`: host and guest logic, links, QR code.
 - `apps/web/android/app/src/test/.../LanServerTest.java` (JUnit, run in the *Android test
   app* workflow): files, paths outside the app, WebSocket framing, pings, closing.
+- `BuildFilesTest.java` (JUnit): the guest gets the downloaded build once the host uses it,
+  the APK's files otherwise, nothing mixed and nothing outside the build.

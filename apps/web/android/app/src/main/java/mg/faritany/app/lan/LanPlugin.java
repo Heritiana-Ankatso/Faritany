@@ -1,5 +1,6 @@
 package mg.faritany.app.lan;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
@@ -14,6 +15,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import mg.faritany.app.ServedBuild;
 import org.json.JSONObject;
 
 /**
@@ -41,7 +43,10 @@ public class LanPlugin extends Plugin {
             synchronized (this) {
                 if (server == null) {
                     final AssetManager assets = getContext().getAssets();
-                    server = new LanServer(path -> openAsset(assets, path), new LanServer.Listener() {
+                    final Context context = getContext().getApplicationContext();
+                    // The guest gets the build this app shows: an in-app update if there is one.
+                    LanServer.Files files = new BuildFiles(() -> ServedBuild.folder(context), path -> openAsset(assets, path));
+                    server = new LanServer(files, new LanServer.Listener() {
                         @Override
                         public void onOpen(String id, String remote) {
                             notifyListeners("host", new JSObject().put("kind", "open").put("id", id).put("remote", remote));
