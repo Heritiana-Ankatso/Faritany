@@ -5,9 +5,13 @@ import com.getcapacitor.BridgeActivity;
 import mg.faritany.app.lan.LanPlugin;
 
 public class MainActivity extends BridgeActivity {
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // The app's own plugin (games on two devices) must be registered before the bridge starts.
+        // Before Capacitor starts: drop downloaded builds after a new APK, roll back one that fails to start.
+        WebUpdates.onLaunch(this);
+        // The app's own plugins (in-app updates, games on two devices) must be registered before the bridge starts.
+        registerPlugin(UpdaterPlugin.class);
         registerPlugin(LanPlugin.class);
         super.onCreate(savedInstanceState);
     }

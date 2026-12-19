@@ -34,15 +34,12 @@ jobs:
       - name: Copy the web app into the Android project
         working-directory: apps/web
         run: npx cap sync android
-      - name: Build the APK
+      - name: Build the APK and run the updater's unit tests
         working-directory: apps/web/android
         env:
           FARITANY_VERSION_CODE: ${{ github.run_number }}
           FARITANY_VERSION_NAME: 0.1.${{ github.run_number }}
-        run: ./gradlew --no-daemon assembleDebug
-      - name: Test the two-device server (JUnit, on the build machine)
-        working-directory: apps/web/android
-        run: ./gradlew --no-daemon testDebugUnitTest
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest
       - uses: actions/upload-artifact@v4
         with:
           name: Faritany-test-apk

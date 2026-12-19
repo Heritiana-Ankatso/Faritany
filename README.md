@@ -29,20 +29,37 @@ npm run build     # static site in apps/web/dist
 [Faritany.apk](https://github.com/Heritiana-Ankatso/Faritany/releases/latest/download/Faritany.apk)
 (the newest release) and open it; allow your browser to install apps when Android asks.
 **Update.** The app checks for a new release a few times a day and shows a banner; tap
-*Download* and install the new APK over the old one. Your games are kept. The web
-version links to the APK at the bottom of its home page.
+*Update*. Usually only the changed files are downloaded (often well under 100 KB) and the
+app restarts into the new version; the old files are deleted. When a release changes the
+Android part itself, the app downloads the new APK and Android asks you to install it
+(the first time, Android asks you to allow Faritany to install updates). Your games are
+kept. The web version links to the APK at the bottom of its home page.
 
 **Installer.** Sur un téléphone Android, téléchargez
 [Faritany.apk](https://github.com/Heritiana-Ankatso/Faritany/releases/latest/download/Faritany.apk)
 (la dernière version) et ouvrez-le ; autorisez le navigateur à installer des applications
 si Android le demande. **Mettre à jour.** L’application cherche une nouvelle version
-quelques fois par jour et affiche un bandeau ; touchez *Télécharger* et installez le
-nouvel APK par-dessus l’ancien. Vos parties sont conservées.
+quelques fois par jour et affiche un bandeau ; touchez *Mettre à jour*. En général, seuls
+les fichiers modifiés sont téléchargés (souvent moins de 100 Ko) et l’application redémarre
+dans la nouvelle version ; les anciens fichiers sont supprimés. Quand une version change la
+partie Android elle-même, l’application télécharge le nouvel APK et Android demande de
+l’installer (la première fois, Android demande d’autoriser Faritany à installer ses mises à
+jour). Vos parties sont conservées.
 
 Releases are made with Actions > *Android release* > Run workflow (version like `0.2.0`).
 Every release is signed with the same key, kept in the repository secrets; its
 certificate SHA-256 is pinned in `apps/web/android/signing.sha256` and checked before
 publishing.
+
+How in-app updates work: each build writes `dist/bundle.json`, the list of its web files
+with their SHA-256. The release workflow signs it with the release key (`bundle.json.sig`)
+and uploads each file as an asset named `f-<sha256>`. The app checks the signature against
+the key its own APK is signed with, downloads only the hashes it does not have, copies the
+rest, and serves the new folder; once the new version has started, every other folder is
+deleted. A version that fails to start is rolled back. When `apps/web/android` or the
+Capacitor version changes, raise the number in `apps/web/android/native-level`: the
+release workflow refuses to publish otherwise, and installed apps then fetch the APK
+instead of web files.
 
 ## Android test app
 
