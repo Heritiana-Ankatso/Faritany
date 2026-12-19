@@ -288,6 +288,40 @@ export class View {
   }
 
   /**
+   * Pencil shading over a captured area, like the logo: strokes rising gently to
+   * the right, about four to a square. Left out when the squares are too small.
+   */
+  private hatch(ctx: CanvasRenderingContext2D, area: Path2D, points: number[], owner: number): void {
+    const s = this.step;
+    if (s < 10) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const i of points) {
+      const [x, y] = this.xy(i);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    // The wall is one square outside the inside points.
+    x0 -= s; y0 -= s; x1 += s; y1 += s;
+    const slope = 0.45;
+    const gap = s * 0.25 * Math.hypot(slope, 1);
+    ctx.save();
+    ctx.clip(area);
+    ctx.strokeStyle = this.ink.ink[owner];
+    ctx.globalAlpha *= 0.4;
+    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    // Lines y = c - slope * x, c running over the box, aligned to the board so they don't shift on scroll.
+    const c0 = slope * x0 + y0, c1 = slope * x1 + y1;
+    const base = slope * this.ox + this.oy;
+    for (let c = base + Math.ceil((c0 - base) / gap) * gap; c <= c1; c += gap) {
+      ctx.moveTo(x0, c - slope * x0);
+      ctx.lineTo(x1, c - slope * x1);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
    * Each grid square with a corner inside the capture contributes the shape
    * spanned by its inside and wall corners. The outline of the union is the wall.
    */
@@ -319,6 +353,7 @@ export class View {
     }
     ctx.fillStyle = this.ink.wash[owner];
     ctx.fill(area);
+    this.hatch(ctx, area, points, owner);
 
     ctx.strokeStyle = this.ink.ink[owner];
     ctx.lineWidth = Math.max(1.5, this.step * 0.1);

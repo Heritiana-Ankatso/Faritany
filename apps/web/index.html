@@ -41,13 +41,20 @@
     <section id="home" class="screen home" aria-labelledby="home-title">
       <div class="home-page">
         <div class="home-head">
-          <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-            <rect class="logo-paper" x="1" y="1" width="62" height="62" rx="11" />
-            <path class="logo-grid" d="M16 1V63M32 1V63M48 1V63M1 16H63M1 32H63M1 48H63" />
-            <path class="logo-wall" d="M32 16 48 32 32 48 16 32Z" />
-            <circle class="b" cx="32" cy="16" r="5" /><circle class="b" cx="48" cy="32" r="5" /><circle class="b" cx="32" cy="48" r="5" /><circle class="b" cx="16" cy="32" r="5" />
-            <circle class="r" cx="32" cy="32" r="5" />
-          </svg>
+          <!-- The logo, drawn by tools/make-icons.py: its dots sit on the page's squares. -->
+          <svg class="logo" viewBox="0 0 88 88" aria-hidden="true">
+            <polygon class="logo-wash" points="21.5,21.5 43.5,21.5 65.5,43.5 43.5,65.5 21.5,43.5"/>
+            <path class="logo-hatch" d="M21.5 24.52L28.2 21.5M21.5 30.55L41.6 21.5M21.5 36.58L47.07 25.07M21.5 42.61L51.23 29.23M25.04 47.04L55.39 33.39M29.2 51.2L59.55 37.55M33.36 55.36L63.71 41.71M37.52 59.52L59.26 49.74M41.68 63.68L48.29 60.71"/>
+            <polygon class="logo-wall" points="21.5,21.5 43.5,21.5 65.5,43.5 43.5,65.5 21.5,43.5"/>
+            <path class="logo-wall" d="M21.5 43.5L43.5 21.5"/>
+            <g class="b"><circle cx="21.5" cy="21.5" r="5.72"/>
+            <circle cx="43.5" cy="21.5" r="5.72"/>
+            <circle cx="21.5" cy="43.5" r="5.72"/>
+            <circle cx="65.5" cy="43.5" r="5.72"/>
+            <circle cx="43.5" cy="65.5" r="5.72"/>
+            </g>
+            <circle class="r" cx="43.5" cy="43.5" r="5.72"/>
+            </svg>
           <h1 id="home-title" data-t="appName"></h1>
           <p class="tagline" data-t="tagline"></p>
         </div>
