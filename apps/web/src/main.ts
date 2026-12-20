@@ -1,20 +1,30 @@
 import {
-  DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, score, winner,
+  DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, resign, score, winner,
 } from '@faritany/rules';
 import { captureMoves, nextCapture, previousCapture } from './capture-jump';
-import { type Choice, cancelSearch, chooseMove, warmUp } from './engine-client';
+import { type Choice, cancelSearch, chooseMove as chooseOwnMove, warmUp } from './engine-client';
+import { DEFAULT_KD_TIME, KD_TIMES, chooseKdMove, setKdProgress } from './kd-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
 import { renderJumpLesson } from './jump-lesson';
+import { renderTrapsLesson } from './traps-lesson';
 import { renderLearn } from './learn';
 import { DEFAULT_LEVEL, LEVELS, LEVEL_KNOWS, LEVEL_PLAYOUTS } from './levels';
 import { type Prefs, applyTheme, loadPrefs, savePrefs } from './prefs';
 import { allGames, exportAll, keepGame, newGameId } from './history';
-import { RecordError, readRecord, writeRecord } from './record';
+import { type ReadOne, RecordError, localDate, readRecords, writeRecord } from './record';
+import { canFullscreen, canShare, keepAwake, saveText, setFullscreen, shareText } from './device';
 import { playSound } from './sound';
 import { Capacitor } from '@capacitor/core';
 import { BUILD, applyUpdate, watchForUpdates } from './update';
 import { APP_VERSION, CHANNEL, type Release, checkForRelease } from './release';
+import { type Plan, Updater, formatSize, percent } from './native-update';
 import { View } from './view';
+import { GuestClient, HostSession, type NetState, type Out, PROTOCOL, gameOf, randomCode } from './net/protocol';
+import { type Join, intentUrl, isAndroidBrowser, joinUrl, parseJoin, socketUrl } from './net/join-link';
+import { qrSvg } from './net/qr';
+import {
+  type Address, canHost, hostClose, hostSend, listAddresses, pluginTransport, socketTransport, startHosting, watchJoinLinks,
+} from './net/lan';
 import './style.css';
 
 // Release APKs check GitHub Releases for a newer APK; the web version links to the APK.
@@ -27,6 +37,10 @@ interface Setup {
   /** The human's colour against the computer. */
   human: Player;
   level: number;
+  /** The computer: our own engine, or KataGoDots (a neural net, see engine/katagodots). */
+  engine: 'faritany' | 'katagodots';
+  /** KataGoDots' thinking time, an index of KD_TIMES. */
+  kdTime: number;
 }
 
 interface Saved {
@@ -38,6 +52,10 @@ interface Saved {
   stops: [number, Player][];
   /** Identity of the game in the history; absent for a game loaded from a record. */
   id?: number | null;
+  /** The player who resigned, if the game ended that way. */
+  resigned?: Player;
+  /** The tags of a game loaded from a record. */
+  tags?: { [name: string]: string } | null;
 }
 
 const STORE = 'faritany.game';
@@ -55,11 +73,15 @@ let setup: Setup = loadSetup();
 let stops: [number, Player][] = [];
 /** Identity of the game in the history, or null when it is not to be kept there. */
 let gameId: number | null = null;
+/** The tags of a game loaded from a record (names, date…), written again when it is exported. */
+let loadedTags: { [name: string]: string } | null = null;
 let game: Game = loadGame();
 /** While looking back through the game: how many moves are shown. */
 let review: number | null = null;
 let shownGame: Game = game;
 let thinking = false;
+/** Share of the KataGoDots net downloaded so far (percent) while it is loading, else null. */
+let kdLoading: number | null = null;
 /** A short message about the computer's answer to a request to stop, etc. */
 let notice = '';
 /** The position the engine is looking for a hint in, or null. */
@@ -68,10 +90,29 @@ let hintBusy: Game | null = null;
 let hint: { game: Game; move: number } | null = null;
 /** Moves played when the computer last proposed to stop. */
 let proposedAt = -100;
+/** A game with a second device, hosted here or joined; null for a game on this device alone. */
+let net: Net | null = null;
 const view = new View(canvas, () => shownGame);
+view.autoTurn = prefs.turn;
+
+/** The computer's move in `g`, from the engine chosen in the setup. */
+function chooseMove(g: Game, level: number): Promise<Choice | null> {
+  return setup.engine === 'katagodots' ? chooseKdMove(g, KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]) : chooseOwnMove(g, level);
+}
+
+/** 'level 3' or 'KataGoDots, 8 s'. */
+function engineLabel(): string {
+  return setup.engine === 'katagodots' ? t('kdLabel', KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]) : t('levelN', setup.level);
+}
+function computerName(): string {
+  return setup.engine === 'katagodots' ? `${t('computer')} · ${engineLabel()}` : t('computerLevel', setup.level);
+}
+function recordComputer(): string {
+  return setup.engine === 'katagodots' ? `KataGoDots ${KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]}s` : `Computer level ${setup.level}`;
+}
 
 function loadSetup(): Setup {
-  const fallback: Setup = { mode: 'computer', human: 1, level: DEFAULT_LEVEL };
+  const fallback: Setup = { mode: 'computer', human: 1, level: DEFAULT_LEVEL, engine: 'faritany', kdTime: DEFAULT_KD_TIME };
   try {
     const s = JSON.parse(localStorage.getItem(SETUP_STORE)!) as Setup;
     if (s && (s.mode === 'computer' || s.mode === 'local')) return { ...fallback, ...s };
@@ -84,11 +125,13 @@ function loadSetup(): Setup {
 function loadGame(): Game {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE)!) as Saved;
-    if (saved.setup) setup = saved.setup;
+    if (saved.setup) setup = { ...saved.setup, engine: saved.setup.engine ?? 'faritany', kdTime: saved.setup.kdTime ?? DEFAULT_KD_TIME };
     stops = saved.stops ?? [];
     gameId = saved.id === undefined ? newGameId() : saved.id;
+    loadedTags = saved.tags ?? null;
     let g = replay(saved.options, saved.moves);
     for (const [at, p] of stops) if (at === g.moves.length) g = requestStop(g, p);
+    if (saved.resigned) g = resign(g, saved.resigned);
     return saved.over && !g.over ? { ...g, over: true } : g;
   } catch {
     return newGame(DEFAULT_OPTIONS);
@@ -96,7 +139,12 @@ function loadGame(): Game {
 }
 
 function save(): void {
-  const saved: Saved = { options: game.options, moves: game.moves, over: game.over, setup, stops, id: gameId };
+  if (net) {
+    // A game with another device goes into the history but leaves this device's own game as it was.
+    if (gameId !== null && game.moves.length > 0) keepGame(gameId, currentRecord(new Date(gameId)));
+    return;
+  }
+  const saved: Saved = { options: game.options, moves: game.moves, over: game.over, setup, stops, id: gameId, resigned: game.resigned, tags: loadedTags };
   if (gameId !== null && game.moves.length > 0) keepGame(gameId, currentRecord(new Date(gameId)));
   try {
     localStorage.setItem(STORE, JSON.stringify(saved));
@@ -106,21 +154,30 @@ function save(): void {
   }
 }
 
-const vsComputer = () => setup.mode === 'computer';
+const vsComputer = () => !net && setup.mode === 'computer';
 const computerColour = (): Player => (setup.human === 1 ? 2 : 1);
 const isComputer = (p: Player) => vsComputer() && p === computerColour();
 const colourName = (p: number) => t((p === 1 ? 'blue' : 'red') satisfies Key);
-const playerName = (p: Player) => (!vsComputer() ? colourName(p) : isComputer(p) ? t('computer') : t('you'));
+const playerName = (p: Player) =>
+  net ? (p === myColour() ? t('you') : t('friendName')) : !vsComputer() ? colourName(p) : isComputer(p) ? t('computer') : t('you');
 
 // ---------------------------------------------------------------- screens
 
-type Screen = 'home' | 'play' | 'learnpage';
+type Screen = 'home' | 'play' | 'learnpage' | 'joinpage';
 let screen: Screen = 'home';
+
+/** Full screen and keeping the screen on, as the settings say (the screen stays on during a game only). */
+function applyDevice(): void {
+  void setFullscreen(prefs.fullscreen);
+  void keepAwake(prefs.awake && screen === 'play');
+}
 
 function show(next: Screen): void {
   screen = next;
-  for (const id of ['home', 'play', 'learnpage'] as const) $(id).hidden = id !== next;
+  void keepAwake(prefs.awake && next === 'play');
+  for (const id of ['home', 'play', 'learnpage', 'joinpage'] as const) $(id).hidden = id !== next;
   if (next === 'home') refreshHome();
+  syncBack();
   if (next === 'play') {
     requestAnimationFrame(() => {
       view.fit();
@@ -140,14 +197,18 @@ function refreshHome(): void {
   $('home-new').classList.toggle('primary', !going);
   if (going) {
     const o = game.options;
-    const who = vsComputer() ? t('computerLevel', setup.level) : t('vsHuman');
+    const who = vsComputer() ? computerName() : t('vsHuman');
     $('continue-sub').textContent = `${t('continueSub', who, game.moves.length)} · ${o.width} × ${o.height}`;
   }
   $('home-version').textContent = t('version', nativeRelease ? APP_VERSION : BUILD);
+  $('home-host').hidden = !canHost();
 }
 
 let learnTab: 'howTo' | 'learn' = 'howTo';
+/** The screen How to play and Learn were opened from, to go back to. */
+let learnFrom: Screen = 'home';
 function openLearn(tab: 'howTo' | 'learn'): void {
+  if (screen !== 'learnpage') learnFrom = screen === 'play' ? 'play' : 'home';
   learnTab = tab;
   $('tab-howto').setAttribute('aria-selected', String(tab === 'howTo'));
   $('tab-learn').setAttribute('aria-selected', String(tab === 'learn'));
@@ -158,7 +219,10 @@ function openLearn(tab: 'howTo' | 'learn'): void {
 
 function renderPage(): void {
   renderLearn($('learn-body'), learnTab);
-  if (learnTab === 'learn') renderJumpLesson($('learn-body'));
+  if (learnTab === 'learn') {
+    renderJumpLesson($('learn-body'));
+    renderTrapsLesson($('learn-body'));
+  }
 }
 
 // ---------------------------------------------------------------- game flow
@@ -192,11 +256,14 @@ function refresh(): void {
   shownGame = review === null ? game : replay(game.options, game.moves.slice(0, review));
   const g = shownGame;
   const over = review === null && g.over;
+  // The player on this device sits below the board, the opponent above it.
+  const me: Player = net ? (myColour() ?? 1) : vsComputer() ? setup.human : 1;
   for (const p of [1, 2] as const) {
     const card = $(`card${p}`);
+    card.dataset.seat = p === me ? 'me' : 'opp';
     card.querySelector('.name')!.textContent = playerName(p);
-    card.querySelector('.sub')!.textContent = vsComputer()
-      ? (isComputer(p) ? `${colourName(p)} · ${t('levelN', setup.level)}` : colourName(p))
+    card.querySelector('.sub')!.textContent = net ? colourName(p) : vsComputer()
+      ? (isComputer(p) ? (setup.engine === 'katagodots' ? 'KataGoDots' : `${colourName(p)} · ${engineLabel()}`) : colourName(p))
       : '';
     card.querySelector('.score')!.textContent = String(score(g, p));
     card.classList.toggle('turn', !over && g.turn === p);
@@ -216,12 +283,17 @@ function refresh(): void {
     $<HTMLButtonElement>('rv-cap-prev').disabled = previousCapture(capturesOfGame(), review!) === null;
     $<HTMLButtonElement>('rv-cap-next').disabled = nextCapture(capturesOfGame(), review!) === null;
   }
-  $<HTMLButtonElement>('btn-undo').disabled = game.moves.length === 0 || (vsComputer() && !game.moves.some((_, k) => moverAt(k) === setup.human));
+  $<HTMLButtonElement>('btn-undo').disabled = !!net || game.moves.length === 0 || (vsComputer() && !game.moves.some((_, k) => moverAt(k) === setup.human));
   $<HTMLButtonElement>('btn-review').disabled = game.moves.length === 0;
-  $<HTMLButtonElement>('btn-stop').disabled = game.over || (vsComputer() && thinking);
+  $<HTMLButtonElement>('btn-stop').disabled = game.over || (vsComputer() && thinking) || (!!net && !netMayStop());
+  $<HTMLButtonElement>('btn-new').disabled = !!net;
+  $('rv-from').hidden = !!net;
+  $('btn-invite').hidden = net?.role !== 'host';
+  $('appbar').hidden = !(net?.role === 'guest' && !net.inApp && isAndroidBrowser() && !appbarClosed && net.client.status === 'playing');
   $<HTMLButtonElement>('btn-hint').disabled = !canHint();
   view.hint = hint && hint.game === game && review === null ? hint.move : -1;
-  view.marks = { lastMove: prefs.lastMove, coords: prefs.coords };
+  view.marks = { lastMove: prefs.lastMove, coords: prefs.coords, numbers: prefs.numbers };
+  view.autoTurn = prefs.turn;
   view.draw();
 }
 
@@ -231,13 +303,17 @@ function statusText(): string {
   if (g.over) {
     const w = winner(g);
     if (!w) return t('draw');
+    if (net) return w === myColour() ? t('youWin') : t('friendWins');
     return vsComputer() ? t(isComputer(w) ? 'computerWins' : 'youWin') : t('wins', colourName(w));
   }
+  const trouble = netTrouble();
+  if (trouble) return trouble;
   if (view.pending >= 0) return t('tapAgain');
   if (hintBusy === g) return t('hintLooking');
   if (notice) return notice;
   const asked = g.stopRequests[0];
   if (asked) {
+    if (net) return asked === myColour() ? t('youAskedStop') : t('friendAsksStop');
     if (vsComputer() && isComputer(asked)) return t('compProposes');
     return t('wantsStop', playerName(asked), playerName((3 - asked) as Player));
   }
@@ -245,9 +321,11 @@ function statusText(): string {
     const w = g.options.width;
     return t('hintShown', `${(hint.move % w) + 1}-${Math.floor(hint.move / w) + 1}`);
   }
-  if (thinking) return `${t('thinking', t('computer'))}…`;
+  if (thinking) return kdLoading !== null ? t('kdLoading', kdLoading) : `${t('thinking', t('computer'))}…`;
   const again = g.options.captureAgain && g.moves.length >= 2 && moverAt(g.moves.length - 1) === g.turn;
+  if (again && net) return g.turn === myColour() ? t('youAgain') : t('friendAgain');
   if (again) return t('playsAgain', playerName(g.turn));
+  if (net) return g.turn === myColour() ? t('yourTurn') : t('friendsTurn');
   if (vsComputer() && !isComputer(g.turn)) return t('yourTurn');
   return t('toPlay', playerName(g.turn));
 }
@@ -274,6 +352,13 @@ function maybeThink(): void {
   if (screen !== 'play' || thinking || review !== null || game.over || !isComputer(game.turn)) return;
   void think();
 }
+
+setKdProgress((share) => {
+  const percent = share >= 1 ? null : Math.round(share * 100);
+  if (percent === kdLoading) return;
+  kdLoading = percent;
+  if (thinking || hintBusy !== null) refresh();
+});
 
 async function think(): Promise<void> {
   thinking = true;
@@ -305,7 +390,7 @@ async function think(): Promise<void> {
 
 /** A hint can be asked for on the turn of a person, when nothing else is going on. */
 function canHint(): boolean {
-  return screen === 'play' && review === null && !game.over && !thinking && hintBusy === null && !isComputer(game.turn);
+  return !net && screen === 'play' && review === null && !game.over && !thinking && hintBusy === null && !isComputer(game.turn);
 }
 
 /**
@@ -434,6 +519,7 @@ function endReview(): void {
 }
 
 async function playFromHere(): Promise<void> {
+  if (net) return endReview();
   if (review === null || review === game.moves.length) return endReview();
   if (!(await confirmDialog(t('confirmPlayFrom', review)))) return;
   const g = replay(game.options, game.moves.slice(0, review));
@@ -443,7 +529,7 @@ async function playFromHere(): Promise<void> {
 
 function tap(x: number, y: number, touch: boolean): void {
   const i = view.pointAt(x, y);
-  if (review !== null || thinking || i < 0 || !isLegal(game, i) || isComputer(game.turn)) {
+  if (review !== null || thinking || i < 0 || !isLegal(game, i) || isComputer(game.turn) || (net && !netMyTurn())) {
     if (view.pending >= 0) {
       view.pending = -1;
       refresh();
@@ -457,6 +543,7 @@ function tap(x: number, y: number, touch: boolean): void {
     return;
   }
   notice = '';
+  if (net) return netPlay(i);
   update(play(game, i));
 }
 
@@ -467,6 +554,7 @@ function startGame(options: Options): void {
   proposedAt = -100;
   stops = [];
   gameId = newGameId();
+  loadedTags = null;
   update(newGame(options), { animate: false });
   show('play');
 }
@@ -494,7 +582,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (!prev) {
     if (e.pointerType === 'mouse') {
       const i = view.pointAt(e.offsetX, e.offsetY);
-      const hover = review === null && !thinking && i >= 0 && isLegal(game, i) && !isComputer(game.turn) ? i : -1;
+      const hover = review === null && !thinking && i >= 0 && isLegal(game, i) && !isComputer(game.turn) && (!net || netMyTurn()) ? i : -1;
       if (hover !== view.hover) {
         view.hover = hover;
         view.draw();
@@ -572,18 +660,111 @@ $('rv-done').addEventListener('click', endReview);
 $('rv-from').addEventListener('click', () => void playFromHere());
 $('btn-stop').addEventListener('click', () => {
   notice = '';
+  if (net) return netStop();
+  const asked = game.stopRequests[0];
   if (vsComputer()) {
-    const asked = game.stopRequests[0];
     // The computer proposed: agreeing ends the game.
-    if (asked && isComputer(asked)) update(requestStop(game, setup.human));
-    else void askComputerToStop();
-    return;
+    if (asked && isComputer(asked)) return update(requestStop(game, setup.human));
+  } else if (asked) {
+    // On one device the two players take turns pressing the button: the second agrees.
+    return update(requestStop(game, (3 - asked) as Player));
   }
-  // On one device the two players take turns pressing the button.
-  const p = game.stopRequests.length ? (3 - game.stopRequests[0]) as Player : game.turn;
-  update(requestStop(game, p));
+  openEnd();
 });
-$('btn-home').addEventListener('click', () => show('home'));
+
+// Ending a game: ask to stop and count the dots, or resign.
+const endDlg = $<HTMLDialogElement>('enddlg');
+/** Who would ask to stop or resign: the human against the computer, else the player to move. */
+const ender = (): Player => (vsComputer() ? setup.human : game.turn);
+function openEnd(): void {
+  const p = ender();
+  const them = (3 - p) as Player;
+  $('end-text').textContent = vsComputer() ? t('endTextComputer') : t('endTextLocal', colourName(p), colourName(them));
+  $('end-stop').textContent = vsComputer() ? t('askComputerStop') : t('askStop');
+  endDlg.returnValue = '';
+  endDlg.showModal();
+}
+endDlg.addEventListener('close', () => {
+  if (game.over || net) return;
+  if (endDlg.returnValue === 'stop') {
+    if (vsComputer()) void askComputerToStop();
+    else update(requestStop(game, ender()));
+  } else if (endDlg.returnValue === 'resign') {
+    cancelSearch();
+    thinking = false;
+    update(resign(game, ender()));
+  }
+});
+// ---------------------------------------------------------------- navigation
+//
+// Home is the main menu. In a game, the menu button opens a side menu from the left
+// with everything else. Back (Android's button, or the browser's) closes the dialog
+// or menu on top, else leaves Learn for where it was opened from, else leaves the
+// game for Home. One history entry stands for "something to go back from", so that
+// Back reaches the app instead of closing it; at Home with nothing open, Back leaves
+// the app as usual.
+
+const drawer = $<HTMLDialogElement>('drawer');
+$('drawer-logo').innerHTML = document.querySelector('#home .logo')!.innerHTML;
+
+function openDrawer(): void {
+  $('dr-host').hidden = !canHost() || !!net;
+  $<HTMLButtonElement>('dr-new').disabled = !!net;
+  drawer.showModal();
+}
+/** Close the side menu, then do `act`. */
+const fromDrawer = (act: () => void) => () => {
+  drawer.close();
+  act();
+};
+$('btn-menu').addEventListener('click', openDrawer);
+$('drawer-close').addEventListener('click', () => drawer.close());
+$('dr-home').addEventListener('click', fromDrawer(goHome));
+$('dr-new').addEventListener('click', fromDrawer(openSetup));
+$('dr-host').addEventListener('click', fromDrawer(openHostSetup));
+$('dr-record').addEventListener('click', fromDrawer(openRecord));
+$('dr-howto').addEventListener('click', fromDrawer(() => openLearn('howTo')));
+$('dr-learn').addEventListener('click', fromDrawer(() => openLearn('learn')));
+$('dr-settings').addEventListener('click', fromDrawer(openSettings));
+// A swipe to the left closes the menu, as it slid in.
+{
+  let x0: number | null = null;
+  drawer.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+  drawer.addEventListener('pointerup', (e) => {
+    if (x0 !== null && x0 - e.clientX > 60) drawer.close();
+    x0 = null;
+  });
+}
+
+function goHome(): void {
+  if (net) void leaveNet();
+  else show('home');
+}
+
+let guarded = false;
+/** Something is open to go back from: a dialog, or a screen other than Home. */
+function syncBack(): void {
+  const away = screen !== 'home' || !!document.querySelector('dialog[open]');
+  if (away && !guarded) {
+    history.pushState({ faritanyBack: true }, '');
+    guarded = true;
+  }
+}
+function goBack(): void {
+  const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
+  if (open) open.close();
+  else if (screen === 'learnpage') show(learnFrom);
+  else if (screen === 'play' || screen === 'joinpage') goHome();
+}
+window.addEventListener('popstate', () => {
+  guarded = false;
+  goBack();
+  // Wait for a dialog's close, and for a confirm that Back may have opened.
+  setTimeout(syncBack, 0);
+});
+for (const dlg of document.querySelectorAll('dialog')) {
+  new MutationObserver(() => syncBack()).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+}
 
 // ---------------------------------------------------------------- new game dialog
 
@@ -610,6 +791,8 @@ function openSetup(): void {
   const o = game.options;
   radio(setupForm, 'mode', setup.mode);
   radio(setupForm, 'human', String(setup.human));
+  radio(setupForm, 'engine', setup.engine);
+  radio(setupForm, 'kdtime', String(setup.kdTime));
   $<HTMLInputElement>('level').value = String(setup.level);
   const size = Object.entries(SIZES).find(([, s]) => s.width === o.width && s.height === o.height)?.[0] ?? 'medium';
   radio(setupForm, 'size', size);
@@ -624,6 +807,9 @@ function openSetup(): void {
 function syncSetup(): void {
   const mode = new FormData(setupForm).get('mode');
   $('computer-opts').hidden = mode !== 'computer';
+  const kd = new FormData(setupForm).get('engine') === 'katagodots';
+  $('own-opts').hidden = kd;
+  $('kd-opts').hidden = !kd;
   describeLevel();
 }
 
@@ -636,6 +822,8 @@ setupDlg.addEventListener('close', () => {
     mode: form.get('mode') === 'local' ? 'local' : 'computer',
     human: form.get('human') === '2' ? 2 : 1,
     level: Math.min(LEVELS, Math.max(1, Number(form.get('level')) || DEFAULT_LEVEL)),
+    engine: form.get('engine') === 'katagodots' ? 'katagodots' : 'faritany',
+    kdTime: Math.min(KD_TIMES.length - 1, Math.max(0, Number(form.get('kdtime') ?? DEFAULT_KD_TIME))),
   };
   const size = SIZES[(form.get('size') as keyof typeof SIZES) ?? 'medium'] ?? SIZES.medium;
   startGame({ ...size, captureAgain: form.get('again') === 'yes', start: form.get('start') === 'cross' ? 'cross' : 'empty' });
@@ -649,11 +837,49 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-size]')) {
 // ---------------------------------------------------------------- Android app
 
 let apkOffer: Release | null = null;
+/** What the in-app updater found for apkOffer; null if it could not check (then the APK opens in the browser). */
+let apkPlan: Plan | null = null;
+let updating = false;
 $('android-app').hidden = Capacitor.isNativePlatform();
 
 function showApkOffer(): void {
   $('apkbar').hidden = !apkOffer;
-  if (apkOffer) $('apk-text').textContent = t('newVersion', apkOffer.version);
+  if (!apkOffer || updating) return;
+  $('apk-text').textContent = apkPlan?.kind === 'web' && apkPlan.bytes >= 0
+    ? t('newVersionSize', apkOffer.version, formatSize(apkPlan.bytes))
+    : t('newVersion', apkOffer.version);
+  $<HTMLButtonElement>('apk-get').disabled = false;
+}
+
+/** The in-app update: only the changed web files, or the new APK when the Android shell changed. */
+async function runUpdate(offer: Release): Promise<void> {
+  apkPlan ??= await Updater.plan({ version: offer.version }).catch(() => null);
+  if (!apkPlan) {
+    // No signed file list for this release, or it cannot be checked: fall back to the browser.
+    location.href = offer.url;
+    return;
+  }
+  updating = true;
+  const button = $<HTMLButtonElement>('apk-get');
+  button.disabled = true;
+  $('apk-text').textContent = t('downloadingPlain');
+  const listener = await Updater.addListener('progress', ({ done, total }) => {
+    const p = percent(done, total);
+    $('apk-text').textContent = p === null ? t('downloadingPlain') : t('downloading', p);
+  });
+  try {
+    const r = await Updater.apply({ version: offer.version });
+    // A web update reloads the app into the new version by itself.
+    if (r.needsPermission) $('apk-text').textContent = t('allowInstall');
+    else if (r.installing) $('apk-text').textContent = t('installing');
+    button.disabled = false;
+  } catch {
+    $('apk-text').textContent = t('updateFailed');
+    button.disabled = false;
+  } finally {
+    updating = false;
+    void listener.remove();
+  }
 }
 
 // ---------------------------------------------------------------- settings
@@ -669,8 +895,10 @@ const settingsForm = settingsDlg.querySelector('form')!;
 function openSettings(): void {
   radio(settingsForm, 'theme', prefs.theme);
   radio(settingsForm, 'confirm', prefs.confirm);
+  radio(settingsForm, 'numbers', prefs.numbers);
   radio(settingsForm, 'lang', lang);
-  for (const k of ['coords', 'lastMove', 'sound'] as const) {
+  $('fullscreen-row').hidden = !canFullscreen();
+  for (const k of ['coords', 'lastMove', 'sound', 'turn', 'fullscreen', 'awake'] as const) {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
   $('version').textContent = versionText();
@@ -686,14 +914,23 @@ settingsForm.addEventListener('change', () => {
     coords: f.get('coords') === 'on',
     lastMove: f.get('lastMove') === 'on',
     sound: f.get('sound') === 'on',
+    numbers: (f.get('numbers') as Prefs['numbers']) ?? 'off',
+    turn: f.get('turn') === 'on',
+    fullscreen: f.get('fullscreen') === 'on',
+    awake: f.get('awake') === 'on',
   };
   savePrefs(prefs);
+  applyDevice();
+  view.autoTurn = prefs.turn;
   applyTheme(prefs);
   view.readInk();
   const next = f.get('lang') as Lang;
   if (next !== lang) setLang(next);
   translateAll();
-  if (screen === 'play') view.fit();
+  if (screen === 'play') {
+    refresh();
+    view.fit();
+  }
 });
 
 function translateAll(): void {
@@ -720,15 +957,53 @@ const recordDlg = $<HTMLDialogElement>('recorddlg');
 const recordText = $<HTMLTextAreaElement>('record-text');
 
 function currentRecord(started = new Date()): string {
-  const names: { [k: string]: string } = vsComputer()
-    ? { Blue: setup.human === 1 ? 'Player' : `Computer level ${setup.level}`, Red: setup.human === 2 ? 'Player' : `Computer level ${setup.level}` }
+  if (loadedTags && !net) return writeRecord(game, loadedTags, stops);
+  const mine = myColour();
+  const names: { [k: string]: string } = net && mine
+    ? { Blue: mine === 1 ? 'Player' : 'Friend', Red: mine === 2 ? 'Player' : 'Friend' }
+    : vsComputer()
+    ? { Blue: setup.human === 1 ? 'Player' : recordComputer(), Red: setup.human === 2 ? 'Player' : recordComputer() }
     : {};
-  return writeRecord(game, { ...names, Date: started.toISOString().slice(0, 10) }, stops);
+  return writeRecord(game, { ...names, Date: localDate(started) }, stops);
+}
+
+/** File names of saved records: faritany-2026-12-20-14-05.txt, on this device's clock. */
+function fileStamp(d = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${localDate(d)}-${two(d.getHours())}-${two(d.getMinutes())}`;
+}
+
+/** Show `key` on a button for a moment, then its own label again. */
+function flash(id: string, key: Key, back: Key): void {
+  const b = $(id);
+  b.textContent = t(key);
+  setTimeout(() => (b.textContent = t(back)), 1500);
+}
+
+async function saveAs(name: string, text: string, button: string, label: Key): Promise<void> {
+  try {
+    if (await saveText(name, text)) flash(button, 'saved', label);
+  } catch {
+    flash(button, 'saveFailed', label);
+  }
+}
+
+async function share(name: string, text: string, button: string, label: Key): Promise<void> {
+  try {
+    await shareText(name, text, t('shareTitle'));
+  } catch (err) {
+    // Closing the share sheet without choosing is not a failure.
+    if ((err as Error)?.name !== 'AbortError') flash(button, 'shareFailed', label);
+  }
 }
 
 function openRecord(): void {
   recordText.value = currentRecord();
   $('record-error').textContent = '';
+  $('record-pick').hidden = true;
+  $('rec-share').hidden = !canShare();
+  // Loading a record would leave the game with the other device.
+  $<HTMLButtonElement>('rec-load').disabled = !!net;
   recordDlg.showModal();
 }
 
@@ -739,58 +1014,85 @@ $('rec-copy').addEventListener('click', async () => {
     recordText.select();
     document.execCommand('copy');
   }
-  const b = $('rec-copy');
-  b.textContent = t('copied');
-  setTimeout(() => (b.textContent = t('copy')), 1500);
+  flash('rec-copy', 'copied', 'copy');
 });
-$('rec-save').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([recordText.value], { type: 'text/plain' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `faritany-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+$('rec-save').addEventListener('click', () => void saveAs(`faritany-${fileStamp()}.txt`, recordText.value, 'rec-save', 'saveFile'));
+$('rec-share').addEventListener('click', () => void share(`faritany-${fileStamp()}.txt`, recordText.value, 'rec-share', 'share'));
 $<HTMLInputElement>('rec-file').addEventListener('change', async (e) => {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (file) recordText.value = await file.text();
   (e.target as HTMLInputElement).value = '';
 });
-$('rec-load').addEventListener('click', () => {
-  try {
-    const { record, game: loaded } = readRecord(recordText.value);
-    cancelSearch();
-    thinking = false;
-    stops = record.stops;
-    gameId = null; // someone else's game, or one already in the history
-    // A loaded game is looked at by two players on this device.
-    setup = { ...setup, mode: 'local' };
-    proposedAt = -100;
-    update(loaded, { animate: false });
-    recordDlg.close();
-    show('play');
-    notice = t('loadedGame', loaded.moves.length);
-    requestAnimationFrame(() => (loaded.moves.length ? startReview() : refresh()));
-  } catch (err) {
-    $('record-error').textContent = err instanceof RecordError ? t(err.key, err.detail) : String(err);
+function loadRecord(one: ReadOne): void {
+  if (!one.ok) {
+    $('record-error').textContent = one.error instanceof RecordError ? t(one.error.key, one.error.detail) : String(one.error);
+    return;
   }
+  const { record, game: loaded } = one;
+  cancelSearch();
+  thinking = false;
+  stops = record.stops;
+  gameId = null; // someone else's game, or one already in the history
+  loadedTags = record.tags;
+  // A loaded game is looked at by two players on this device.
+  setup = { ...setup, mode: 'local' };
+  proposedAt = -100;
+  update(loaded, { animate: false });
+  recordDlg.close();
+  show('play');
+  notice = t('loadedGame', loaded.moves.length);
+  requestAnimationFrame(() => (loaded.moves.length ? startReview() : refresh()));
+}
+
+/** One line for a game in a list: date, players, board, moves and result. */
+function describeRecord(one: ReadOne, k: number): string {
+  const tags = one.ok ? one.record.tags : one.tags;
+  const parts = [`${k + 1}.`];
+  if (tags.Date) parts.push(tags.Date);
+  if (tags.Blue || tags.Red) parts.push(`${tags.Blue ?? '?'} – ${tags.Red ?? '?'}`);
+  if (one.ok) {
+    parts.push(`${one.record.options.width} × ${one.record.options.height}`, t('nMoves', one.game.moves.length));
+    parts.push(one.game.over ? t('finalScore', score(one.game, 1), score(one.game, 2)) : t('unfinished'));
+  } else {
+    parts.push(one.error instanceof RecordError ? t(one.error.key, one.error.detail) : String(one.error));
+  }
+  return parts.join(' · ');
+}
+
+$('rec-load').addEventListener('click', () => {
+  const read = readRecords(recordText.value);
+  $('record-error').textContent = '';
+  if (read.length === 1) return loadRecord(read[0]);
+  // Several games, as in an export of all games: the player picks one.
+  const pick = $('record-pick');
+  const list = pick.querySelector('.pick-list')!;
+  pick.querySelector('.pick-head')!.textContent = t('pickGame', read.length);
+  list.replaceChildren(
+    ...read.map((one, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick-item';
+      b.textContent = describeRecord(one, k);
+      b.disabled = !one.ok;
+      b.addEventListener('click', () => loadRecord(one));
+      return b;
+    }).reverse(), // newest first
+  );
+  pick.hidden = false;
+  pick.scrollIntoView({ block: 'nearest' });
 });
+recordText.addEventListener('input', () => ($('record-pick').hidden = true));
 
 // ---------------------------------------------------------------- history export
 
 function refreshHistory(): void {
   const n = allGames().length;
   $('history-count').textContent = t('historyCount', n === 1 ? t('game1') : t('gameN', n));
-  for (const id of ['hist-save', 'hist-copy']) $<HTMLButtonElement>(id).disabled = n === 0;
+  for (const id of ['hist-save', 'hist-copy', 'hist-share']) $<HTMLButtonElement>(id).disabled = n === 0;
+  $('hist-share').hidden = !canShare();
 }
-$('hist-save').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([exportAll()], { type: 'text/plain' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `faritany-history-${new Date().toISOString().slice(0, 10)}.txt`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+$('hist-save').addEventListener('click', () => void saveAs(`faritany-games-${fileStamp()}.txt`, exportAll(), 'hist-save', 'exportAll'));
+$('hist-share').addEventListener('click', () => void share(`faritany-games-${fileStamp()}.txt`, exportAll(), 'hist-share', 'shareAll'));
 $('hist-copy').addEventListener('click', async () => {
   const b = $('hist-copy');
   try {
@@ -809,17 +1111,22 @@ function showResult(): void {
   if (!game.over || screen !== 'play') return;
   $('result-head').textContent = statusText();
   $('result-score').textContent = t('finalScore', score(game, 1), score(game, 2));
+  $('result-note').textContent = game.resigned ? t('resignedNote', playerName(game.resigned)) : t('heldDots');
+  // On two devices the hosting one starts the next game.
+  $('result-again').hidden = net?.role === 'guest';
   resultDlg.returnValue = '';
   resultDlg.showModal();
 }
 resultDlg.addEventListener('close', () => {
-  if (resultDlg.returnValue === 'again') startGame(game.options);
+  if (resultDlg.returnValue === 'again' && net?.role === 'host') netNewRound();
+  else if (resultDlg.returnValue === 'again' && !net) startGame(game.options);
   else if (resultDlg.returnValue === 'review') startReview();
 });
 
-function confirmDialog(text: string): Promise<boolean> {
+function confirmDialog(text: string, alone = false): Promise<boolean> {
   const dlg = $<HTMLDialogElement>('confirm');
   $('confirm-text').textContent = text;
+  $('confirm-cancel').hidden = alone;
   dlg.returnValue = '';
   dlg.showModal();
   return new Promise((resolve) => dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true }));
@@ -842,33 +1149,439 @@ $('home-learn').addEventListener('click', () => openLearn('learn'));
 $('home-settings').addEventListener('click', openSettings);
 $('btn-settings').addEventListener('click', openSettings);
 $('btn-record').addEventListener('click', openRecord);
-$('learn-back').addEventListener('click', () => show('home'));
+$('learn-back').addEventListener('click', () => show(learnFrom));
 $('tab-howto').addEventListener('click', () => openLearn('howTo'));
 $('tab-learn').addEventListener('click', () => openLearn('learn'));
 
 $('update').addEventListener('click', () => void applyUpdate());
 $('apk-get').addEventListener('click', () => {
-  // Capacitor opens a link outside the app in the system browser, which downloads the APK.
-  if (apkOffer) location.href = apkOffer.url;
+  if (apkOffer && !updating) void runUpdate(apkOffer);
 });
 $('later').addEventListener('click', () => {
   $('updatebar').hidden = true;
 });
+
+// ---------------------------------------------------------------- two devices
+//
+// "Host a game" (Android app only) starts a small server on this phone; the other phone
+// scans a QR code with the server's address and plays in its browser, or in the Faritany
+// app when it is installed. The host keeps the game (net/protocol.ts); the guest shows it.
+
+type Net =
+  | { role: 'host'; session: HostSession; port: number; addresses: Address[]; ip: string; stop: () => Promise<void>; timer: ReturnType<typeof setInterval> }
+  | { role: 'guest'; client: GuestClient; join: Join; inApp: boolean };
+
+/** The colour this device plays in a game with another device. */
+function myColour(): Player | null {
+  if (!net) return null;
+  return net.role === 'host' ? net.session.state.host : net.client.you;
+}
+
+function netState(): NetState | null {
+  if (!net) return null;
+  return net.role === 'host' ? net.session.state : net.client.state;
+}
+
+function netMyTurn(): boolean {
+  if (!net || game.over) return false;
+  return net.role === 'guest' ? net.client.canMove() : game.turn === net.session.state.host;
+}
+
+function netMayStop(): boolean {
+  const mine = myColour();
+  if (!net || !mine || game.over || game.stopRequests.includes(mine)) return false;
+  return net.role === 'host' || net.client.status === 'playing';
+}
+
+/** What is wrong with the connection, for the status line; '' when nothing is. */
+function netTrouble(): string {
+  if (!net) return '';
+  if (net.role === 'guest') return net.client.status === 'lost' ? t('netLost') : '';
+  if (net.session.guestConn) return '';
+  return net.session.guestToken === null ? t('netWaiting') : t('netAway');
+}
+
+let netShown = '';
+let netRound = 0;
+let appbarClosed = false;
+
+/** Shows the latest state of the game with the other device. */
+function netChanged(): void {
+  const s = netState();
+  if (!s) return refresh();
+  const json = JSON.stringify(s);
+  if (json === netShown) return refresh();
+  netShown = json;
+  notice = '';
+  const fresh = s.round !== netRound;
+  if (fresh) {
+    netRound = s.round;
+    gameId = newGameId();
+    loadedTags = null;
+    if (resultDlg.open) resultDlg.close();
+  }
+  stops = s.stops.map(([at, p]) => [at, p]);
+  update(gameOf(s), { animate: !fresh });
+}
+
+function hostOut(out: Out[]): void {
+  for (const o of out) {
+    if ('close' in o) hostClose(o.close);
+    else hostSend(o.to, JSON.stringify(o.msg));
+  }
+}
+
+function netPlay(p: number): void {
+  if (net?.role === 'host') {
+    const out = net.session.hostMove(p);
+    if (out) hostOut(out);
+    netChanged();
+  } else if (net?.role === 'guest') {
+    // The move shows once the host has taken it, a moment later.
+    view.pending = -1;
+    net.client.move(p);
+    refresh();
+  }
+}
+
+function netStop(): void {
+  if (net?.role === 'host') {
+    const out = net.session.hostStop();
+    if (out) hostOut(out);
+    netChanged();
+  } else if (net?.role === 'guest') {
+    net.client.stopGame();
+  }
+}
+
+function netNewRound(): void {
+  if (net?.role !== 'host') return;
+  hostOut(net.session.newRound(game.options));
+  netChanged();
+}
+
+/** Back to this device's own game after a game with another device. */
+function restoreOwnGame(): void {
+  net = null;
+  netShown = '';
+  netRound = 0;
+  cancelSearch();
+  thinking = false;
+  notice = '';
+  review = null;
+  view.pending = -1;
+  game = loadGame();
+  shownGame = game;
+}
+
+// ---- hosting
+
+const hostDlg = $<HTMLDialogElement>('hostsetup');
+const hostForm = hostDlg.querySelector('form')!;
+const codeDlg = $<HTMLDialogElement>('hostcode');
+
+function openHostSetup(): void {
+  const o = game.options;
+  const size = Object.entries(SIZES).find(([, s]) => s.width === o.width && s.height === o.height)?.[0] ?? 'medium';
+  radio(hostForm, 'hcolour', String(setup.human));
+  radio(hostForm, 'hsize', size);
+  radio(hostForm, 'hstart', o.start);
+  radio(hostForm, 'hagain', o.captureAgain ? 'yes' : 'no');
+  hostDlg.returnValue = '';
+  hostDlg.showModal();
+}
+
+hostDlg.addEventListener('close', () => {
+  if (hostDlg.returnValue !== 'start') return;
+  const form = new FormData(hostForm);
+  const size = SIZES[(form.get('hsize') as keyof typeof SIZES) ?? 'medium'] ?? SIZES.medium;
+  const options: Options = { ...size, captureAgain: form.get('hagain') === 'yes', start: form.get('hstart') === 'cross' ? 'cross' : 'empty' };
+  void hostGame(options, form.get('hcolour') === '2' ? 2 : 1);
+});
+
+async function hostGame(options: Options, colour: Player): Promise<void> {
+  const session = new HostSession(randomCode(8), options, colour);
+  let started: Awaited<ReturnType<typeof startHosting>>;
+  try {
+    started = await startHosting({
+      open: (id) => hostOut(session.onOpen(id)),
+      text: (id, text) => {
+        const before = session.guestConn;
+        hostOut(session.onText(id, text));
+        if (net?.role !== 'host' || net.session !== session) return;
+        if (session.guestConn && session.guestConn !== before) guestArrived();
+        netChanged();
+      },
+      close: (id) => {
+        hostOut(session.onClose(id));
+        if (net?.role === 'host' && net.session === session) refresh();
+      },
+    });
+  } catch {
+    await confirmDialog(t('hostFailed'), true);
+    return;
+  }
+  cancelSearch();
+  thinking = false;
+  notice = '';
+  const timer = setInterval(() => {
+    const before = session.guestConn;
+    hostOut(session.tick());
+    if (before !== session.guestConn) refresh();
+  }, 1000);
+  net = { role: 'host', session, port: started.port, addresses: started.addresses, ip: started.addresses[0]?.ip ?? '', stop: started.stop, timer };
+  netShown = '';
+  netRound = 0;
+  netChanged();
+  show('play');
+  showHostCode();
+}
+
+function guestArrived(): void {
+  if (codeDlg.open) codeDlg.close();
+  notice = t('netJoined');
+}
+
+function netLabel(a: Address): string {
+  if (/^wlan/.test(a.name)) return t('netWifi');
+  if (/^(ap|swlan|softap)/.test(a.name)) return t('netHotspot');
+  return a.name;
+}
+
+function showHostCode(): void {
+  if (net?.role !== 'host') return;
+  const h = net;
+  const box = $('qr-box');
+  const has = h.addresses.some((a) => a.ip === h.ip);
+  if (!has) h.ip = h.addresses[0]?.ip ?? '';
+  box.replaceChildren();
+  $('qr-none').hidden = h.ip !== '';
+  box.hidden = $('qr-url').hidden = h.ip === '';
+  if (h.ip) {
+    const url = joinUrl(h.ip, h.port, h.session.key);
+    box.append(qrSvg(url));
+    $('qr-url').textContent = url;
+  }
+  const nets = $('qr-nets');
+  nets.replaceChildren();
+  if (h.addresses.length > 1) {
+    for (const a of h.addresses) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `${netLabel(a)} · ${a.ip}`;
+      b.setAttribute('aria-pressed', String(a.ip === h.ip));
+      b.addEventListener('click', () => {
+        h.ip = a.ip;
+        showHostCode();
+      });
+      nets.append(b);
+    }
+  }
+  if (!codeDlg.open) codeDlg.showModal();
+}
+
+$('qr-again').addEventListener('click', async () => {
+  if (net?.role !== 'host') return;
+  const h = net;
+  try {
+    h.addresses = await listAddresses();
+  } catch {
+    // Keep the addresses known.
+  }
+  showHostCode();
+});
+$('btn-invite').addEventListener('click', showHostCode);
+$('home-host').addEventListener('click', openHostSetup);
+
+async function endHosting(): Promise<void> {
+  if (net?.role !== 'host') return;
+  const h = net;
+  clearInterval(h.timer);
+  hostOut(h.session.end());
+  restoreOwnGame();
+  // A moment for the goodbye to go out before the server closes.
+  await new Promise((r) => setTimeout(r, 300));
+  await h.stop().catch(() => {});
+}
+
+// ---- joining
+
+const TOKEN_STORE = 'faritany.join';
+
+/** This device's identity in the game `key`, kept so that a reload or the app keeps the seat. */
+function joinToken(key: string, given: string | null): string {
+  let token = given;
+  if (!token) {
+    try {
+      const kept = JSON.parse(localStorage.getItem(TOKEN_STORE)!) as { key: string; token: string };
+      if (kept?.key === key && typeof kept.token === 'string') token = kept.token;
+    } catch {
+      // A new one.
+    }
+  }
+  token ??= randomCode(12);
+  try {
+    localStorage.setItem(TOKEN_STORE, JSON.stringify({ key, token }));
+  } catch {
+    // Kept for this page only.
+  }
+  return token;
+}
+
+/** The page that stands in for the board while joining, or after a game that ended. */
+function showJoin(text: string, opts: { app?: boolean; browser?: boolean; help?: boolean } = {}): void {
+  $('join-status').textContent = text;
+  $('join-help').hidden = !opts.help;
+  $('join-app').hidden = !opts.app;
+  $('join-browser').hidden = !opts.browser;
+  if (screen !== 'joinpage') show('joinpage');
+}
+
+function joinGame(j: Join, inApp: boolean): void {
+  if (net?.role === 'guest') {
+    if (net.join.key === j.key && net.join.host === j.host && net.inApp === inApp) return;
+    net.client.stop();
+    restoreOwnGame();
+  }
+  const token = joinToken(j.key, j.token);
+  const join: Join = { ...j, token };
+  const connect = () => (inApp ? pluginTransport(socketUrl(join)) : socketTransport(socketUrl(join)));
+  const client = new GuestClient(connect, join.key, token, guestChanged);
+  net = { role: 'guest', client, join, inApp };
+  netShown = '';
+  netRound = 0;
+  appbarClosed = false;
+  showJoin(t('netConnecting'), { help: true, app: !inApp && isAndroidBrowser() });
+  client.start();
+}
+
+function guestChanged(c: GuestClient): void {
+  if (net?.role !== 'guest' || net.client !== c) return;
+  switch (c.status) {
+    case 'playing':
+      netChanged();
+      if (screen !== 'play') show('play');
+      return;
+    case 'connecting':
+      return;
+    case 'lost':
+      if (screen === 'play') refresh();
+      else showJoin(t('netLost'), { help: true, app: !net.inApp && isAndroidBrowser() });
+      return;
+    default: {
+      const why = c.status === 'replaced' ? t('netReplaced')
+        : c.status === 'ended' ? t('netEnded')
+        : c.rejected === 'key' ? t('netRejectKey')
+        : c.rejected === 'full' ? t('netRejectFull')
+        : c.rejected === 'version' ? t(c.hostVersion > PROTOCOL ? 'netUpdateHere' : 'netUpdateHost')
+        : t('netRejectBad');
+      const inApp = net.inApp;
+      restoreOwnGame();
+      if (!inApp) forgetJoinPage();
+      showJoin(why);
+    }
+  }
+}
+
+/** The page's address without the join code, so that a reload does not join again. */
+function forgetJoinPage(): void {
+  if (location.search) history.replaceState(null, '', location.pathname);
+}
+
+async function leaveNet(): Promise<void> {
+  if (net?.role === 'host') {
+    if (!(await confirmDialog(t('confirmEndHost')))) return;
+    await endHosting();
+  } else if (net?.role === 'guest') {
+    if (!(await confirmDialog(t('confirmLeaveGuest')))) return;
+    const inApp = net.inApp;
+    net.client.stop();
+    restoreOwnGame();
+    if (!inApp) forgetJoinPage();
+  }
+  show('home');
+}
+
+function openInApp(): void {
+  if (net?.role !== 'guest' || net.inApp) return;
+  location.href = intentUrl(net.join, net.client.token);
+}
+
+$('join-app').addEventListener('click', openInApp);
+$('app-open').addEventListener('click', openInApp);
+$('app-later').addEventListener('click', () => {
+  appbarClosed = true;
+  refresh();
+});
+$('join-browser').addEventListener('click', () => {
+  if (pendingPageJoin) joinGame(pendingPageJoin, false);
+});
+$('join-home').addEventListener('click', () => {
+  if (net) return void leaveNet();
+  forgetJoinPage();
+  show('home');
+});
+
+/** A join code that this page was opened with, waiting while the app may be opening it. */
+let pendingPageJoin: Join | null = null;
+
+/**
+ * The page the QR code opens in a browser. On Android, first offer the game to the app:
+ * Chrome opens it there when the app is installed, and comes back to this page (with
+ * web=1) when it is not. If the page is hidden soon after, the app took the game.
+ */
+async function startPageJoin(j: Join): Promise<void> {
+  const join: Join = { ...j, token: joinToken(j.key, j.token) };
+  pendingPageJoin = join;
+  const tried = sessionStorage.getItem('faritany.triedApp') === j.key;
+  if (isAndroidBrowser() && !j.web && !tried) {
+    sessionStorage.setItem('faritany.triedApp', j.key);
+    showJoin(t('netOpening'), { browser: true });
+    location.href = intentUrl(join, join.token!);
+    await new Promise((r) => setTimeout(r, 2500));
+    if (net) return; // the player chose meanwhile
+    if (document.hidden) return showJoin(t('netOpenedApp'), { browser: true, app: true });
+  }
+  if (!net) joinGame(join, false);
+}
+
+/** A join link that opened the app (from the page above). */
+async function appJoin(url: string): Promise<void> {
+  const j = parseJoin(url);
+  if (!j) return;
+  if (net?.role === 'host') {
+    if (!(await confirmDialog(t('confirmJoinWhileHosting')))) return;
+    await endHosting();
+  }
+  for (const dlg of document.querySelectorAll('dialog[open]')) (dlg as HTMLDialogElement).close();
+  joinGame(j, true);
+}
 
 // ---------------------------------------------------------------- start
 
 applyTheme(prefs);
 view.readInk();
 translateAll();
+// Android shows the bars again after the app was away; a browser leaves full screen on its own.
+applyDevice();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Capacitor.isNativePlatform()) applyDevice();
+});
 new ResizeObserver(() => {
   if (screen === 'play') view.resized();
 }).observe(canvas);
 show('home');
 if (nativeRelease) {
-  // The installed APK updates by downloading the next APK from GitHub Releases.
+  // This build started: the updater keeps it and deletes older downloaded files.
+  void Updater.ready().catch(() => {});
+  // Checks GitHub Releases for a newer version; the updater then says what it takes.
   const check = async () => {
-    if (document.visibilityState !== 'visible') return;
-    apkOffer = await checkForRelease();
+    if (document.visibilityState !== 'visible' || updating) return;
+    const offer = await checkForRelease();
+    if (offer && offer.version !== apkOffer?.version) {
+      apkPlan = await Updater.plan({ version: offer.version }).catch(() => null);
+    }
+    apkOffer = offer;
     showApkOffer();
   };
   document.addEventListener('visibilitychange', () => void check());
@@ -878,6 +1591,11 @@ if (nativeRelease) {
     $('updatebar').hidden = false;
   });
 }
+// Two devices: a join code in this page's address (opened from the QR code), or a join
+// link that opened the app.
+const pageJoin = Capacitor.isNativePlatform() ? null : parseJoin(location.href);
+if (pageJoin) void startPageJoin(pageJoin);
+void watchJoinLinks((url) => void appJoin(url));
 // The engine and its worker, fetched once so that they work offline.
 if ('requestIdleCallback' in window) requestIdleCallback(() => warmUp());
 else setTimeout(warmUp, 2000);

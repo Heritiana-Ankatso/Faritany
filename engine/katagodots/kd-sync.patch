@@ -1,0 +1,55 @@
+diff --git a/cpp/neuralnet/nneval.cpp b/cpp/neuralnet/nneval.cpp
+index 1b90f57..b0fad17 100644
+--- a/cpp/neuralnet/nneval.cpp
++++ b/cpp/neuralnet/nneval.cpp
+@@ -1156,6 +1156,25 @@ void NNEvaluator::evaluate(
+   buf.symmetry = nnInputParams.symmetry;
+   buf.policyOptimism = nnInputParams.policyOptimism;
+ 
++#ifdef KD_SYNC
++  // Faritany: no server threads (WebAssembly without threads): run the net right here.
++  {
++    if(kdHandle == NULL) {
++      kdHandle = NeuralNet::createComputeHandle(computeContext, loadedModel, logger, 1, requireExactNNLen, inputsUseNHWC, -1, 0);
++      kdInput = NeuralNet::createInputBuffers(loadedModel, 1, nnXLen, nnYLen);
++    }
++    NNOutput* out = new NNOutput();
++    out->nnXLen = nnXLen;
++    out->nnYLen = nnYLen;
++    out->whiteOwnerMap = includeOwnerMap ? new float[nnXLen*nnYLen] : NULL;
++    if(buf.symmetry == NNInputs::SYMMETRY_NOTSPECIFIED) buf.symmetry = 0;
++    NNResultBuf* bufs[1] = {&buf};
++    std::vector<NNOutput*> outs = {out};
++    NeuralNet::getOutput(kdHandle, kdInput, 1, bufs, outs, dotsGame);
++    buf.result = std::shared_ptr<NNOutput>(out);
++    buf.hasResult = true;
++  }
++#else
+   unique_lock<std::mutex> lock(bufferMutex);
+   numOngoingEvals += 1;
+   lock.unlock();
+@@ -1167,6 +1186,7 @@ void NNEvaluator::evaluate(
+   while(!buf.hasResult)
+     buf.clientWaitingForResult.wait(resultLock);
+   resultLock.unlock();
++#endif
+ 
+   // Perform postprocessing on the result - turn the nn output into probabilities
+   // As a hack though, if the only thing we were missing was the ownermap, just grab the old policy and values
+diff --git a/cpp/neuralnet/nneval.h b/cpp/neuralnet/nneval.h
+index c64355b..881c30f 100644
+--- a/cpp/neuralnet/nneval.h
++++ b/cpp/neuralnet/nneval.h
+@@ -96,6 +96,12 @@ struct NNServerBuf {
+ };
+ 
+ class NNEvaluator {
++#ifdef KD_SYNC
++ public:
++  ComputeHandle* kdHandle = NULL;
++  InputBuffers* kdInput = NULL;
++#endif
++
+  public:
+   NNEvaluator(
+     const std::string& modelName,

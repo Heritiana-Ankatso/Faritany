@@ -13,7 +13,12 @@ interface Ink {
 export interface Marks {
   lastMove: boolean;
   coords: boolean;
+  /** Numbers on the dots: none (the default), the last ten moves, or all. */
+  numbers?: 'off' | 'recent' | 'all';
 }
+
+/** How many of the newest moves 'recent' numbers. */
+const RECENT = 10;
 
 export class View {
   /** CSS pixels between two neighbouring points. */
@@ -30,6 +35,14 @@ export class View {
   /** Points circled in the colour of the player to move (diagrams). */
   rings: number[] = [];
   marks: Marks = { lastMove: true, coords: false };
+  /** May the board be turned a quarter, when that shows it larger? (Set before fit.) */
+  autoTurn = false;
+  /**
+   * The board is shown turned a quarter anticlockwise: board column c, row r is drawn
+   * at screen column r, screen row (columns - 1 - c). Records and coordinates keep
+   * the board's own numbers.
+   */
+  private turned = false;
   private ink!: Ink;
   /** Animation of the newest dot and the captures it made. */
   private popAt = 0;
@@ -52,14 +65,23 @@ export class View {
     };
   }
 
-  private get cols() { return this.game().options.width; }
-  private get rows() { return this.game().options.height; }
-  /** Room for coordinates around the page, in steps. */
-  private get pad() { return this.marks.coords ? 1.6 : 1; }
+  private get width() { return this.game().options.width; }
+  private get height() { return this.game().options.height; }
+  /** Points across and down the screen. */
+  private get cols() { return this.turned ? this.height : this.width; }
+  private get rows() { return this.turned ? this.width : this.height; }
+  /** Room around the page, in steps: enough for a finger at the edge, more for coordinates. */
+  private get pad() { return this.marks.coords ? 1.6 : 0.75; }
 
-  private fitStep(): number {
+  private fitStep(turned = this.turned): number {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    return Math.min(w / (this.cols - 1 + 2 * this.pad), h / (this.rows - 1 + 2 * this.pad), MAX_STEP);
+    const [c, r] = turned ? [this.height, this.width] : [this.width, this.height];
+    return Math.min(w / (c - 1 + 2 * this.pad), h / (r - 1 + 2 * this.pad), MAX_STEP);
+  }
+
+  /** Whether the board is shown turned a quarter (see `turned`). */
+  get isTurned(): boolean {
+    return this.turned;
   }
 
   /** True when the whole page is on screen. */
@@ -68,6 +90,9 @@ export class View {
   }
 
   fit(): void {
+    // Turned when that shows the page clearly larger, so that it does not flip back and forth.
+    const upright = this.fitStep(false);
+    this.turned = this.autoTurn && this.width !== this.height && this.fitStep(true) > upright * 1.08;
     this.step = this.fitStep();
     this.ox = (this.canvas.clientWidth - (this.cols - 1) * this.step) / 2;
     this.oy = (this.canvas.clientHeight - (this.rows - 1) * this.step) / 2;
@@ -128,14 +153,23 @@ export class View {
 
   /** The board point under a screen position, or -1. */
   pointAt(x: number, y: number): number {
-    const c = Math.round((x - this.ox) / this.step);
-    const r = Math.round((y - this.oy) / this.step);
-    return c >= 0 && c < this.cols && r >= 0 && r < this.rows ? r * this.cols + c : -1;
+    const sc = Math.round((x - this.ox) / this.step);
+    const sr = Math.round((y - this.oy) / this.step);
+    if (sc < 0 || sc >= this.cols || sr < 0 || sr >= this.rows) return -1;
+    const [c, r] = this.turned ? [this.width - 1 - sr, sc] : [sc, sr];
+    return r * this.width + c;
+  }
+
+  /** Screen column and row of board point `i`. */
+  private grid(i: number): [number, number] {
+    const c = i % this.width;
+    const r = (i - c) / this.width;
+    return this.turned ? [r, this.width - 1 - c] : [c, r];
   }
 
   private xy(i: number): [number, number] {
-    const c = i % this.cols;
-    return [this.ox + c * this.step, this.oy + ((i - c) / this.cols) * this.step];
+    const [sc, sr] = this.grid(i);
+    return [this.ox + sc * this.step, this.oy + sr * this.step];
   }
 
   /** Animate the newest dot (and its captures, if any). */
@@ -226,6 +260,8 @@ export class View {
       ctx.fill();
     });
 
+    if (this.marks.numbers && this.marks.numbers !== 'off') this.drawNumbers(ctx, g, radius);
+
     if (last !== undefined && this.marks.lastMove) {
       dot(last, radius + Math.max(2, s * 0.12));
       ctx.lineWidth = Math.max(1.5, s * 0.07);
@@ -268,7 +304,33 @@ export class View {
     }
   }
 
-  /** Column numbers along the top and row numbers down the left, every fifth when crowded. */
+  /**
+   * The move number in each dot still on the board, in the dot's own colour turned
+   * to paper: every move, or the last ten. Left out where the dots are too small to read.
+   */
+  private drawNumbers(ctx: CanvasRenderingContext2D, g: Game, radius: number): void {
+    if (radius < 5) return;
+    const from = this.marks.numbers === 'recent' ? Math.max(0, g.moves.length - RECENT) : 0;
+    ctx.fillStyle = this.ink.paper;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let k = from; k < g.moves.length; k++) {
+      const i = g.moves[k];
+      if (!g.dots[i]) continue;
+      const label = String(k + 1);
+      // Three digits need a smaller size to stay inside the dot.
+      const size = Math.min(radius * (label.length > 2 ? 0.95 : 1.25), 16);
+      ctx.font = `600 ${size}px system-ui, sans-serif`;
+      const [x, y] = this.xy(i);
+      ctx.fillText(label, x, y + size * 0.05);
+    }
+  }
+
+  /**
+   * Board column numbers and row numbers along the top and left of the screen, every
+   * fifth when crowded. On a turned board the rows run along the top and the columns
+   * up the left side, keeping the board's own numbers.
+   */
   private drawCoords(ctx: CanvasRenderingContext2D): void {
     const s = this.step;
     const every = s >= 22 ? 1 : s >= 12 ? 5 : 10;
@@ -276,15 +338,54 @@ export class View {
     ctx.font = `${Math.max(9, Math.min(13, s * 0.45))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (let c = 0; c < this.cols; c++) {
-      if ((c + 1) % every && c) continue;
-      ctx.fillText(String(c + 1), this.ox + c * s, this.oy - s * 0.95);
+    // The board's number shown at screen column sc / screen row sr.
+    const top = (sc: number) => sc + 1;
+    const left = (sr: number) => (this.turned ? this.width - sr : sr + 1);
+    for (let sc = 0; sc < this.cols; sc++) {
+      const n = top(sc);
+      if (n % every && n !== 1) continue;
+      ctx.fillText(String(n), this.ox + sc * s, this.oy - s * 0.95);
     }
     ctx.textAlign = 'right';
-    for (let r = 0; r < this.rows; r++) {
-      if ((r + 1) % every && r) continue;
-      ctx.fillText(String(r + 1), this.ox - s * 0.75, this.oy + r * s);
+    for (let sr = 0; sr < this.rows; sr++) {
+      const n = left(sr);
+      if (n % every && n !== 1) continue;
+      ctx.fillText(String(n), this.ox - s * 0.75, this.oy + sr * s);
     }
+  }
+
+  /**
+   * Pencil shading over a captured area, like the logo: strokes rising gently to
+   * the right, about four to a square. Left out when the squares are too small.
+   */
+  private hatch(ctx: CanvasRenderingContext2D, area: Path2D, points: number[], owner: number): void {
+    const s = this.step;
+    if (s < 10) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const i of points) {
+      const [x, y] = this.xy(i);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    // The wall is one square outside the inside points.
+    x0 -= s; y0 -= s; x1 += s; y1 += s;
+    const slope = 0.45;
+    const gap = s * 0.25 * Math.hypot(slope, 1);
+    ctx.save();
+    ctx.clip(area);
+    ctx.strokeStyle = this.ink.ink[owner];
+    ctx.globalAlpha *= 0.4;
+    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    // Lines y = c - slope * x, c running over the box, aligned to the board so they don't shift on scroll.
+    const c0 = slope * x0 + y0, c1 = slope * x1 + y1;
+    const base = slope * this.ox + this.oy;
+    for (let c = base + Math.ceil((c0 - base) / gap) * gap; c <= c1; c += gap) {
+      ctx.moveTo(x0, c - slope * x0);
+      ctx.lineTo(x1, c - slope * x1);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   /**
@@ -292,7 +393,7 @@ export class View {
    * spanned by its inside and wall corners. The outline of the union is the wall.
    */
   private drawCapture(ctx: CanvasRenderingContext2D, points: number[], owner: number): void {
-    const W = this.cols;
+    const W = this.width;
     const inside = new Set(points);
     const wall = new Set<number>();
     for (const i of points) {
@@ -319,6 +420,7 @@ export class View {
     }
     ctx.fillStyle = this.ink.wash[owner];
     ctx.fill(area);
+    this.hatch(ctx, area, points, owner);
 
     ctx.strokeStyle = this.ink.ink[owner];
     ctx.lineWidth = Math.max(1.5, this.step * 0.1);

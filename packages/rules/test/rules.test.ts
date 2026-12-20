@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Game, newGame, play, requestStop, replay, score, isFree, winner, Player } from '../src';
+import { Game, newGame, play, requestStop, replay, resign, score, isFree, winner, Player } from '../src';
 
 /**
  * Build a game from a picture: '.' empty, 'x' player 1, 'o' player 2.
@@ -157,6 +157,17 @@ describe('turns and end of game', () => {
     expect(g.over).toBe(true);
     expect(winner(g)).toBe(0);
     expect(() => play(g, 1)).toThrow();
+  });
+
+  it('ends when a player resigns, the other winning whatever the score', () => {
+    const g = resign(play(newGame(), 0), 2);
+    expect(g.over).toBe(true);
+    expect(g.resigned).toBe(2);
+    expect(winner(g)).toBe(1);
+    expect(() => play(g, 1)).toThrow();
+    // Once over, nothing more happens.
+    expect(resign(g, 1)).toBe(g);
+    expect(requestStop(g, 1)).toBe(g);
   });
 
   it('ends when no free point is left', () => {

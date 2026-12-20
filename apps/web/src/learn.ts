@@ -106,6 +106,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         text: [
           'A loop around only empty points or friendly dots captures nothing and stays open: a trap.',
           'If the opponent later plays inside, that dot is captured, unless the same move captures a wall dot of the trap.',
+          'A loop that lies outside a captured area stays a trap even if it shares a wall dot, or a stretch of wall, with that area: the capture does not spread to it.',
         ],
         diagrams: [
           { d: TRAP, caption: 'A Blue loop around an empty point.' },
@@ -122,6 +123,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         title: 'End and score',
         text: [
           'The game ends when no free point is left, or when both players agree to stop: one presses Stop, then the other presses Stop to agree. Players keep filling even when only points inside traps are left.',
+          'A player may also resign at any time (Stop, then Resign): the game ends and the other player wins.',
           'The player holding more enemy dots wins; equal numbers are a draw.',
           'Boards: small 13 × 13, medium 20 × 24 (the usual one), exercise-book page 32 × 39 points.',
         ],
@@ -209,6 +211,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         text: [
           'Une boucle qui n’entoure que des points vides ou des points amis ne capture rien et reste ouverte : c’est un piège.',
           'Si l’adversaire joue ensuite à l’intérieur, ce point est capturé, sauf si le même coup capture un point du mur du piège.',
+          'Une boucle située hors d’une zone capturée reste un piège même si elle partage un point du mur, ou un tronçon de mur, avec cette zone : la capture ne s’étend pas à elle.',
         ],
         diagrams: [
           { d: TRAP, caption: 'Une boucle bleue autour d’un point vide.' },
@@ -225,6 +228,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         title: 'Fin et score',
         text: [
           'La partie se termine quand il ne reste plus de point libre, ou quand les deux joueurs sont d’accord pour arrêter : l’un appuie sur Arrêter, puis l’autre appuie sur Arrêter pour accepter. On continue à remplir même quand il ne reste que des points dans des pièges.',
+          'Un joueur peut aussi abandonner à tout moment (Arrêter, puis Abandonner) : la partie se termine et l’autre joueur gagne.',
           'Le joueur qui tient le plus de points adverses gagne ; à égalité, c’est match nul.',
           'Plateaux : petit 13 × 13, moyen 20 × 24 (le plus courant), page de cahier 32 × 39 points.',
         ],

@@ -25,6 +25,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Add the KataGoDots net (MIT licence, see engine/katagodots/README.md)
+        run: |
+          mkdir -p apps/web/dist/katagodots
+          curl -fL --retry 3 -o apps/web/dist/katagodots/net.dat \
+            https://github.com/KvanTTT/KataGoDots/releases/download/model-v1.0.0/katadots_b15-s43380960-d6364564.bin.gz
+          echo "29b0b217f5bc16a823bade6691de62f76dd19363d5a718a1d0d449813992b179  apps/web/dist/katagodots/net.dat" | sha256sum -c -
+          cp engine/katagodots/LICENSE-KataGo apps/web/dist/katagodots/LICENSE
       - uses: actions/upload-pages-artifact@v4
         with:
           path: apps/web/dist
