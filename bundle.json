@@ -1,0 +1,68 @@
+{
+ "format": 1,
+ "version": "",
+ "build": "local-2026-12-20T11:59",
+ "native": 3,
+ "files": [
+  {
+   "path": "assets/engine-worker-BgMVV8vm.js",
+   "sha256": "70b08a7a8d956a890fc00df30f4360abe71950237ed7bb93ebae99d440451597",
+   "size": 1755
+  },
+  {
+   "path": "assets/faritany_engine-9f6ZbBK6.wasm",
+   "sha256": "70cb1ab5976a9171a8d6de8a4ade10b6c62485641580acf3dfd1618ce570fedd",
+   "size": 184838
+  },
+  {
+   "path": "assets/index-Bu18RLHd.css",
+   "sha256": "3d91cfa64e6c54bd3e29b0f4587af647745e9d1f53a26b15df70152b61076621",
+   "size": 19080
+  },
+  {
+   "path": "assets/index-CaUS3aNI.js",
+   "sha256": "eaa9880677098a91d80400a8126c0f6b814694d5625bf5cea9b26a5ad8cbf253",
+   "size": 122027
+  },
+  {
+   "path": "assets/katagodots-qKgA3x2d.wasm",
+   "sha256": "d6c94645494d4ed7a416cada64441d862bb7afb09b7db1fe384712faf5793033",
+   "size": 778335
+  },
+  {
+   "path": "assets/kd-worker-CUuSihM4.js",
+   "sha256": "6588d97d1ec4aae9b7eefc6d1ae2b4fb7c815533bd3aa790bc7c2f9b3650ee9d",
+   "size": 43191
+  },
+  {
+   "path": "assets/patrick-hand-latin-B7HHA2Vw.woff2",
+   "sha256": "ac5bc9033b2572bf84d39f7150c1634e37ed16e8dbee632d6d0bceac0bbf0199",
+   "size": 23944
+  },
+  {
+   "path": "icon.svg",
+   "sha256": "43ee9bb3e0ae97729b9ee59ab65b6bfd8844df8366299396beec53a3ccffa977",
+   "size": 1004
+  },
+  {
+   "path": "index.html",
+   "sha256": "7775856449e6c2f9f1abf1c65dcd8d8b82d9361b6d6cec10f0b3516abd652a94",
+   "size": 25928
+  },
+  {
+   "path": "manifest.webmanifest",
+   "sha256": "ba365398f962590072b116924a68914b8e5e1e5a284aed8fd45d7581bfde8bbe",
+   "size": 257
+  },
+  {
+   "path": "sw.js",
+   "sha256": "3d9f71b9c55d6286e1a77a660620b686208282a6a5800b73381a1467f8c12326",
+   "size": 994
+  },
+  {
+   "path": "version.json",
+   "sha256": "f9abbd602f1db0f7a8ba722cfae8ad6459ace8f5e8c22ad210a38a1469205c5a",
+   "size": 34
+  }
+ ]
+}
