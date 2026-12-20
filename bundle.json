@@ -1,7 +1,7 @@
 {
  "format": 1,
  "version": "",
- "build": "local-2026-12-20T12:06",
+ "build": "local-2026-12-20T12:07",
  "native": 4,
  "files": [
   {
@@ -15,14 +15,14 @@
    "size": 184838
   },
   {
-   "path": "assets/index-CPYGErz1.js",
-   "sha256": "b485ac29f87ba6bc3642d3e3891970aebf5955ad37ce02937a93dd6a1bfaea32",
+   "path": "assets/index-BM-oMkRu.js",
+   "sha256": "01260b3118bc7c70505445373d8aad5bc46faf8e7caa2098166b3e45f7018030",
    "size": 123544
   },
   {
-   "path": "assets/index-DLEqqBuT.css",
-   "sha256": "3255e4a98c00032903e97f61e46c6fd1ffda182930d8c74239a9d40ab66107c3",
-   "size": 21957
+   "path": "assets/index-Bom63P9V.css",
+   "sha256": "f6159fea0e4baefe0357a9444e99ff6fe7abf9b2563a1702a4fbbb0ec7bb9312",
+   "size": 22337
   },
   {
    "path": "assets/katagodots-qKgA3x2d.wasm",
@@ -46,7 +46,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "d2fa6dcc200e726570daef4c8c89e24705d6f40a79b882ecea9af572fd55eb0e",
+   "sha256": "dfe5723f01b1c1825ec3e38ade3e9983cf97955560487171850b251c868d086e",
    "size": 28504
   },
   {
@@ -61,7 +61,7 @@
   },
   {
    "path": "version.json",
-   "sha256": "2937227915c1471d42abc22929ee94fde29f3c5e077371dd8e52635dca2765e0",
+   "sha256": "d3a6ad79d485bf6f777666032154168309e3254de4d01282718db489c2811822",
    "size": 34
   }
  ]
