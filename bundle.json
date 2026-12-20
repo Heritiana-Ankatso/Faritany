@@ -1,8 +1,8 @@
 {
  "format": 1,
  "version": "",
- "build": "local-2026-12-20T11:59",
- "native": 3,
+ "build": "local-2026-12-20T12:06",
+ "native": 4,
  "files": [
   {
    "path": "assets/engine-worker-BgMVV8vm.js",
@@ -15,14 +15,14 @@
    "size": 184838
   },
   {
-   "path": "assets/index-Bu18RLHd.css",
-   "sha256": "3d91cfa64e6c54bd3e29b0f4587af647745e9d1f53a26b15df70152b61076621",
-   "size": 19080
+   "path": "assets/index-CPYGErz1.js",
+   "sha256": "b485ac29f87ba6bc3642d3e3891970aebf5955ad37ce02937a93dd6a1bfaea32",
+   "size": 123544
   },
   {
-   "path": "assets/index-CaUS3aNI.js",
-   "sha256": "eaa9880677098a91d80400a8126c0f6b814694d5625bf5cea9b26a5ad8cbf253",
-   "size": 122027
+   "path": "assets/index-DLEqqBuT.css",
+   "sha256": "3255e4a98c00032903e97f61e46c6fd1ffda182930d8c74239a9d40ab66107c3",
+   "size": 21957
   },
   {
    "path": "assets/katagodots-qKgA3x2d.wasm",
@@ -46,8 +46,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "7775856449e6c2f9f1abf1c65dcd8d8b82d9361b6d6cec10f0b3516abd652a94",
-   "size": 25928
+   "sha256": "d2fa6dcc200e726570daef4c8c89e24705d6f40a79b882ecea9af572fd55eb0e",
+   "size": 28504
   },
   {
    "path": "manifest.webmanifest",
@@ -61,7 +61,7 @@
   },
   {
    "path": "version.json",
-   "sha256": "f9abbd602f1db0f7a8ba722cfae8ad6459ace8f5e8c22ad210a38a1469205c5a",
+   "sha256": "2937227915c1471d42abc22929ee94fde29f3c5e077371dd8e52635dca2765e0",
    "size": 34
   }
  ]
