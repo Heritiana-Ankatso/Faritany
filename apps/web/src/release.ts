@@ -1,11 +1,16 @@
-// Updates of the Android app. The installed APK cannot update itself from the web: it
-// asks GitHub for the latest release (at most every six hours) and, when that release
-// is newer than the running version, offers to download the new APK in the browser.
+// Updates of the Android app. The app asks GitHub for the latest release when it starts
+// or comes back to the screen (at most every quarter of an hour, and at once when the
+// player presses "Check for updates" in Settings). When that release is newer than the
+// running version, the in-app updater (native-update.ts) offers it.
 
 export const REPO = 'Heritiana-Ankatso/Faritany';
 export const APK_URL = `https://github.com/${REPO}/releases/latest/download/Faritany.apk`;
 export const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
-export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+/**
+ * Not more often than this, apart from "Check for updates". It used to be six hours,
+ * which hid a release published soon after the last check for the rest of the day.
+ */
+export const CHECK_EVERY_MS = 15 * 60 * 1000;
 const STORE = 'faritany.releaseCheck';
 
 /** The version compiled into this build (release workflow), else the package version. */
@@ -70,10 +75,30 @@ function save(store: Store, s: Stored): void {
   }
 }
 
-export type CheckDeps = { fetch?: typeof fetch; store?: Store; now?: number; current?: string };
+export type CheckDeps = { fetch?: typeof fetch; store?: Store; now?: number; current?: string; force?: boolean };
+
+/** What a check found: a newer release, none (this is the newest), or no answer from GitHub. */
+export type CheckResult = { state: 'newer'; release: Release } | { state: 'current' } | { state: 'failed' };
+
+/** Ask GitHub now, whatever the last check was (the "Check for updates" button). */
+export async function checkNow(deps: CheckDeps = {}): Promise<CheckResult> {
+  const get = deps.fetch ?? fetch;
+  const store = deps.store ?? localStorage;
+  const now = deps.now ?? Date.now();
+  const current = deps.current ?? APP_VERSION;
+  try {
+    const res = await get(LATEST_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (!res.ok) return { state: 'failed' };
+    const latest = parseRelease(await res.json());
+    save(store, { at: now, latest });
+    return latest && (compareVersions(latest.version, current) ?? 0) > 0 ? { state: 'newer', release: latest } : { state: 'current' };
+  } catch {
+    return { state: 'failed' };
+  }
+}
 
 /**
- * The release to offer, or null. Asks GitHub at most once every six hours; in between,
+ * The release to offer, or null. Asks GitHub at most once every CHECK_EVERY_MS; in between,
  * the answer remembered from the last check is used. Network errors are silent and do
  * not count as a check.
  */
@@ -84,6 +109,10 @@ export async function checkForRelease(deps: CheckDeps = {}): Promise<Release | n
   const current = deps.current ?? APP_VERSION;
   const newer = (r: Release | null) => (r && (compareVersions(r.version, current) ?? 0) > 0 ? r : null);
 
+  if (deps.force) {
+    const r = await checkNow(deps);
+    return r.state === 'newer' ? r.release : null;
+  }
   const last = load(store);
   if (last && now - last.at >= 0 && now - last.at < CHECK_EVERY_MS) return newer(last.latest);
   try {

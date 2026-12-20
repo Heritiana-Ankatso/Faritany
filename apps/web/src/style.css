@@ -525,3 +525,7 @@ dialog.drawer[open] { animation: slide-in 0.22s ease-out; }
   .home-menu { gap: 8px; }
   .menu-item { min-height: 52px; }
 }
+
+/* Settings, Updates: the installed version, what the last check found, and its buttons. */
+.update-row { display: grid; gap: 10px; }
+.update-row .row-label small:empty { display: none; }

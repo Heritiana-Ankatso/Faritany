@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { APK_URL, CHECK_EVERY_MS, LATEST_API, checkForRelease, compareVersions, parseRelease, parseVersion } from '../src/release';
+import { APK_URL, CHECK_EVERY_MS, LATEST_API, checkForRelease, checkNow, compareVersions, parseRelease, parseVersion } from '../src/release';
 
 describe('versions', () => {
   it('parses tags with or without v', () => {
@@ -60,7 +60,7 @@ function memoryStore() {
 const answer = (body: unknown, ok = true) => Promise.resolve({ ok, json: () => Promise.resolve(body) } as Response);
 
 describe('checkForRelease', () => {
-  it('offers a newer release and asks GitHub at most every six hours', async () => {
+  it('offers a newer release and asks GitHub at most every quarter of an hour', async () => {
     const store = memoryStore();
     const fetch = vi.fn(() => answer(ghRelease('v0.3.0')));
     const deps = { fetch: fetch as unknown as typeof globalThis.fetch, store, current: '0.2.0' };
@@ -70,11 +70,11 @@ describe('checkForRelease', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect((fetch.mock.calls[0] as unknown[])[0]).toBe(LATEST_API);
 
-    // Within six hours: no request, the remembered answer is used.
+    // Within the quarter: no request, the remembered answer is used.
     expect((await checkForRelease({ ...deps, now: t0 + CHECK_EVERY_MS - 1 }))?.version).toBe('0.3.0');
     expect(fetch).toHaveBeenCalledTimes(1);
 
-    // After six hours: asks again.
+    // After it: asks again.
     await checkForRelease({ ...deps, now: t0 + CHECK_EVERY_MS });
     expect(fetch).toHaveBeenCalledTimes(2);
   });
@@ -108,5 +108,29 @@ describe('checkForRelease', () => {
     store.setItem('faritany.releaseCheck', '{not json');
     const fetch = vi.fn(() => answer(ghRelease('v9.0.0'))) as unknown as typeof globalThis.fetch;
     expect((await checkForRelease({ fetch, store, now: 5, current: '0.2.0' }))?.version).toBe('9.0.0');
+  });
+});
+
+describe('checkNow (the Check for updates button)', () => {
+  it('asks GitHub at once, even right after a check, and finds a release published since', async () => {
+    const store = memoryStore();
+    let tag = 'v0.5.0';
+    const fetch = vi.fn(() => answer(ghRelease(tag))) as unknown as typeof globalThis.fetch;
+    const deps = { fetch, store, current: '0.5.0' };
+    expect(await checkForRelease({ ...deps, now: 1 })).toBeNull();
+    tag = 'v0.5.1'; // published a minute later
+    expect(await checkForRelease({ ...deps, now: 60_000 })).toBeNull(); // the remembered answer
+    expect(await checkNow({ ...deps, now: 61_000 })).toEqual({ state: 'newer', release: expect.objectContaining({ version: '0.5.1' }) });
+    // The fresh answer is remembered for the automatic checks too.
+    expect((await checkForRelease({ ...deps, now: 62_000 }))?.version).toBe('0.5.1');
+  });
+
+  it('tells up to date from no answer', async () => {
+    const same = vi.fn(() => answer(ghRelease('v0.5.0'))) as unknown as typeof globalThis.fetch;
+    expect(await checkNow({ fetch: same, store: memoryStore(), now: 1, current: '0.5.0' })).toEqual({ state: 'current' });
+    const offline = vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))) as unknown as typeof globalThis.fetch;
+    expect(await checkNow({ fetch: offline, store: memoryStore(), now: 1, current: '0.5.0' })).toEqual({ state: 'failed' });
+    const limited = vi.fn(() => answer({ message: 'rate limit' }, false)) as unknown as typeof globalThis.fetch;
+    expect(await checkNow({ fetch: limited, store: memoryStore(), now: 1, current: '0.5.0' })).toEqual({ state: 'failed' });
   });
 });
