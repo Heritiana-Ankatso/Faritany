@@ -38,6 +38,8 @@ export interface Game {
   /** Players who have asked to stop since the last move. */
   stopRequests: Player[];
   over: boolean;
+  /** The player who resigned, when the game ended that way. */
+  resigned?: Player;
 }
 
 export const other = (p: Player): Player => (p === 1 ? 2 : 1);
@@ -81,6 +83,7 @@ export function score(g: Game, p: Player): number {
 }
 
 export function winner(g: Game): Player | 0 {
+  if (g.resigned) return other(g.resigned);
   const a = score(g, 1);
   const b = score(g, 2);
   return a === b ? 0 : a > b ? 1 : 2;
@@ -239,6 +242,12 @@ export function requestStop(game: Game, p: Player): Game {
   if (game.over || game.stopRequests.includes(p)) return game;
   const stopRequests = [...game.stopRequests, p];
   return { ...game, stopRequests, over: stopRequests.length === 2 };
+}
+
+/** `p` resigns: the game ends at once and the other player wins, whatever the score. */
+export function resign(game: Game, p: Player): Game {
+  if (game.over) return game;
+  return { ...game, stopRequests: [], over: true, resigned: p };
 }
 
 export function replay(options: Partial<Options>, moves: readonly number[]): Game {

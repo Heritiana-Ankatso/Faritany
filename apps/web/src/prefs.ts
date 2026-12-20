@@ -6,9 +6,19 @@ export interface Prefs {
   sound: boolean;
   /** Ask for a second tap before placing a dot: on small squares only, always, or never. */
   confirm: 'auto' | 'always' | 'never';
+  /** Numbers on the dots: none, the last ten moves, or every move. */
+  numbers: 'off' | 'recent' | 'all';
+  /** Turn the board a quarter when that shows it larger (a long page on a wide screen). */
+  turn: boolean;
+  /** Hide the phone's status and navigation bars (or the browser's, in a browser). */
+  fullscreen: boolean;
+  /** Keep the screen on while a game is shown. */
+  awake: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: 'system', coords: false, lastMove: true, sound: true, confirm: 'auto' };
+export const DEFAULT_PREFS: Prefs = {
+  theme: 'system', coords: false, lastMove: true, sound: true, confirm: 'auto', numbers: 'off', turn: true, fullscreen: false, awake: true,
+};
 
 const KEY = 'faritany.prefs';
 

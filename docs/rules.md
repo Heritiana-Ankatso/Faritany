@@ -20,6 +20,7 @@ Faritany ("territory") is played on squared paper by two players, Blue and Red.
    move that captures earns another move.
 6. **End.** The game ends when no free point is left, or when both players agree to stop.
    There is no automatic stop when only points inside traps are left: players keep filling.
+   A player may also resign at any time: the game ends and the other player wins.
 7. **Score.** The player holding more enemy dots wins; equal numbers are a draw.
 
 ## Captured dots stay captured

@@ -1,5 +1,5 @@
 import {
-  DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, score, winner,
+  DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, resign, score, winner,
 } from '@faritany/rules';
 import { captureMoves, nextCapture, previousCapture } from './capture-jump';
 import { type Choice, cancelSearch, chooseMove as chooseOwnMove, warmUp } from './engine-client';
@@ -10,7 +10,8 @@ import { renderLearn } from './learn';
 import { DEFAULT_LEVEL, LEVELS, LEVEL_KNOWS, LEVEL_PLAYOUTS } from './levels';
 import { type Prefs, applyTheme, loadPrefs, savePrefs } from './prefs';
 import { allGames, exportAll, keepGame, newGameId } from './history';
-import { RecordError, readRecord, writeRecord } from './record';
+import { type ReadOne, RecordError, localDate, readRecords, writeRecord } from './record';
+import { canFullscreen, canShare, keepAwake, saveText, setFullscreen, shareText } from './device';
 import { playSound } from './sound';
 import { Capacitor } from '@capacitor/core';
 import { BUILD, applyUpdate, watchForUpdates } from './update';
@@ -50,6 +51,10 @@ interface Saved {
   stops: [number, Player][];
   /** Identity of the game in the history; absent for a game loaded from a record. */
   id?: number | null;
+  /** The player who resigned, if the game ended that way. */
+  resigned?: Player;
+  /** The tags of a game loaded from a record. */
+  tags?: { [name: string]: string } | null;
 }
 
 const STORE = 'faritany.game';
@@ -67,6 +72,8 @@ let setup: Setup = loadSetup();
 let stops: [number, Player][] = [];
 /** Identity of the game in the history, or null when it is not to be kept there. */
 let gameId: number | null = null;
+/** The tags of a game loaded from a record (names, date…), written again when it is exported. */
+let loadedTags: { [name: string]: string } | null = null;
 let game: Game = loadGame();
 /** While looking back through the game: how many moves are shown. */
 let review: number | null = null;
@@ -85,6 +92,7 @@ let proposedAt = -100;
 /** A game with a second device, hosted here or joined; null for a game on this device alone. */
 let net: Net | null = null;
 const view = new View(canvas, () => shownGame);
+view.autoTurn = prefs.turn;
 
 /** The computer's move in `g`, from the engine chosen in the setup. */
 function chooseMove(g: Game, level: number): Promise<Choice | null> {
@@ -119,8 +127,10 @@ function loadGame(): Game {
     if (saved.setup) setup = { ...saved.setup, engine: saved.setup.engine ?? 'faritany', kdTime: saved.setup.kdTime ?? DEFAULT_KD_TIME };
     stops = saved.stops ?? [];
     gameId = saved.id === undefined ? newGameId() : saved.id;
+    loadedTags = saved.tags ?? null;
     let g = replay(saved.options, saved.moves);
     for (const [at, p] of stops) if (at === g.moves.length) g = requestStop(g, p);
+    if (saved.resigned) g = resign(g, saved.resigned);
     return saved.over && !g.over ? { ...g, over: true } : g;
   } catch {
     return newGame(DEFAULT_OPTIONS);
@@ -133,7 +143,7 @@ function save(): void {
     if (gameId !== null && game.moves.length > 0) keepGame(gameId, currentRecord(new Date(gameId)));
     return;
   }
-  const saved: Saved = { options: game.options, moves: game.moves, over: game.over, setup, stops, id: gameId };
+  const saved: Saved = { options: game.options, moves: game.moves, over: game.over, setup, stops, id: gameId, resigned: game.resigned, tags: loadedTags };
   if (gameId !== null && game.moves.length > 0) keepGame(gameId, currentRecord(new Date(gameId)));
   try {
     localStorage.setItem(STORE, JSON.stringify(saved));
@@ -155,8 +165,15 @@ const playerName = (p: Player) =>
 type Screen = 'home' | 'play' | 'learnpage' | 'joinpage';
 let screen: Screen = 'home';
 
+/** Full screen and keeping the screen on, as the settings say (the screen stays on during a game only). */
+function applyDevice(): void {
+  void setFullscreen(prefs.fullscreen);
+  void keepAwake(prefs.awake && screen === 'play');
+}
+
 function show(next: Screen): void {
   screen = next;
+  void keepAwake(prefs.awake && next === 'play');
   for (const id of ['home', 'play', 'learnpage', 'joinpage'] as const) $(id).hidden = id !== next;
   if (next === 'home') refreshHome();
   if (next === 'play') {
@@ -264,7 +281,8 @@ function refresh(): void {
   $('appbar').hidden = !(net?.role === 'guest' && !net.inApp && isAndroidBrowser() && !appbarClosed && net.client.status === 'playing');
   $<HTMLButtonElement>('btn-hint').disabled = !canHint();
   view.hint = hint && hint.game === game && review === null ? hint.move : -1;
-  view.marks = { lastMove: prefs.lastMove, coords: prefs.coords };
+  view.marks = { lastMove: prefs.lastMove, coords: prefs.coords, numbers: prefs.numbers };
+  view.autoTurn = prefs.turn;
   view.draw();
 }
 
@@ -525,6 +543,7 @@ function startGame(options: Options): void {
   proposedAt = -100;
   stops = [];
   gameId = newGameId();
+  loadedTags = null;
   update(newGame(options), { animate: false });
   show('play');
 }
@@ -631,16 +650,39 @@ $('rv-from').addEventListener('click', () => void playFromHere());
 $('btn-stop').addEventListener('click', () => {
   notice = '';
   if (net) return netStop();
+  const asked = game.stopRequests[0];
   if (vsComputer()) {
-    const asked = game.stopRequests[0];
     // The computer proposed: agreeing ends the game.
-    if (asked && isComputer(asked)) update(requestStop(game, setup.human));
-    else void askComputerToStop();
-    return;
+    if (asked && isComputer(asked)) return update(requestStop(game, setup.human));
+  } else if (asked) {
+    // On one device the two players take turns pressing the button: the second agrees.
+    return update(requestStop(game, (3 - asked) as Player));
   }
-  // On one device the two players take turns pressing the button.
-  const p = game.stopRequests.length ? (3 - game.stopRequests[0]) as Player : game.turn;
-  update(requestStop(game, p));
+  openEnd();
+});
+
+// Ending a game: ask to stop and count the dots, or resign.
+const endDlg = $<HTMLDialogElement>('enddlg');
+/** Who would ask to stop or resign: the human against the computer, else the player to move. */
+const ender = (): Player => (vsComputer() ? setup.human : game.turn);
+function openEnd(): void {
+  const p = ender();
+  const them = (3 - p) as Player;
+  $('end-text').textContent = vsComputer() ? t('endTextComputer') : t('endTextLocal', colourName(p), colourName(them));
+  $('end-stop').textContent = vsComputer() ? t('askComputerStop') : t('askStop');
+  endDlg.returnValue = '';
+  endDlg.showModal();
+}
+endDlg.addEventListener('close', () => {
+  if (game.over || net) return;
+  if (endDlg.returnValue === 'stop') {
+    if (vsComputer()) void askComputerToStop();
+    else update(requestStop(game, ender()));
+  } else if (endDlg.returnValue === 'resign') {
+    cancelSearch();
+    thinking = false;
+    update(resign(game, ender()));
+  }
 });
 $('btn-home').addEventListener('click', () => (net ? void leaveNet() : show('home')));
 
@@ -773,8 +815,10 @@ const settingsForm = settingsDlg.querySelector('form')!;
 function openSettings(): void {
   radio(settingsForm, 'theme', prefs.theme);
   radio(settingsForm, 'confirm', prefs.confirm);
+  radio(settingsForm, 'numbers', prefs.numbers);
   radio(settingsForm, 'lang', lang);
-  for (const k of ['coords', 'lastMove', 'sound'] as const) {
+  $('fullscreen-row').hidden = !canFullscreen();
+  for (const k of ['coords', 'lastMove', 'sound', 'turn', 'fullscreen', 'awake'] as const) {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
   $('version').textContent = versionText();
@@ -790,14 +834,23 @@ settingsForm.addEventListener('change', () => {
     coords: f.get('coords') === 'on',
     lastMove: f.get('lastMove') === 'on',
     sound: f.get('sound') === 'on',
+    numbers: (f.get('numbers') as Prefs['numbers']) ?? 'off',
+    turn: f.get('turn') === 'on',
+    fullscreen: f.get('fullscreen') === 'on',
+    awake: f.get('awake') === 'on',
   };
   savePrefs(prefs);
+  applyDevice();
+  view.autoTurn = prefs.turn;
   applyTheme(prefs);
   view.readInk();
   const next = f.get('lang') as Lang;
   if (next !== lang) setLang(next);
   translateAll();
-  if (screen === 'play') view.fit();
+  if (screen === 'play') {
+    refresh();
+    view.fit();
+  }
 });
 
 function translateAll(): void {
@@ -824,18 +877,51 @@ const recordDlg = $<HTMLDialogElement>('recorddlg');
 const recordText = $<HTMLTextAreaElement>('record-text');
 
 function currentRecord(started = new Date()): string {
+  if (loadedTags && !net) return writeRecord(game, loadedTags, stops);
   const mine = myColour();
   const names: { [k: string]: string } = net && mine
     ? { Blue: mine === 1 ? 'Player' : 'Friend', Red: mine === 2 ? 'Player' : 'Friend' }
     : vsComputer()
     ? { Blue: setup.human === 1 ? 'Player' : recordComputer(), Red: setup.human === 2 ? 'Player' : recordComputer() }
     : {};
-  return writeRecord(game, { ...names, Date: started.toISOString().slice(0, 10) }, stops);
+  return writeRecord(game, { ...names, Date: localDate(started) }, stops);
+}
+
+/** File names of saved records: faritany-2026-12-20-14-05.txt, on this device's clock. */
+function fileStamp(d = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${localDate(d)}-${two(d.getHours())}-${two(d.getMinutes())}`;
+}
+
+/** Show `key` on a button for a moment, then its own label again. */
+function flash(id: string, key: Key, back: Key): void {
+  const b = $(id);
+  b.textContent = t(key);
+  setTimeout(() => (b.textContent = t(back)), 1500);
+}
+
+async function saveAs(name: string, text: string, button: string, label: Key): Promise<void> {
+  try {
+    if (await saveText(name, text)) flash(button, 'saved', label);
+  } catch {
+    flash(button, 'saveFailed', label);
+  }
+}
+
+async function share(name: string, text: string, button: string, label: Key): Promise<void> {
+  try {
+    await shareText(name, text, t('shareTitle'));
+  } catch (err) {
+    // Closing the share sheet without choosing is not a failure.
+    if ((err as Error)?.name !== 'AbortError') flash(button, 'shareFailed', label);
+  }
 }
 
 function openRecord(): void {
   recordText.value = currentRecord();
   $('record-error').textContent = '';
+  $('record-pick').hidden = true;
+  $('rec-share').hidden = !canShare();
   // Loading a record would leave the game with the other device.
   $<HTMLButtonElement>('rec-load').disabled = !!net;
   recordDlg.showModal();
@@ -848,58 +934,85 @@ $('rec-copy').addEventListener('click', async () => {
     recordText.select();
     document.execCommand('copy');
   }
-  const b = $('rec-copy');
-  b.textContent = t('copied');
-  setTimeout(() => (b.textContent = t('copy')), 1500);
+  flash('rec-copy', 'copied', 'copy');
 });
-$('rec-save').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([recordText.value], { type: 'text/plain' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `faritany-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+$('rec-save').addEventListener('click', () => void saveAs(`faritany-${fileStamp()}.txt`, recordText.value, 'rec-save', 'saveFile'));
+$('rec-share').addEventListener('click', () => void share(`faritany-${fileStamp()}.txt`, recordText.value, 'rec-share', 'share'));
 $<HTMLInputElement>('rec-file').addEventListener('change', async (e) => {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (file) recordText.value = await file.text();
   (e.target as HTMLInputElement).value = '';
 });
-$('rec-load').addEventListener('click', () => {
-  try {
-    const { record, game: loaded } = readRecord(recordText.value);
-    cancelSearch();
-    thinking = false;
-    stops = record.stops;
-    gameId = null; // someone else's game, or one already in the history
-    // A loaded game is looked at by two players on this device.
-    setup = { ...setup, mode: 'local' };
-    proposedAt = -100;
-    update(loaded, { animate: false });
-    recordDlg.close();
-    show('play');
-    notice = t('loadedGame', loaded.moves.length);
-    requestAnimationFrame(() => (loaded.moves.length ? startReview() : refresh()));
-  } catch (err) {
-    $('record-error').textContent = err instanceof RecordError ? t(err.key, err.detail) : String(err);
+function loadRecord(one: ReadOne): void {
+  if (!one.ok) {
+    $('record-error').textContent = one.error instanceof RecordError ? t(one.error.key, one.error.detail) : String(one.error);
+    return;
   }
+  const { record, game: loaded } = one;
+  cancelSearch();
+  thinking = false;
+  stops = record.stops;
+  gameId = null; // someone else's game, or one already in the history
+  loadedTags = record.tags;
+  // A loaded game is looked at by two players on this device.
+  setup = { ...setup, mode: 'local' };
+  proposedAt = -100;
+  update(loaded, { animate: false });
+  recordDlg.close();
+  show('play');
+  notice = t('loadedGame', loaded.moves.length);
+  requestAnimationFrame(() => (loaded.moves.length ? startReview() : refresh()));
+}
+
+/** One line for a game in a list: date, players, board, moves and result. */
+function describeRecord(one: ReadOne, k: number): string {
+  const tags = one.ok ? one.record.tags : one.tags;
+  const parts = [`${k + 1}.`];
+  if (tags.Date) parts.push(tags.Date);
+  if (tags.Blue || tags.Red) parts.push(`${tags.Blue ?? '?'} – ${tags.Red ?? '?'}`);
+  if (one.ok) {
+    parts.push(`${one.record.options.width} × ${one.record.options.height}`, t('nMoves', one.game.moves.length));
+    parts.push(one.game.over ? t('finalScore', score(one.game, 1), score(one.game, 2)) : t('unfinished'));
+  } else {
+    parts.push(one.error instanceof RecordError ? t(one.error.key, one.error.detail) : String(one.error));
+  }
+  return parts.join(' · ');
+}
+
+$('rec-load').addEventListener('click', () => {
+  const read = readRecords(recordText.value);
+  $('record-error').textContent = '';
+  if (read.length === 1) return loadRecord(read[0]);
+  // Several games, as in an export of all games: the player picks one.
+  const pick = $('record-pick');
+  const list = pick.querySelector('.pick-list')!;
+  pick.querySelector('.pick-head')!.textContent = t('pickGame', read.length);
+  list.replaceChildren(
+    ...read.map((one, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick-item';
+      b.textContent = describeRecord(one, k);
+      b.disabled = !one.ok;
+      b.addEventListener('click', () => loadRecord(one));
+      return b;
+    }).reverse(), // newest first
+  );
+  pick.hidden = false;
+  pick.scrollIntoView({ block: 'nearest' });
 });
+recordText.addEventListener('input', () => ($('record-pick').hidden = true));
 
 // ---------------------------------------------------------------- history export
 
 function refreshHistory(): void {
   const n = allGames().length;
   $('history-count').textContent = t('historyCount', n === 1 ? t('game1') : t('gameN', n));
-  for (const id of ['hist-save', 'hist-copy']) $<HTMLButtonElement>(id).disabled = n === 0;
+  for (const id of ['hist-save', 'hist-copy', 'hist-share']) $<HTMLButtonElement>(id).disabled = n === 0;
+  $('hist-share').hidden = !canShare();
 }
-$('hist-save').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([exportAll()], { type: 'text/plain' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `faritany-history-${new Date().toISOString().slice(0, 10)}.txt`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+$('hist-save').addEventListener('click', () => void saveAs(`faritany-games-${fileStamp()}.txt`, exportAll(), 'hist-save', 'exportAll'));
+$('hist-share').addEventListener('click', () => void share(`faritany-games-${fileStamp()}.txt`, exportAll(), 'hist-share', 'shareAll'));
 $('hist-copy').addEventListener('click', async () => {
   const b = $('hist-copy');
   try {
@@ -918,6 +1031,7 @@ function showResult(): void {
   if (!game.over || screen !== 'play') return;
   $('result-head').textContent = statusText();
   $('result-score').textContent = t('finalScore', score(game, 1), score(game, 2));
+  $('result-note').textContent = game.resigned ? t('resignedNote', playerName(game.resigned)) : t('heldDots');
   // On two devices the hosting one starts the next game.
   $('result-again').hidden = net?.role === 'guest';
   resultDlg.returnValue = '';
@@ -1023,6 +1137,7 @@ function netChanged(): void {
   if (fresh) {
     netRound = s.round;
     gameId = newGameId();
+    loadedTags = null;
     if (resultDlg.open) resultDlg.close();
   }
   stops = s.stops.map(([at, p]) => [at, p]);
@@ -1367,6 +1482,11 @@ async function appJoin(url: string): Promise<void> {
 applyTheme(prefs);
 view.readInk();
 translateAll();
+// Android shows the bars again after the app was away; a browser leaves full screen on its own.
+applyDevice();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Capacitor.isNativePlatform()) applyDevice();
+});
 new ResizeObserver(() => {
   if (screen === 'play') view.resized();
 }).observe(canvas);

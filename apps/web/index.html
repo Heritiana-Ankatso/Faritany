@@ -301,6 +301,15 @@
         </fieldset>
         <label class="switch"><span><b data-t="coords"></b><small data-t="coordsHelp"></small></span><input type="checkbox" name="coords" role="switch" /></label>
         <label class="switch"><span><b data-t="lastMove"></b><small data-t="lastMoveHelp"></small></span><input type="checkbox" name="lastMove" role="switch" /></label>
+        <fieldset class="seg">
+          <legend data-t="moveNumbers"></legend>
+          <label><input type="radio" name="numbers" value="off" /><span data-t="numbersOff"></span></label>
+          <label><input type="radio" name="numbers" value="recent" /><span data-t="numbersRecent"></span></label>
+          <label><input type="radio" name="numbers" value="all" /><span data-t="numbersAll"></span></label>
+        </fieldset>
+        <label class="switch"><span><b data-t="turnBoard"></b><small data-t="turnBoardHelp"></small></span><input type="checkbox" name="turn" role="switch" /></label>
+        <label class="switch" id="fullscreen-row"><span><b data-t="fullscreen"></b><small data-t="fullscreenHelp"></small></span><input type="checkbox" name="fullscreen" role="switch" /></label>
+        <label class="switch"><span><b data-t="keepAwake"></b><small data-t="keepAwakeHelp"></small></span><input type="checkbox" name="awake" role="switch" /></label>
         <label class="switch"><span><b data-t="sound"></b><small data-t="soundHelp"></small></span><input type="checkbox" name="sound" role="switch" /></label>
         <fieldset class="seg">
           <legend><span data-t="confirmTap"></span><small class="muted" data-t="confirmHelp"></small></legend>
@@ -317,6 +326,7 @@
           <legend data-t="history"></legend>
           <p class="muted small"><span id="history-count"></span> <span data-t="historyHelp"></span></p>
           <div class="record-actions">
+            <button type="button" id="hist-share" data-t="shareAll"></button>
             <button type="button" id="hist-save" data-t="exportAll"></button>
             <button type="button" id="hist-copy" data-t="copyAll"></button>
           </div>
@@ -336,12 +346,30 @@
         <p id="record-error" class="error" role="alert"></p>
         <div class="record-actions">
           <button type="button" id="rec-copy" data-t="copy"></button>
+          <button type="button" id="rec-share" data-t="share"></button>
           <button type="button" id="rec-save" data-t="saveFile"></button>
-          <label class="button"><span data-t="openFile"></span><input type="file" id="rec-file" accept=".txt,text/plain" hidden /></label>
+          <label class="button"><span data-t="openFile"></span><input type="file" id="rec-file" accept=".txt,text/plain,text/*" hidden /></label>
+        </div>
+        <div id="record-pick" class="record-pick" hidden>
+          <p class="pick-head"></p>
+          <div class="pick-list"></div>
         </div>
         <menu class="actions">
           <button value="cancel" formnovalidate data-t="close"></button>
           <button type="button" id="rec-load" class="primary" data-t="load"></button>
+        </menu>
+      </form>
+    </dialog>
+
+    <!-- Ending a game -->
+    <dialog id="enddlg" aria-labelledby="end-head">
+      <form method="dialog">
+        <h2 id="end-head" data-t="endHead"></h2>
+        <p id="end-text" class="muted"></p>
+        <menu class="actions">
+          <button value="cancel" formnovalidate data-t="keepPlaying"></button>
+          <button value="resign" id="end-resign" class="danger" data-t="resign"></button>
+          <button value="stop" id="end-stop" class="primary"></button>
         </menu>
       </form>
     </dialog>
@@ -351,7 +379,7 @@
       <form method="dialog">
         <h2 id="result-head"></h2>
         <p id="result-score" class="result-score"></p>
-        <p class="muted small" data-t="heldDots"></p>
+        <p id="result-note" class="muted small"></p>
         <menu class="actions">
           <button value="review" data-t="reviewGame"></button>
           <button id="result-again" value="again" class="primary" data-t="playAgain"></button>
