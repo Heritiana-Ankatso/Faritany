@@ -176,6 +176,7 @@ function show(next: Screen): void {
   void keepAwake(prefs.awake && next === 'play');
   for (const id of ['home', 'play', 'learnpage', 'joinpage'] as const) $(id).hidden = id !== next;
   if (next === 'home') refreshHome();
+  syncBack();
   if (next === 'play') {
     requestAnimationFrame(() => {
       view.fit();
@@ -203,7 +204,10 @@ function refreshHome(): void {
 }
 
 let learnTab: 'howTo' | 'learn' = 'howTo';
+/** The screen How to play and Learn were opened from, to go back to. */
+let learnFrom: Screen = 'home';
 function openLearn(tab: 'howTo' | 'learn'): void {
+  if (screen !== 'learnpage') learnFrom = screen === 'play' ? 'play' : 'home';
   learnTab = tab;
   $('tab-howto').setAttribute('aria-selected', String(tab === 'howTo'));
   $('tab-learn').setAttribute('aria-selected', String(tab === 'learn'));
@@ -248,8 +252,11 @@ function refresh(): void {
   shownGame = review === null ? game : replay(game.options, game.moves.slice(0, review));
   const g = shownGame;
   const over = review === null && g.over;
+  // The player on this device sits below the board, the opponent above it.
+  const me: Player = net ? (myColour() ?? 1) : vsComputer() ? setup.human : 1;
   for (const p of [1, 2] as const) {
     const card = $(`card${p}`);
+    card.dataset.seat = p === me ? 'me' : 'opp';
     card.querySelector('.name')!.textContent = playerName(p);
     card.querySelector('.sub')!.textContent = net ? colourName(p) : vsComputer()
       ? (isComputer(p) ? (setup.engine === 'katagodots' ? 'KataGoDots' : `${colourName(p)} · ${engineLabel()}`) : colourName(p))
@@ -684,7 +691,76 @@ endDlg.addEventListener('close', () => {
     update(resign(game, ender()));
   }
 });
-$('btn-home').addEventListener('click', () => (net ? void leaveNet() : show('home')));
+// ---------------------------------------------------------------- navigation
+//
+// Home is the main menu. In a game, the menu button opens a side menu from the left
+// with everything else. Back (Android's button, or the browser's) closes the dialog
+// or menu on top, else leaves Learn for where it was opened from, else leaves the
+// game for Home. One history entry stands for "something to go back from", so that
+// Back reaches the app instead of closing it; at Home with nothing open, Back leaves
+// the app as usual.
+
+const drawer = $<HTMLDialogElement>('drawer');
+$('drawer-logo').innerHTML = document.querySelector('#home .logo')!.innerHTML;
+
+function openDrawer(): void {
+  $('dr-host').hidden = !canHost() || !!net;
+  $<HTMLButtonElement>('dr-new').disabled = !!net;
+  drawer.showModal();
+}
+/** Close the side menu, then do `act`. */
+const fromDrawer = (act: () => void) => () => {
+  drawer.close();
+  act();
+};
+$('btn-menu').addEventListener('click', openDrawer);
+$('drawer-close').addEventListener('click', () => drawer.close());
+$('dr-home').addEventListener('click', fromDrawer(goHome));
+$('dr-new').addEventListener('click', fromDrawer(openSetup));
+$('dr-host').addEventListener('click', fromDrawer(openHostSetup));
+$('dr-record').addEventListener('click', fromDrawer(openRecord));
+$('dr-howto').addEventListener('click', fromDrawer(() => openLearn('howTo')));
+$('dr-learn').addEventListener('click', fromDrawer(() => openLearn('learn')));
+$('dr-settings').addEventListener('click', fromDrawer(openSettings));
+// A swipe to the left closes the menu, as it slid in.
+{
+  let x0: number | null = null;
+  drawer.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+  drawer.addEventListener('pointerup', (e) => {
+    if (x0 !== null && x0 - e.clientX > 60) drawer.close();
+    x0 = null;
+  });
+}
+
+function goHome(): void {
+  if (net) void leaveNet();
+  else show('home');
+}
+
+let guarded = false;
+/** Something is open to go back from: a dialog, or a screen other than Home. */
+function syncBack(): void {
+  const away = screen !== 'home' || !!document.querySelector('dialog[open]');
+  if (away && !guarded) {
+    history.pushState({ faritanyBack: true }, '');
+    guarded = true;
+  }
+}
+function goBack(): void {
+  const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
+  if (open) open.close();
+  else if (screen === 'learnpage') show(learnFrom);
+  else if (screen === 'play' || screen === 'joinpage') goHome();
+}
+window.addEventListener('popstate', () => {
+  guarded = false;
+  goBack();
+  // Wait for a dialog's close, and for a confirm that Back may have opened.
+  setTimeout(syncBack, 0);
+});
+for (const dlg of document.querySelectorAll('dialog')) {
+  new MutationObserver(() => syncBack()).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+}
 
 // ---------------------------------------------------------------- new game dialog
 
@@ -1069,7 +1145,7 @@ $('home-learn').addEventListener('click', () => openLearn('learn'));
 $('home-settings').addEventListener('click', openSettings);
 $('btn-settings').addEventListener('click', openSettings);
 $('btn-record').addEventListener('click', openRecord);
-$('learn-back').addEventListener('click', () => show('home'));
+$('learn-back').addEventListener('click', () => show(learnFrom));
 $('tab-howto').addEventListener('click', () => openLearn('howTo'));
 $('tab-learn').addEventListener('click', () => openLearn('learn'));
 
