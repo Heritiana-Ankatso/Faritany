@@ -1,4 +1,4 @@
 # Level of the Android shell (Java code, manifest, Capacitor and its plugins).
 # Raise it by one whenever apps/web/android or the Capacitor version changes: the
 # release workflow then publishes an APK update instead of a web-files update.
-3
+4

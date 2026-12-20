@@ -122,6 +122,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         title: 'End and score',
         text: [
           'The game ends when no free point is left, or when both players agree to stop: one presses Stop, then the other presses Stop to agree. Players keep filling even when only points inside traps are left.',
+          'A player may also resign at any time (Stop, then Resign): the game ends and the other player wins.',
           'The player holding more enemy dots wins; equal numbers are a draw.',
           'Boards: small 13 × 13, medium 20 × 24 (the usual one), exercise-book page 32 × 39 points.',
         ],
@@ -225,6 +226,7 @@ export const CONTENT: Record<'en' | 'fr', Content> = {
         title: 'Fin et score',
         text: [
           'La partie se termine quand il ne reste plus de point libre, ou quand les deux joueurs sont d’accord pour arrêter : l’un appuie sur Arrêter, puis l’autre appuie sur Arrêter pour accepter. On continue à remplir même quand il ne reste que des points dans des pièges.',
+          'Un joueur peut aussi abandonner à tout moment (Arrêter, puis Abandonner) : la partie se termine et l’autre joueur gagne.',
           'Le joueur qui tient le plus de points adverses gagne ; à égalité, c’est match nul.',
           'Plateaux : petit 13 × 13, moyen 20 × 24 (le plus courant), page de cahier 32 × 39 points.',
         ],
