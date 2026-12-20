@@ -88,9 +88,9 @@ const TEXT = {
   },
 };
 
-const fill = (s: string, ...v: (string | number)[]) => s.replace(/\{(\d)\}/g, (_, k) => String(v[Number(k)]));
+export const fill = (s: string, ...v: (string | number)[]) => s.replace(/\{(\d)\}/g, (_, k) => String(v[Number(k)]));
 
-function add<K extends keyof HTMLElementTagNameMap>(host: HTMLElement, tag: K, text = ''): HTMLElementTagNameMap[K] {
+export function add<K extends keyof HTMLElementTagNameMap>(host: HTMLElement, tag: K, text = ''): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   el.textContent = text;
   host.append(el);
@@ -102,7 +102,7 @@ function position(wall: number, moves: P[]): Game {
 }
 
 /** A board in `host` showing whatever `game` returns. */
-function board(host: HTMLElement, game: () => Game, label: string): { view: View; canvas: HTMLCanvasElement } {
+export function board(host: HTMLElement, game: () => Game, label: string): { view: View; canvas: HTMLCanvasElement } {
   const canvas = add(host, 'canvas');
   canvas.className = 'lesson-board';
   canvas.setAttribute('role', 'img');
