@@ -8,6 +8,8 @@
 //   draft   our engine (engine/), text protocol, command `bestmove`
 //   oppai   oppai-rs `oppai-cli`, JSON lines protocol, UCT solver
 //   katago  KataGoDots `katago gtp`, GTP with Dots extensions
+//   kd      KataGoDots as the app runs it (engine/katagodots/kd-native), a fixed
+//           number of net visits per move (`--kd-visits`, default 32)
 //
 // Every engine is told every move, its own included, and never applies a move
 // by itself. Games start from an opening: the usual cross of four dots near the
@@ -183,6 +185,36 @@ class Draft implements Engine {
   }
 }
 
+/** KataGoDots with the app's own search (kd_harness.cpp), native build. Strength is a
+ *  fixed number of visits per move, so it plays the same on any machine. */
+class Kd extends Draft {
+  model: string;
+  visits: number;
+  constructor(bin: string, model: string, visits: number) {
+    super(`kd${visits}`, bin, '');
+    this.model = model;
+    this.visits = visits;
+  }
+  async start() {
+    this.proc = new Proc(this.bin, [], errDir, createWriteStream(`${errDir}/kd-stderr.log`, { flags: 'a' }));
+    await this.proc.gtp(`open ${this.model}`, 5000);
+    await this.proc.gtp(`set visits ${this.visits}`, 5000);
+    await this.proc.gtp('set time 3600000', 5000);
+  }
+  async newGame(w: number, h: number) {
+    const r = await this.proc.gtp(`newgame ${w} ${h} ${again ? 1 : 0}`, 60000);
+    if (!r.ok) throw new Error(`kd: ${r.text}`);
+    await this.proc.gtp(`set seed ${Math.floor(Math.random() * 1e9)}`, 5000);
+  }
+  async propose() {
+    const r = await this.proc.gtp('bestmove', 3600000);
+    if (!r.ok) throw new Error(`kd: ${r.text}`);
+    if (r.text === 'none') return { moves: [], note: 'kd offered no move' };
+    const [x, y] = r.text.split(/\s+/).map(Number);
+    return { moves: [{ x, y }] };
+  }
+}
+
 class Oppai implements Engine {
   name = 'oppai';
   proc!: Proc;
@@ -324,6 +356,7 @@ function makeEngine(name: string): Engine {
   // Two builds or settings of our engine can meet: `draft` and `base`.
   if (name === 'draft') return new Draft('draft', resolve(args.draft ?? 'engine/target/release/faritany-engine'), args['draft-opts'] ?? '');
   if (name === 'base') return new Draft('base', resolve(args.base ?? args.draft ?? 'engine/target/release/faritany-engine'), args['base-opts'] ?? '');
+  if (name === 'kd') return new Kd(resolve(args.kd ?? 'engine/katagodots/kd-native'), resolve(args['kd-model']!), Number(args['kd-visits'] ?? 32));
   if (name === 'oppai') return new Oppai(resolve(args.oppai!));
   if (name === 'katago') return new KataGo(resolve(args.katago!), resolve(args['katago-model']!), resolve(args['katago-cfg'] ?? 'engine/match/katago_dots.cfg'), resolve(args['katago-home']!));
   throw new Error(`unknown engine ${name}`);

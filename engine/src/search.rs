@@ -64,6 +64,10 @@ pub struct Config {
     /// Root: favour the moves that break a group out of a ring of enemy dots
     /// that is nearly closed (`ring_gaps`).
     pub safety: bool,
+    /// Root: favour the walls of large encirclements, ours and the opponent's
+    /// (`encircle::priors`): weight (0 off) and the most moves a wall may need.
+    pub encircle_w: f32,
+    pub encircle_limit: usize,
 }
 
 impl Default for Config {
@@ -95,6 +99,8 @@ impl Default for Config {
             local_r: 1,
             local_own: 0.0,
             safety: false,
+            encircle_w: 0.0,
+            encircle_limit: 8,
         }
     }
 }
@@ -730,6 +736,18 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
     }
     if cfg.safety {
         for (m, n, w) in ring_gaps(root, root.turn) {
+            let e = root_prior.entry(m).or_insert((0.0, 0.0));
+            e.0 += n;
+            e.1 += w;
+        }
+    }
+    if cfg.encircle_w > 0.0 {
+        let mut probe = root.clone();
+        for (m, n, w) in crate::encircle::priors(root, root.turn, cfg.encircle_limit, 3, cfg.encircle_w) {
+            // Never favour a point inside an enemy trap: the dot would be lost.
+            if !probe.is_free(m) || probe.in_enemy_enclosure(m) {
+                continue;
+            }
             let e = root_prior.entry(m).or_insert((0.0, 0.0));
             e.0 += n;
             e.1 += w;

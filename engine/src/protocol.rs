@@ -183,7 +183,9 @@ impl Engine {
                     (Some("rave_k"), Some(v)) => cfg.rave_k = v,
                     (Some("expand_after"), Some(v)) => cfg.expand_after = v as u32,
                     (Some("playout_radius"), Some(v)) => cfg.playout_radius = v as usize,
-                    _ => return Some(Reply::err("usage: tune margin_w|margin_s|uct_c|rave_k|expand_after|playout_radius VALUE")),
+                    (Some("encircle"), Some(v)) => cfg.encircle_w = v,
+                    (Some("encircle_limit"), Some(v)) => cfg.encircle_limit = v as usize,
+                    _ => return Some(Reply::err("usage: tune margin_w|margin_s|encircle|encircle_limit|uct_c|rave_k|expand_after|playout_radius VALUE")),
                 }
                 Reply::ok("")
             }
@@ -277,6 +279,22 @@ impl Engine {
                     parts_out.push(format!("{}: {}", p, list.join(" ")));
                 }
                 Reply::ok(parts_out.join("; "))
+            }
+            "encircle" => {
+                // encircle [LIMIT]: large encirclements for both sides, then the root priors.
+                let limit = num(1).unwrap_or(8) as usize;
+                let mut lines = Vec::new();
+                for p in [board.turn, crate::board::other(board.turn)] {
+                    for t in crate::encircle::targets(board, p, limit, 1) {
+                        let pts: Vec<String> = t.cut.iter().map(|&c| format!("{}-{}", c % board.w + 1, c / board.w + 1)).collect();
+                        lines.push(format!("{} encloses {} dots with {}: {}", if p == 1 { "blue" } else { "red" }, t.dots, t.cut.len(), pts.join(" ")));
+                    }
+                }
+                let mut pr = crate::encircle::priors(board, board.turn, limit, 3, 1.0);
+                pr.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
+                let pts: Vec<String> = pr.iter().take(12).map(|&(c, n, _)| format!("{}-{}:{:.1}", c % board.w + 1, c / board.w + 1, n)).collect();
+                lines.push(format!("priors {}", pts.join(" ")));
+                Reply::ok(&lines.join("\n"))
             }
             "solve" => {
                 // solve [moves N] [gain G] [target X Y] [for P] [nodes K] [quiet R] [answer 0|1] [wide R]
