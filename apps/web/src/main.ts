@@ -16,7 +16,7 @@ import { canFullscreen, canShare, keepAwake, saveText, setFullscreen, shareText 
 import { playSound } from './sound';
 import { Capacitor } from '@capacitor/core';
 import { BUILD, applyUpdate, watchForUpdates } from './update';
-import { APP_VERSION, CHANNEL, type Release, checkForRelease } from './release';
+import { APP_VERSION, CHANNEL, type Release, checkForRelease, checkNow } from './release';
 import { type Plan, Updater, formatSize, percent } from './native-update';
 import { View } from './view';
 import { GuestClient, HostSession, type NetState, type Out, PROTOCOL, gameOf, randomCode } from './net/protocol';
@@ -842,13 +842,62 @@ let apkPlan: Plan | null = null;
 let updating = false;
 $('android-app').hidden = Capacitor.isNativePlatform();
 
+/** A version the player put off with Later, so that its notice stays away in the game until the next start. */
+let laterFor = '';
+
+/** The update notice: on Home, as a bar in the game, and in Settings under Updates. */
 function showApkOffer(): void {
   $('apkbar').hidden = !apkOffer;
+  if (nativeRelease) $('updatebar').hidden = !apkOffer || apkOffer.version === laterFor;
+  $('upd-get').hidden = !apkOffer;
   if (!apkOffer || updating) return;
-  $('apk-text').textContent = apkPlan?.kind === 'web' && apkPlan.bytes >= 0
+  setUpdateText(apkPlan?.kind === 'web' && apkPlan.bytes >= 0
     ? t('newVersionSize', apkOffer.version, formatSize(apkPlan.bytes))
-    : t('newVersion', apkOffer.version);
-  $<HTMLButtonElement>('apk-get').disabled = false;
+    : t('newVersion', apkOffer.version));
+  $('upd-get').textContent = t('updateTo', apkOffer.version);
+  for (const id of ['apk-get', 'update', 'upd-get']) $<HTMLButtonElement>(id).disabled = false;
+}
+
+/** The same words in each place that shows the update. */
+function setUpdateText(text: string): void {
+  for (const id of ['apk-text', 'update-text', 'upd-status']) $(id).textContent = text;
+}
+
+/** Ask GitHub for a newer release, now (`force`, from Settings) or if the last check is old enough. */
+async function checkUpdates(force: boolean): Promise<void> {
+  if (!nativeRelease || updating) return;
+  if (force) {
+    $<HTMLButtonElement>('upd-check').disabled = true;
+    $('upd-status').textContent = t('checking');
+  }
+  let offer: Release | null;
+  if (force) {
+    const r = await checkNow();
+    $<HTMLButtonElement>('upd-check').disabled = false;
+    if (r.state === 'failed') {
+      $('upd-status').textContent = t('checkFailed');
+      return;
+    }
+    offer = r.state === 'newer' ? r.release : null;
+    if (!offer) $('upd-status').textContent = t('upToDate');
+  } else {
+    if (document.visibilityState !== 'visible') return;
+    offer = await checkForRelease();
+  }
+  if (offer && offer.version !== apkOffer?.version) {
+    apkPlan = await Updater.plan({ version: offer.version }).catch(() => null);
+  }
+  if (force && offer) laterFor = '';
+  apkOffer = offer;
+  showApkOffer();
+}
+
+function refreshUpdatesRow(): void {
+  $('upd-version').textContent = t('installed', nativeRelease ? APP_VERSION : BUILD);
+  $('upd-check').hidden = !nativeRelease;
+  if (!nativeRelease) $('upd-status').textContent = t('updatesWeb');
+  else if (!apkOffer && !$('upd-status').textContent) $('upd-status').textContent = '';
+  showApkOffer();
 }
 
 /** The in-app update: only the changed web files, or the new APK when the Android shell changed. */
@@ -860,23 +909,22 @@ async function runUpdate(offer: Release): Promise<void> {
     return;
   }
   updating = true;
-  const button = $<HTMLButtonElement>('apk-get');
-  button.disabled = true;
-  $('apk-text').textContent = t('downloadingPlain');
+  const buttons = ['apk-get', 'update', 'upd-get'].map((id) => $<HTMLButtonElement>(id));
+  for (const b of buttons) b.disabled = true;
+  setUpdateText(t('downloadingPlain'));
   const listener = await Updater.addListener('progress', ({ done, total }) => {
     const p = percent(done, total);
-    $('apk-text').textContent = p === null ? t('downloadingPlain') : t('downloading', p);
+    setUpdateText(p === null ? t('downloadingPlain') : t('downloading', p));
   });
   try {
     const r = await Updater.apply({ version: offer.version });
     // A web update reloads the app into the new version by itself.
-    if (r.needsPermission) $('apk-text').textContent = t('allowInstall');
-    else if (r.installing) $('apk-text').textContent = t('installing');
-    button.disabled = false;
+    if (r.needsPermission) setUpdateText(t('allowInstall'));
+    else if (r.installing) setUpdateText(t('installing'));
   } catch {
-    $('apk-text').textContent = t('updateFailed');
-    button.disabled = false;
+    setUpdateText(t('updateFailed'));
   } finally {
+    for (const b of buttons) b.disabled = false;
     updating = false;
     void listener.remove();
   }
@@ -902,6 +950,7 @@ function openSettings(): void {
     settingsForm.querySelector<HTMLInputElement>(`input[name="${k}"]`)!.checked = prefs[k];
   }
   $('version').textContent = versionText();
+  refreshUpdatesRow();
   refreshHistory();
   settingsDlg.showModal();
 }
@@ -1153,11 +1202,16 @@ $('learn-back').addEventListener('click', () => show(learnFrom));
 $('tab-howto').addEventListener('click', () => openLearn('howTo'));
 $('tab-learn').addEventListener('click', () => openLearn('learn'));
 
-$('update').addEventListener('click', () => void applyUpdate());
-$('apk-get').addEventListener('click', () => {
+const startUpdate = () => {
   if (apkOffer && !updating) void runUpdate(apkOffer);
-});
+};
+// In the app the game's bar offers the new release; in a browser, the new build of the page.
+$('update').addEventListener('click', () => (nativeRelease ? startUpdate() : void applyUpdate()));
+$('apk-get').addEventListener('click', startUpdate);
+$('upd-get').addEventListener('click', startUpdate);
+$('upd-check').addEventListener('click', () => void checkUpdates(true));
 $('later').addEventListener('click', () => {
+  laterFor = apkOffer?.version ?? '';
   $('updatebar').hidden = true;
 });
 
@@ -1574,18 +1628,10 @@ show('home');
 if (nativeRelease) {
   // This build started: the updater keeps it and deletes older downloaded files.
   void Updater.ready().catch(() => {});
-  // Checks GitHub Releases for a newer version; the updater then says what it takes.
-  const check = async () => {
-    if (document.visibilityState !== 'visible' || updating) return;
-    const offer = await checkForRelease();
-    if (offer && offer.version !== apkOffer?.version) {
-      apkPlan = await Updater.plan({ version: offer.version }).catch(() => null);
-    }
-    apkOffer = offer;
-    showApkOffer();
-  };
-  document.addEventListener('visibilitychange', () => void check());
-  void check();
+  // Checks GitHub Releases for a newer version when the app starts or comes back to the
+  // screen; the updater then says what it takes. Settings has "Check for updates" too.
+  document.addEventListener('visibilitychange', () => void checkUpdates(false));
+  void checkUpdates(false);
 } else {
   watchForUpdates(() => {
     $('updatebar').hidden = false;

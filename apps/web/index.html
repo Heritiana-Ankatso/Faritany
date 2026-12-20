@@ -142,7 +142,7 @@
         <button id="btn-new" class="tool"><svg aria-hidden="true"><use href="#i-plus-circle" /></svg><span data-t="newShort"></span></button>
       </footer>
       <div id="updatebar" class="updatebar" role="status" hidden>
-        <span data-t="updateReady"></span>
+        <span id="update-text" data-t="updateReady"></span>
         <button id="update" class="primary" data-t="update"></button>
         <button id="later" data-t="later"></button>
       </div>
@@ -360,6 +360,18 @@
               <button type="button" id="hist-share" data-t="shareAll"></button>
               <button type="button" id="hist-save" data-t="exportAll"></button>
               <button type="button" id="hist-copy" data-t="copyAll"></button>
+            </div>
+          </div>
+        </section>
+        <section class="group" id="updates-group">
+          <h3 data-t="groupUpdates"></h3>
+          <div class="rows">
+            <div class="update-row">
+              <span class="row-label"><span id="upd-version"></span><small id="upd-status" class="muted" role="status" aria-live="polite"></small></span>
+              <div class="record-actions">
+                <button type="button" id="upd-check" data-t="checkUpdates"></button>
+                <button type="button" id="upd-get" class="primary" hidden></button>
+              </div>
             </div>
           </div>
         </section>
