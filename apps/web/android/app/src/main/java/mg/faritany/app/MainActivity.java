@@ -10,9 +10,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Before Capacitor starts: drop downloaded builds after a new APK, roll back one that fails to start.
         WebUpdates.onLaunch(this);
-        // The app's own plugins (in-app updates, games on two devices) must be registered before the bridge starts.
+        // The app's own plugins (in-app updates, games on two devices, saving and sharing records) must be registered before the bridge starts.
         registerPlugin(UpdaterPlugin.class);
         registerPlugin(LanPlugin.class);
+        registerPlugin(DevicePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

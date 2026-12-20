@@ -39,5 +39,10 @@ export function allGames(): Entry[] {
 
 /** All games as one text; each record starts at its `[Game ...]` line. */
 export function exportAll(): string {
-  return allGames().map((e) => e.record.trimEnd()).join('\n\n') + '\n';
+  return exportAllOf(allGames().map((e) => e.record));
+}
+
+/** Records joined as one text, a blank line between them. */
+export function exportAllOf(records: string[]): string {
+  return records.map((r) => r.trimEnd()).join('\n\n') + '\n';
 }
