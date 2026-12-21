@@ -185,6 +185,7 @@ impl Engine {
                     (Some("playout_radius"), Some(v)) => cfg.playout_radius = v as usize,
                     (Some("encircle"), Some(v)) => cfg.encircle_w = v,
                     (Some("encircle_limit"), Some(v)) => cfg.encircle_limit = v as usize,
+                    (Some("encircle_attack"), Some(v)) => cfg.encircle_attack = v,
                     _ => return Some(Reply::err("usage: tune margin_w|margin_s|encircle|encircle_limit|uct_c|rave_k|expand_after|playout_radius VALUE")),
                 }
                 Reply::ok("")
@@ -290,7 +291,7 @@ impl Engine {
                         lines.push(format!("{} encloses {} dots with {}: {}", if p == 1 { "blue" } else { "red" }, t.dots, t.cut.len(), pts.join(" ")));
                     }
                 }
-                let mut pr = crate::encircle::priors(board, board.turn, limit, 3, 1.0);
+                let mut pr = crate::encircle::priors(board, board.turn, limit, 3, 1.0, 1.0);
                 pr.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
                 let pts: Vec<String> = pr.iter().take(12).map(|&(c, n, _)| format!("{}-{}:{:.1}", c % board.w + 1, c / board.w + 1, n)).collect();
                 lines.push(format!("priors {}", pts.join(" ")));

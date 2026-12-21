@@ -36,6 +36,7 @@ Engines:
 | `draft` | `engine/` (ours) | text protocol, `bestmove` |
 | `base` | a second build or setting of ours (`--base PATH`, `--base-opts`) | as `draft` |
 | `oppai` | [oppai-rs](https://github.com/pointsgame/oppai-rs) `oppai-cli`, UCT solver | JSON lines |
+| `kd` | KataGoDots as the app runs it: `engine/katagodots/kd-native` (`build-native.sh`), net given by `--kd-model`, a fixed `--kd-visits` per move (default 32) | as `draft` |
 | `katago` | [KataGoDots](https://github.com/KvanTTT/KataGoDots) `katago gtp` with `katago_dots.cfg` | GTP with Dots extensions |
 
 Records are JSON lines: board size, time per move, opening, colours, all moves as point

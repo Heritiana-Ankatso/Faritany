@@ -254,8 +254,8 @@ pub fn targets(b: &Board, attacker: Player, limit: usize, min_dots: u32) -> Vec<
 /// - defence: for our groups the opponent can enclose so, the points that make
 ///   their wall longest when we take them (cut points, and the free points next
 ///   to them), favoured by the dots saved.
-/// `weight` scales both.
-pub fn priors(b: &Board, me: Player, limit: usize, min_dots: u32, weight: f32) -> Vec<(usize, f32, f32)> {
+/// `weight` scales both, `attack` the attack part again.
+pub fn priors(b: &Board, me: Player, limit: usize, min_dots: u32, weight: f32, attack: f32) -> Vec<(usize, f32, f32)> {
     let mut out: Vec<(usize, f32, f32)> = Vec::new();
     let them = other(me);
     // Attack.
@@ -264,7 +264,10 @@ pub fn priors(b: &Board, me: Player, limit: usize, min_dots: u32, weight: f32) -
         if k < 2 {
             continue;
         }
-        let stake = (t.dots as f32 / k as f32).min(10.0) * weight;
+        let stake = (t.dots as f32 / k as f32).min(10.0) * weight * attack;
+        if stake <= 0.0 {
+            continue;
+        }
         for &c in &t.cut {
             out.push((c, stake, 0.75 * stake));
         }

@@ -68,6 +68,8 @@ pub struct Config {
     /// (`encircle::priors`): weight (0 off) and the most moves a wall may need.
     pub encircle_w: f32,
     pub encircle_limit: usize,
+    /// Share of that weight given to our own attacks (the rest is defence).
+    pub encircle_attack: f32,
 }
 
 impl Default for Config {
@@ -101,6 +103,7 @@ impl Default for Config {
             safety: false,
             encircle_w: 0.0,
             encircle_limit: 8,
+            encircle_attack: 1.0,
         }
     }
 }
@@ -743,7 +746,7 @@ pub fn search(root: &Board, cfg: &Config) -> SearchResult {
     }
     if cfg.encircle_w > 0.0 {
         let mut probe = root.clone();
-        for (m, n, w) in crate::encircle::priors(root, root.turn, cfg.encircle_limit, 3, cfg.encircle_w) {
+        for (m, n, w) in crate::encircle::priors(root, root.turn, cfg.encircle_limit, 3, cfg.encircle_w, cfg.encircle_attack) {
             // Never favour a point inside an enemy trap: the dot would be lost.
             if !probe.is_free(m) || probe.in_enemy_enclosure(m) {
                 continue;
