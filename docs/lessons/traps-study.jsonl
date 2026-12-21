@@ -1,0 +1,11 @@
+{"id":"spot-loop","kind":"spot","mover":2,"point":[2,2],"claim":true,"ts":{"lost":1,"gained":0},"engine":{"lost":1,"gained":0},"solver":"none none gain 0 nodes 1","agrees":true}
+{"id":"spot-own","kind":"spot","mover":2,"point":[3,2],"claim":false,"ts":{"lost":0,"gained":0},"engine":{"lost":0,"gained":0},"solver":"none none gain 0 nodes 1","agrees":true}
+{"id":"spot-twin","kind":"spot","mover":2,"point":[4,2],"claim":true,"ts":{"lost":1,"gained":0},"engine":{"lost":1,"gained":0},"solver":"none none gain 0 nodes 1","agrees":true}
+{"id":"spot-stretch","kind":"spot","mover":2,"point":[4,2],"claim":true,"ts":{"lost":1,"gained":0},"engine":{"lost":1,"gained":0},"solver":"none none gain 0 nodes 1","agrees":true}
+{"id":"spot-break","kind":"spot","mover":2,"point":[3,4],"claim":false,"ts":{"lost":0,"gained":1},"engine":{"lost":0,"gained":1},"solver":"forced capture gain 1 nodes 1 line R:3,4 zone 1","agrees":true}
+{"id":"order","kind":"answer","goal":"threat","mover":2,"move":[4,3],"ts":{"lost":0,"gained":0},"engine":{"lost":0,"gained":0},"threat":true,"trapPoints":[],"engineAgrees":true,"solver":"forced capture gain 1 nodes 1 line R:3,4 zone 1 | answered: none none gain 0 nodes 6","agrees":true}
+{"id":"order","kind":"wrong","goal":"threat","mover":2,"move":[3,4],"ts":{"lost":1,"gained":0},"engine":{"lost":1,"gained":0},"threat":false,"trapPoints":[],"engineAgrees":true,"solver":"none none gain 0 nodes 1 | answered: none none gain 0 nodes 4","agrees":true}
+{"id":"order","kind":"exhaustive","goal":"threat","mover":2,"legal":43,"works":[[4,3]],"agrees":true}
+{"id":"setting","kind":"answer","goal":"trap","mover":1,"move":[3,4],"ts":{"lost":0,"gained":0},"engine":{"lost":0,"gained":0},"threat":false,"trapPoints":[[3,3]],"engineAgrees":true,"solver":"none none gain 0 nodes 1 | answered: none none gain 0 nodes 16","agrees":true}
+{"id":"setting","kind":"wrong","goal":"trap","mover":1,"move":[3,3],"ts":{"lost":0,"gained":0},"engine":{"lost":0,"gained":0},"threat":false,"trapPoints":[],"engineAgrees":true,"solver":"none none gain 0 nodes 1 | answered: none none gain 0 nodes 10","agrees":true}
+{"id":"setting","kind":"exhaustive","goal":"trap","mover":1,"legal":44,"works":[[3,4]],"agrees":true}

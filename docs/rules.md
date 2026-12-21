@@ -15,11 +15,13 @@ Faritany ("territory") is played on squared paper by two players, Blue and Red.
 4. **Traps.** A loop around only empty points or friendly dots captures nothing and
    stays open. If the opponent later plays inside, that dot is captured, unless the same
    move captures a wall dot of the trap. This includes a friendly loop that shares part
-   of the wall of a captured area but lies outside it.
+   of the wall of a captured area but lies outside it: whether it shares one wall dot or a
+   stretch of several, it stays a trap, because the capture does not spread to it.
 5. **Turns.** By default turns alternate. With the option *capturer plays again*, a
    move that captures earns another move.
 6. **End.** The game ends when no free point is left, or when both players agree to stop.
    There is no automatic stop when only points inside traps are left: players keep filling.
+   A player may also resign at any time: the game ends and the other player wins.
 7. **Score.** The player holding more enemy dots wins; equal numbers are a draw.
 
 ## Captured dots stay captured

@@ -34,6 +34,7 @@
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
       <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" /></symbol>
       <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
       <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="2.5" /></symbol>
     </svg>
 
@@ -92,21 +93,19 @@
       </div>
     </section>
 
-    <!-- Game -->
+    <!-- Game: the opponent above the board, the player below it, as on a table. -->
     <section id="play" class="screen play" hidden>
       <header class="topbar">
-        <button id="btn-home" class="icon" data-label="home"><svg aria-hidden="true"><use href="#i-home" /></svg></button>
-        <div class="players">
-          <div id="card1" class="card p1"><span class="ink-dot"></span><span class="who"><b class="name"></b><small class="sub"></small></span><span class="score"></span></div>
-          <div id="card2" class="card p2"><span class="ink-dot"></span><span class="who"><b class="name"></b><small class="sub"></small></span><span class="score"></span></div>
-        </div>
+        <button id="btn-menu" class="icon" data-label="menu" aria-haspopup="dialog" aria-controls="drawer"><svg aria-hidden="true"><use href="#i-menu" /></svg></button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
         <div class="top-actions">
           <button id="btn-invite" class="icon" data-label="showCode" hidden><svg aria-hidden="true"><use href="#i-qr" /></svg></button>
           <button id="btn-record" class="icon" data-label="record"><svg aria-hidden="true"><use href="#i-doc" /></svg></button>
           <button id="btn-settings" class="icon" data-label="settings"><svg aria-hidden="true"><use href="#i-gear" /></svg></button>
         </div>
       </header>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="card1" class="card p1"><span class="ink-dot"></span><span class="who"><b class="name"></b><small class="sub"></small></span><span class="score"></span></div>
+      <div id="card2" class="card p2"><span class="ink-dot"></span><span class="who"><b class="name"></b><small class="sub"></small></span><span class="score"></span></div>
       <main class="board-wrap">
         <canvas id="board" data-label="boardLabel"></canvas>
         <div class="zoom">
@@ -143,7 +142,7 @@
         <button id="btn-new" class="tool"><svg aria-hidden="true"><use href="#i-plus-circle" /></svg><span data-t="newShort"></span></button>
       </footer>
       <div id="updatebar" class="updatebar" role="status" hidden>
-        <span data-t="updateReady"></span>
+        <span id="update-text" data-t="updateReady"></span>
         <button id="update" class="primary" data-t="update"></button>
         <button id="later" data-t="later"></button>
       </div>
@@ -177,6 +176,26 @@
         </nav>
       </div>
     </section>
+
+    <!-- The side menu of the game screen: everything else is one tap from here. -->
+    <dialog id="drawer" class="drawer" aria-label="Menu" data-label="menu">
+      <div class="drawer-head">
+        <svg id="drawer-logo" class="logo" viewBox="0 0 88 88" aria-hidden="true"></svg>
+        <b data-t="appName"></b>
+        <button type="button" id="drawer-close" class="icon" data-label="close"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <nav>
+        <button type="button" id="dr-home"><svg aria-hidden="true"><use href="#i-home" /></svg><span data-t="home"></span></button>
+        <button type="button" id="dr-new"><svg aria-hidden="true"><use href="#i-plus-circle" /></svg><span data-t="newGame"></span></button>
+        <button type="button" id="dr-host" hidden><svg aria-hidden="true"><use href="#i-wifi" /></svg><span data-t="hostGame"></span></button>
+        <button type="button" id="dr-record"><svg aria-hidden="true"><use href="#i-doc" /></svg><span data-t="record"></span></button>
+        <hr />
+        <button type="button" id="dr-howto"><svg aria-hidden="true"><use href="#i-help" /></svg><span data-t="howTo"></span></button>
+        <button type="button" id="dr-learn"><svg aria-hidden="true"><use href="#i-book" /></svg><span data-t="learn"></span></button>
+        <hr />
+        <button type="button" id="dr-settings"><svg aria-hidden="true"><use href="#i-gear" /></svg><span data-t="settings"></span></button>
+      </nav>
+    </dialog>
 
     <!-- Host a game for a second device -->
     <dialog id="hostsetup" aria-labelledby="hostsetup-head">
@@ -293,36 +312,73 @@
     <dialog id="settings" aria-labelledby="settings-head">
       <form method="dialog">
         <h2 id="settings-head" data-t="settings"></h2>
-        <fieldset class="seg">
-          <legend data-t="theme"></legend>
-          <label><input type="radio" name="theme" value="system" /><span data-t="themeSystem"></span></label>
-          <label><input type="radio" name="theme" value="light" /><span data-t="themeLight"></span></label>
-          <label><input type="radio" name="theme" value="dark" /><span data-t="themeDark"></span></label>
-        </fieldset>
-        <label class="switch"><span><b data-t="coords"></b><small data-t="coordsHelp"></small></span><input type="checkbox" name="coords" role="switch" /></label>
-        <label class="switch"><span><b data-t="lastMove"></b><small data-t="lastMoveHelp"></small></span><input type="checkbox" name="lastMove" role="switch" /></label>
-        <label class="switch"><span><b data-t="sound"></b><small data-t="soundHelp"></small></span><input type="checkbox" name="sound" role="switch" /></label>
-        <fieldset class="seg">
-          <legend><span data-t="confirmTap"></span><small class="muted" data-t="confirmHelp"></small></legend>
-          <label><input type="radio" name="confirm" value="auto" /><span data-t="confirmAuto"></span></label>
-          <label><input type="radio" name="confirm" value="always" /><span data-t="confirmAlways"></span></label>
-          <label><input type="radio" name="confirm" value="never" /><span data-t="confirmNever"></span></label>
-        </fieldset>
-        <fieldset class="seg">
-          <legend data-t="language"></legend>
-          <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
-          <label><input type="radio" name="lang" value="fr" /><span lang="fr">Français</span></label>
-        </fieldset>
-        <fieldset class="seg history">
-          <legend data-t="history"></legend>
-          <p class="muted small"><span id="history-count"></span> <span data-t="historyHelp"></span></p>
-          <div class="record-actions">
-            <button type="button" id="hist-save" data-t="exportAll"></button>
-            <button type="button" id="hist-copy" data-t="copyAll"></button>
+        <section class="group">
+          <h3 data-t="groupBoard"></h3>
+          <div class="rows">
+            <label class="switch"><span><b data-t="coords"></b><small data-t="coordsHelp"></small></span><input type="checkbox" name="coords" role="switch" /></label>
+            <label class="switch"><span><b data-t="lastMove"></b><small data-t="lastMoveHelp"></small></span><input type="checkbox" name="lastMove" role="switch" /></label>
+            <label class="switch"><span><b data-t="turnBoard"></b><small data-t="turnBoardHelp"></small></span><input type="checkbox" name="turn" role="switch" /></label>
+            <div class="seg-row"><span class="row-label" id="set-l1" data-t="moveNumbers"></span><div class="seg" role="radiogroup" aria-labelledby="set-l1">
+              <label><input type="radio" name="numbers" value="off" /><span data-t="numbersOff"></span></label>
+              <label><input type="radio" name="numbers" value="recent" /><span data-t="numbersRecent"></span></label>
+              <label><input type="radio" name="numbers" value="all" /><span data-t="numbersAll"></span></label>
+            </div></div>
           </div>
-        </fieldset>
-        <p class="muted small"><span data-t="kdCredit"></span> <a href="https://github.com/KvanTTT/KataGoDots" target="_blank" rel="noopener">KataGoDots</a> · <a href="https://github.com/lightvector/KataGo" target="_blank" rel="noopener">KataGo</a></p>
-        <p id="version" class="muted small"></p>
+        </section>
+        <section class="group">
+          <h3 data-t="groupScreen"></h3>
+          <div class="rows">
+            <div class="seg-row"><span class="row-label" id="set-l2" data-t="theme"></span><div class="seg" role="radiogroup" aria-labelledby="set-l2">
+              <label><input type="radio" name="theme" value="system" /><span data-t="themeSystem"></span></label>
+              <label><input type="radio" name="theme" value="light" /><span data-t="themeLight"></span></label>
+              <label><input type="radio" name="theme" value="dark" /><span data-t="themeDark"></span></label>
+            </div></div>
+            <label class="switch" id="fullscreen-row"><span><b data-t="fullscreen"></b><small data-t="fullscreenHelp"></small></span><input type="checkbox" name="fullscreen" role="switch" /></label>
+            <label class="switch"><span><b data-t="keepAwake"></b><small data-t="keepAwakeHelp"></small></span><input type="checkbox" name="awake" role="switch" /></label>
+          </div>
+        </section>
+        <section class="group">
+          <h3 data-t="groupPlay"></h3>
+          <div class="rows">
+            <div class="seg-row"><span class="row-label" id="set-l3"><span data-t="confirmTap"></span><small class="muted" data-t="confirmHelp"></small></span><div class="seg" role="radiogroup" aria-labelledby="set-l3">
+              <label><input type="radio" name="confirm" value="auto" /><span data-t="confirmAuto"></span></label>
+              <label><input type="radio" name="confirm" value="always" /><span data-t="confirmAlways"></span></label>
+              <label><input type="radio" name="confirm" value="never" /><span data-t="confirmNever"></span></label>
+            </div></div>
+            <label class="switch"><span><b data-t="sound"></b><small data-t="soundHelp"></small></span><input type="checkbox" name="sound" role="switch" /></label>
+            <div class="seg-row"><span class="row-label" id="set-l4" data-t="language"></span><div class="seg" role="radiogroup" aria-labelledby="set-l4">
+              <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
+              <label><input type="radio" name="lang" value="fr" /><span lang="fr">Français</span></label>
+            </div></div>
+          </div>
+        </section>
+        <section class="group history">
+          <h3 data-t="history"></h3>
+          <div class="rows">
+            <p class="muted small"><span id="history-count"></span> <span data-t="historyHelp"></span></p>
+            <div class="record-actions">
+              <button type="button" id="hist-share" data-t="shareAll"></button>
+              <button type="button" id="hist-save" data-t="exportAll"></button>
+              <button type="button" id="hist-copy" data-t="copyAll"></button>
+            </div>
+          </div>
+        </section>
+        <section class="group" id="updates-group">
+          <h3 data-t="groupUpdates"></h3>
+          <div class="rows">
+            <div class="update-row">
+              <span class="row-label"><span id="upd-version"></span><small id="upd-status" class="muted" role="status" aria-live="polite"></small></span>
+              <div class="record-actions">
+                <button type="button" id="upd-check" data-t="checkUpdates"></button>
+                <button type="button" id="upd-get" class="primary" hidden></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="group about">
+          <p class="muted small"><span data-t="kdCredit"></span> <a href="https://github.com/KvanTTT/KataGoDots" target="_blank" rel="noopener">KataGoDots</a> · <a href="https://github.com/lightvector/KataGo" target="_blank" rel="noopener">KataGo</a></p>
+          <p id="version" class="muted small"></p>
+        </section>
         <menu class="actions"><button value="close" class="primary" data-t="close"></button></menu>
       </form>
     </dialog>
@@ -336,12 +392,30 @@
         <p id="record-error" class="error" role="alert"></p>
         <div class="record-actions">
           <button type="button" id="rec-copy" data-t="copy"></button>
+          <button type="button" id="rec-share" data-t="share"></button>
           <button type="button" id="rec-save" data-t="saveFile"></button>
-          <label class="button"><span data-t="openFile"></span><input type="file" id="rec-file" accept=".txt,text/plain" hidden /></label>
+          <label class="button"><span data-t="openFile"></span><input type="file" id="rec-file" accept=".txt,text/plain,text/*" hidden /></label>
+        </div>
+        <div id="record-pick" class="record-pick" hidden>
+          <p class="pick-head"></p>
+          <div class="pick-list"></div>
         </div>
         <menu class="actions">
           <button value="cancel" formnovalidate data-t="close"></button>
           <button type="button" id="rec-load" class="primary" data-t="load"></button>
+        </menu>
+      </form>
+    </dialog>
+
+    <!-- Ending a game -->
+    <dialog id="enddlg" aria-labelledby="end-head">
+      <form method="dialog">
+        <h2 id="end-head" data-t="endHead"></h2>
+        <p id="end-text" class="muted"></p>
+        <menu class="actions">
+          <button value="cancel" formnovalidate data-t="keepPlaying"></button>
+          <button value="resign" id="end-resign" class="danger" data-t="resign"></button>
+          <button value="stop" id="end-stop" class="primary"></button>
         </menu>
       </form>
     </dialog>
@@ -351,7 +425,7 @@
       <form method="dialog">
         <h2 id="result-head"></h2>
         <p id="result-score" class="result-score"></p>
-        <p class="muted small" data-t="heldDots"></p>
+        <p id="result-note" class="muted small"></p>
         <menu class="actions">
           <button value="review" data-t="reviewGame"></button>
           <button id="result-again" value="again" class="primary" data-t="playAgain"></button>

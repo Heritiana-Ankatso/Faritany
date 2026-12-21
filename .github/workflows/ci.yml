@@ -22,6 +22,8 @@ jobs:
         run: npm run typecheck
       - name: Tests
         run: npm test
+      - name: Repository map is current
+        run: npm run check-map
       - name: Build web app
         run: npm run build
 
