@@ -24,6 +24,7 @@ Immutable: `play` returns a new `Game`. Tests in `test/rules.test.ts`.
 - `src/board.rs`: board, walls, captures, traps (port of the TS rules).
 - `src/search.rs`: MCTS (UCT+RAVE), strength `LEVEL_TABLE` (levels 1 to 7).
 - `src/tactics.rs`: forced-capture solver, threats, forks (also used for teaching).
+- `src/encircle.rs`: fewest moves to wall round any group (min cut by max flow), root priors; off by default (`tune encircle`).
 - `src/nn.rs`: policy/value net inference, no dependencies (format from `nn/train_net.py`).
 - `src/protocol.rs`: GTP-like text commands (table in the README); `main.rs`: stdin/stdout CLI,
   `bench`, `levelbench`, `randgames`; `lib.rs` (module list); `wasm.rs` + `clock.rs`: WebAssembly entry, JS clock.
@@ -33,6 +34,7 @@ Immutable: `play` returns a new `Game`. Tests in `test/rules.test.ts`.
 - `tools/crosscheck.ts`: replays engine random games through `packages/rules`.
 - `match/`: engine-vs-engine runner (`runner.ts`, referee = TS rules), analysis scripts, and
   stored results (`results*/`, large `.jsonl`: do not read, use `stats.py` / `show.ts`). See `match/README.md`.
+- `katagodots/`: the app's KataGoDots build (`build.sh`, wasm) and a native build for matches (`build-native.sh`, `kd_main.cpp`, runner engine `kd`).
 
 ## apps/web: the app (Vite, plain TypeScript, no framework)
 - `index.html`, `src/main.ts` (~1500 lines: screens, side menu and Back, game flow, settings: the big one), `src/view.ts` (board drawing/input, turned board), `src/style.css` (design tokens, light/dark).
