@@ -2,7 +2,10 @@
 
     python3 engine/nn/thermal_run.py [--pause 85] [--resume 70] [--log temps.csv] -- CMD ARGS...
 
-Reads the CPU package temperature (Linux /sys/class/hwmon: coretemp or k10temp, else
+Laptop CPUs boost to 90-100 C for a second or two, so the pause uses the average of the last
+--window seconds (default 20): pause when that average reaches --pause (default 85), or at once
+when a single reading reaches --hard (default 97); resume when a reading is at or below
+--resume (default 70). Reads the CPU package temperature (Linux /sys/class/hwmon: coretemp or k10temp, else
 thermal_zone) and the NVIDIA GPU temperature (`nvidia-smi`), every 2 seconds. When the hotter
 of the two reaches --pause, the command and all its child processes are stopped (SIGSTOP:
 nothing is lost, the job just waits); when both are at or below --resume they continue
@@ -90,6 +93,8 @@ def main():
     ap.add_argument("--pause", type=float, default=85)
     ap.add_argument("--resume", type=float, default=70)
     ap.add_argument("--poll", type=float, default=2)
+    ap.add_argument("--window", type=float, default=20, help="seconds averaged for the pause")
+    ap.add_argument("--hard", type=float, default=97, help="pause at once above this single reading")
     ap.add_argument("--log", default=None, help="CSV of time, cpu, gpu, state")
     ap.add_argument("--no-sensor", action="store_true")
     ap.add_argument("cmd", nargs=argparse.REMAINDER)
@@ -100,8 +105,8 @@ def main():
     h, c, g = hottest()
     if h is None and not a.no_sensor:
         sys.exit("no temperature sensor can be read; refusing to run (use --no-sensor)")
-    if h is not None and h >= a.pause:
-        print(f"already at {h:.0f} C (pause {a.pause:.0f}): waiting to cool to {a.resume:.0f} first", flush=True)
+    if h is not None and h >= a.hard:
+        print(f"already at {h:.0f} C: waiting to cool to {a.resume:.0f} first", flush=True)
         while True:
             time.sleep(a.poll)
             h, c, g = hottest()
@@ -110,6 +115,8 @@ def main():
     proc = subprocess.Popen(["nice", "-n", "19"] + cmd)
     log = open(a.log, "a") if a.log else None
     paused, paused_total, t0 = False, 0.0, time.time()
+    recent = []
+    nwin = max(1, int(a.window / a.poll))
     def stop(*_):
         signal_tree(proc.pid, signal.SIGCONT)
         proc.terminate()
@@ -118,11 +125,14 @@ def main():
         time.sleep(a.poll)
         h, c, g = hottest()
         if h is not None:
-            if not paused and h >= a.pause:
+            recent = (recent + [h])[-nwin:]
+            avg = sum(recent) / len(recent)
+            hot = h >= a.hard or (len(recent) >= nwin and avg >= a.pause)
+            if not paused and hot:
                 signal_tree(proc.pid, signal.SIGSTOP); paused = True
-                print(f"[thermal] {h:.0f} C (cpu {c}, gpu {g}): paused", flush=True)
+                print(f"[thermal] {h:.0f} C now, {avg:.0f} C average (cpu {c}, gpu {g}): paused", flush=True)
             elif paused and h <= a.resume:
-                signal_tree(proc.pid, signal.SIGCONT); paused = False
+                signal_tree(proc.pid, signal.SIGCONT); paused = False; recent = []
                 print(f"[thermal] {h:.0f} C: resumed", flush=True)
         if paused:
             paused_total += a.poll

@@ -119,4 +119,5 @@ def main():
     print("wrote", n, "positions to", a.out)
 
 
-main()
+if __name__ == "__main__":
+    main()
