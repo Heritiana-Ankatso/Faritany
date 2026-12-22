@@ -136,15 +136,26 @@ impl Cutter {
         }
         let mut flow = 0;
         while self.bfs(s, t) {
-            flow += 1; // every path crosses a free point of capacity 1
+            let mut least = INF;
+            let mut v = t;
+            while v != s {
+                let e = self.prev[v] as usize;
+                least = least.min(self.cap[e]);
+                v = self.to[e ^ 1] as usize;
+            }
+            // A path with no free point on it: no wall can close it.
+            if least >= INF {
+                return None;
+            }
+            flow += least as usize;
             if flow > limit {
                 return None;
             }
             let mut v = t;
             while v != s {
                 let e = self.prev[v] as usize;
-                self.cap[e] -= 1;
-                self.cap[e ^ 1] += 1;
+                self.cap[e] -= least;
+                self.cap[e ^ 1] += least;
                 v = self.to[e ^ 1] as usize;
             }
         }
@@ -362,6 +373,15 @@ mod tests {
     fn group_on_edge_cannot_be_enclosed() {
         let b = board(&["..o..", ".xox.", ".....", "....."]);
         assert!(targets(&b, 1, 8, 1).is_empty());
+    }
+
+    #[test]
+    fn off_in_every_level() {
+        use crate::search::{Config, LEVELS};
+        assert_eq!(Config::default().encircle_w, 0.0);
+        for n in 1..=LEVELS as u32 {
+            assert_eq!(Config::level(n).encircle_w, 0.0, "level {n}");
+        }
     }
 
     #[test]

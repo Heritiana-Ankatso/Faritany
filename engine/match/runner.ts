@@ -356,7 +356,10 @@ function makeEngine(name: string): Engine {
   // Two builds or settings of our engine can meet: `draft` and `base`.
   if (name === 'draft') return new Draft('draft', resolve(args.draft ?? 'engine/target/release/faritany-engine'), args['draft-opts'] ?? '');
   if (name === 'base') return new Draft('base', resolve(args.base ?? args.draft ?? 'engine/target/release/faritany-engine'), args['base-opts'] ?? '');
-  if (name === 'kd') return new Kd(resolve(args.kd ?? 'engine/katagodots/kd-native'), resolve(args['kd-model']!), Number(args['kd-visits'] ?? 32));
+  if (name === 'kd') {
+    if (!args['kd-model']) throw new Error('kd needs --kd-model (the KataGoDots net, see engine/katagodots/README.md)');
+    return new Kd(resolve(args.kd ?? 'engine/katagodots/kd-native'), resolve(args['kd-model']), Number(args['kd-visits'] ?? 32));
+  }
   if (name === 'oppai') return new Oppai(resolve(args.oppai!));
   if (name === 'katago') return new KataGo(resolve(args.katago!), resolve(args['katago-model']!), resolve(args['katago-cfg'] ?? 'engine/match/katago_dots.cfg'), resolve(args['katago-home']!));
   throw new Error(`unknown engine ${name}`);
