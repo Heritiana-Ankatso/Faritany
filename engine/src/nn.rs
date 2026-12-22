@@ -96,18 +96,25 @@ impl Net {
         x
     }
 
+    /// Convolution on zero-padded planes: each plane is (h + 2) rows of (w + 2), the border
+    /// zero. One long loop per weight over the whole plane (the junk it writes on the
+    /// border is zeroed again), which the compiler turns into vector code.
     fn conv(c: &Conv, x: &[f32], w: usize, h: usize, relu: bool, add: Option<&[f32]>) -> Vec<f32> {
-        let n = w * h;
+        let pw = w + 2;
+        let n = pw * (h + 2);
         let mut out = vec![0f32; c.cout * n];
+        let (lo, hi) = (pw + 1, h * pw + w + 1); // first and last interior cell (exclusive end)
         for o in 0..c.cout {
             let ob = &mut out[o * n..(o + 1) * n];
-            ob.iter_mut().for_each(|v| *v = c.b[o]);
+            ob[lo..hi].iter_mut().for_each(|v| *v = c.b[o]);
             for i in 0..c.cin {
                 let xi = &x[i * n..(i + 1) * n];
                 if c.k == 1 {
                     let wt = c.w[o * c.cin + i];
-                    for p in 0..n {
-                        ob[p] += wt * xi[p];
+                    if wt != 0.0 {
+                        for (d, s) in ob[lo..hi].iter_mut().zip(&xi[lo..hi]) {
+                            *d += wt * s;
+                        }
                     }
                 } else {
                     for dy in 0..3usize {
@@ -116,28 +123,43 @@ impl Net {
                             if wt == 0.0 {
                                 continue;
                             }
-                            // out(y, x) += wt * in(y + dy - 1, x + dx - 1)
-                            let y0 = if dy == 0 { 1 } else { 0 };
-                            let y1 = if dy == 2 { h - 1 } else { h };
-                            let x0 = if dx == 0 { 1 } else { 0 };
-                            let x1 = if dx == 2 { w - 1 } else { w };
-                            for y in y0..y1 {
-                                let sy = y + dy - 1;
-                                for xx in x0..x1 {
-                                    ob[y * w + xx] += wt * xi[sy * w + xx + dx - 1];
-                                }
+                            let start = lo + dy * pw + dx - pw - 1;
+                            for (d, s) in ob[lo..hi].iter_mut().zip(&xi[start..start + (hi - lo)]) {
+                                *d += wt * s;
                             }
                         }
                     }
                 }
             }
             if let Some(a) = add {
-                for p in 0..n {
+                for p in lo..hi {
                     ob[p] += a[o * n + p];
                 }
             }
-            if relu {
-                ob.iter_mut().for_each(|v| *v = v.max(0.0));
+            // zero the border cells inside [lo, hi) and apply relu on the rest
+            for y in 1..=h {
+                let row = y * pw;
+                ob[row] = 0.0;
+                ob[row + w + 1] = 0.0;
+                if relu {
+                    for v in &mut ob[row + 1..row + w + 1] {
+                        *v = v.max(0.0);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Input planes, padded.
+    fn padded(x: &[f32], planes: usize, w: usize, h: usize) -> Vec<f32> {
+        let (pw, n) = (w + 2, w * h);
+        let mut out = vec![0f32; planes * pw * (h + 2)];
+        for p in 0..planes {
+            for y in 0..h {
+                let src = &x[p * n + y * w..p * n + (y + 1) * w];
+                let dst = p * pw * (h + 2) + (y + 1) * pw + 1;
+                out[dst..dst + w].copy_from_slice(src);
             }
         }
         out
@@ -146,21 +168,29 @@ impl Net {
     /// (logit per point, value in -1..1 for the player to move).
     pub fn eval(&self, b: &Board) -> (Vec<f32>, f32) {
         let (w, h) = (b.w, b.h);
-        let x = Net::planes(b);
+        let x = Net::padded(&Net::planes(b), PLANES, w, h);
         let mut a = Net::conv(&self.cin, &x, w, h, true, None);
         for (c1, c2) in &self.blocks {
             let y = Net::conv(c1, &a, w, h, true, None);
             a = Net::conv(c2, &y, w, h, true, Some(&a));
         }
-        let pol = Net::conv(&self.pol, &a, w, h, false, None);
+        let pol_p = Net::conv(&self.pol, &a, w, h, false, None);
         let v = Net::conv(&self.vc, &a, w, h, true, None);
-        let n = w * h;
+        let (pw, n) = (w + 2, w * h);
+        let pn = pw * (h + 2);
+        let pol: Vec<f32> = (0..n).map(|i| pol_p[(i / w + 1) * pw + i % w + 1]).collect();
         let vch = self.vc.cout;
         let mut feat = vec![0f32; 2 * vch];
         for c in 0..vch {
-            let s = &v[c * n..(c + 1) * n];
-            feat[c] = s.iter().sum::<f32>() / n as f32;
-            feat[vch + c] = s.iter().cloned().fold(f32::MIN, f32::max);
+            let (mut sum, mut mx) = (0f32, f32::MIN);
+            for y in 0..h {
+                for &t in &v[c * pn + (y + 1) * pw + 1..c * pn + (y + 1) * pw + 1 + w] {
+                    sum += t;
+                    mx = mx.max(t);
+                }
+            }
+            feat[c] = sum / n as f32;
+            feat[vch + c] = mx;
         }
         let (w1, b1, nin, nh) = &self.fc1;
         let mut hid = vec![0f32; *nh];
