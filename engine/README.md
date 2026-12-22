@@ -44,6 +44,18 @@ Monte Carlo tree search, UCT with RAVE (all moves as first):
   moves, else block one (five times slower, and no better in tests, so off). Results
   in `match/results-reading/README.md`.
 
+## Large encirclements (off by default)
+
+`tune encircle W` (0 off) adds root priors from `src/encircle.rs`: for every group it
+counts the fewest moves that close a wall round it (a minimum vertex cut between the
+group and the edge, found by maximum flow), up to `tune encircle_limit N` moves. Our
+own walls of 2 or more moves get their cut points favoured by the dots per move
+(`tune encircle_attack A` scales that part; 0 is defence only); for our groups, the
+points that lengthen the opponent's wall most are favoured. `encircle [N]` in the text
+protocol prints the walls of both sides. Measured against KataGoDots in
+`match/results-encircle/README.md`: it stops the huge losses (collapses by 90 dots and more)
+but did not win more games, so it stays off.
+
 ## Strength levels
 
 `set level N` (1 to 7) chooses a level. No level plays a random or deliberately bad
