@@ -4,6 +4,7 @@ pub mod clock;
 pub mod encircle;
 pub mod nn;
 pub mod protocol;
+pub mod puct;
 pub mod search;
 pub mod tactics;
 #[cfg(target_arch = "wasm32")]

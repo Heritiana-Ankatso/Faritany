@@ -99,12 +99,12 @@ def export(net, path):
     open(path, "wb").write(b"".join(out))
 
 
-def load(paths):
+def load(paths, teacher=False):
     groups = {}
     for p in paths:
         for line in open(p):
             t = line.split()
-            w, h, turn, last, diff = map(int, t[:5])
+            w, h, turn, last = map(int, t[:4])
             pol = np.zeros(w * h, dtype=np.float32)
             if len(t) > 7:
                 for kv in t[7].split(","):
@@ -113,9 +113,13 @@ def load(paths):
             if pol.sum() == 0:
                 continue
             pol /= pol.sum()
-            d = diff if turn == 1 else -diff
-            z = 1.0 if d > 0 else (-1.0 if d < 0 else 0.0)
-            v = 0.5 * z + 0.5 * math.tanh(d / 10.0)
+            if teacher:  # label.py: the teacher net's value for the player to move
+                v = float(t[4])
+            else:        # selfplay: final Blue-minus-Red score
+                diff = int(t[4])
+                d = diff if turn == 1 else -diff
+                z = 1.0 if d > 0 else (-1.0 if d < 0 else 0.0)
+                v = 0.5 * z + 0.5 * math.tanh(d / 10.0)
             groups.setdefault((w, h), []).append((planes(w, h, turn, last, t[5], t[6]), pol, v))
     return groups
 
@@ -143,10 +147,11 @@ def main():
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--teacher", action="store_true", help="data from label.py (teacher value)")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a = ap.parse_args()
     rng = random.Random(1)
-    groups = load(a.data)
+    groups = load(a.data, a.teacher)
     # hold out a tenth for the report
     test = {k: v[::10] for k, v in groups.items()}
     train = {k: [x for i, x in enumerate(v) if i % 10] for k, v in groups.items()}

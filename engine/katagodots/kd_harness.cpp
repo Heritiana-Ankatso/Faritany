@@ -276,6 +276,45 @@ KD_API int kd_search(int maxVisits, int maxMs, float cpuct, unsigned seed) {
     return -2;
   }
 }
+// One net evaluation of the current position, for training data: the value for the
+// player to move (-1..1) and the policy over the legal points (sums to 1).
+static std::vector<float> g_label;
+static float g_labelValue = 0;
+KD_API int kd_label() {
+  try {
+    S.error.clear();
+    g_label.assign((size_t)S.w * S.h, 0.f);
+    Board b = *S.bp;
+    BoardHistory hh = *S.hp;
+    Player pla = S.next;
+    hh.setPresumedNextMovePla(pla);
+    NNResultBuf buf;
+    buf.hasResult = false;
+    buf.includeOwnerMap = false;
+    buf.errorLogLockout = false;
+    MiscNNInputParams params;
+    params.symmetry = 0;
+    S.eval->evaluate(b, hh, pla, params, buf, true, false);
+    const NNOutput& out = *buf.result;
+    g_labelValue = pla == P_WHITE ? out.whiteWinProb - out.whiteLossProb : out.whiteLossProb - out.whiteWinProb;
+    float sum = 0;
+    for (int y = 0; y < b.y_size; y++)
+      for (int x = 0; x < b.x_size; x++) {
+        Loc l = Location::getLoc(x, y, b.x_size);
+        if (b.getColor(l) == C_EMPTY && hh.isLegal(b, l, pla)) {
+          float p = out.policyProbs[NNPos::locToPos(l, b.x_size, out.nnXLen, out.nnYLen)];
+          if (p > 0) { g_label[(size_t)y * S.w + x] = p; sum += p; }
+        }
+      }
+    if (sum > 0) for (auto& p : g_label) p /= sum;
+    return 0;
+  } catch (std::exception& e) {
+    S.error = e.what();
+    return 1;
+  }
+}
+KD_API float kd_label_value() { return g_labelValue; }
+KD_API float kd_label_policy(int i) { return g_label[i]; }
 KD_API int kd_playouts() { return S.playouts; }
 KD_API float kd_root_win() { return S.rootWin; }
 KD_API int kd_root_count() { return (int)S.root.size(); }

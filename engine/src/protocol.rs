@@ -13,6 +13,10 @@ pub struct Engine {
     last: String,
     /// Every root move of the last search, for `rootstats`.
     root: String,
+    /// Net for `puct` (loadnet), and its settings.
+    #[cfg(not(target_arch = "wasm32"))]
+    net: Option<crate::nn::Net>,
+    pub puct: crate::puct::PuctConfig,
 }
 
 /// The answer to one command.
@@ -54,6 +58,9 @@ impl Engine {
             board: Board::new(20, 24, false),
             last: String::new(),
             root: String::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            net: None,
+            puct: crate::puct::PuctConfig { visits: 0, ..Default::default() },
         }
     }
 
@@ -91,6 +98,23 @@ impl Engine {
                 let apply = parts[0] == "genmove";
                 if board.over {
                     return Some(Reply::err("game over"));
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.puct.visits > 0 {
+                    if let Some(net) = &self.net {
+                        let r = crate::puct::search(board, net, &self.puct, &[]);
+                        return Some(match r.best {
+                            Some(i) => {
+                                let (x, y) = board.xy(i);
+                                if apply {
+                                    let _ = board.play(i);
+                                }
+                                self.last = format!("puct visits {} value {:.3}", self.puct.visits, r.value);
+                                Reply::ok(format!("{} {}", x, y))
+                            }
+                            None => Reply::err("no move"),
+                        });
+                    }
                 }
                 let r = search(board, &self.cfg);
                 match r.best {
@@ -159,6 +183,31 @@ impl Engine {
                     _ => Reply::err("usage: neteval PATH"),
                 }
             }
+            #[cfg(not(target_arch = "wasm32"))]
+            "loadnet" => match parts.get(1).map(|p| std::fs::read(p)) {
+                Some(Ok(bytes)) => match crate::nn::Net::from_bytes(&bytes) {
+                    Ok(n) => {
+                        self.net = Some(n);
+                        Reply::ok("")
+                    }
+                    Err(e) => Reply::err(e),
+                },
+                _ => Reply::err("usage: loadnet PATH"),
+            },
+            "state" => {
+                // state: W H turn last dots territory (one digit per point), for nn/label.py
+                let digits = |v: &Vec<u8>| v.iter().map(|&d| (b'0' + d) as char).collect::<String>();
+                let last = if board.last[0] == usize::MAX { -1 } else { board.last[0] as i64 };
+                Reply::ok(format!(
+                    "{} {} {} {} {} {}",
+                    board.w,
+                    board.h,
+                    board.turn,
+                    last,
+                    digits(&board.dots),
+                    digits(&board.territory)
+                ))
+            }
             "ringgaps" => {
                 let g = crate::search::ring_gaps(board, board.turn);
                 Reply::ok(
@@ -176,6 +225,9 @@ impl Engine {
                     (Some("margin_w"), Some(v)) => cfg.margin_w = v,
                     (Some("margin_s"), Some(v)) => cfg.margin_s = v,
                     (Some("local_p"), Some(v)) => cfg.local_p = v,
+                    (Some("puct_visits"), Some(v)) => self.puct.visits = v as usize,
+                    (Some("puct_c"), Some(v)) => self.puct.cpuct = v,
+                    (Some("puct_k"), Some(v)) => self.puct.top_k = v as usize,
                     (Some("safety"), Some(v)) => cfg.safety = v > 0.5,
                     (Some("local_own"), Some(v)) => cfg.local_own = v,
                     (Some("local_r"), Some(v)) => cfg.local_r = v as usize,
