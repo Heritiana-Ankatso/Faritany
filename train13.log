@@ -1,0 +1,2747 @@
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 57.47): paused
+[thermal] 57 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 57.5): paused
+[thermal] 58 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 57.81): paused
+[thermal] 58 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 57.84): paused
+[thermal] 58 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 58.03): paused
+[thermal] 58 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 58.19): paused
+[thermal] 58 C: resumed
+[thermal] 85 C now, 84 C average (cpu 85.0, gpu 60.25): paused
+[thermal] 59 C: resumed
+[thermal] 85 C now, 84 C average (cpu 85.0, gpu 60.66): paused
+[thermal] 60 C: resumed
+[thermal] 85 C now, 85 C average (cpu 85.0, gpu 60.97): paused
+[thermal] 60 C: resumed
+[thermal] 86 C now, 86 C average (cpu 86.0, gpu 61.28): paused
+[thermal] 61 C: resumed
+[thermal] 85 C now, 85 C average (cpu 85.0, gpu 61.44): paused
+[thermal] 61 C: resumed
+[thermal] 85 C now, 85 C average (cpu 85.0, gpu 61.69): paused
+[thermal] 61 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 61.75): paused
+[thermal] 61 C: resumed
+[thermal] 86 C now, 86 C average (cpu 86.0, gpu 62.03): paused
+[thermal] 62 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 62.25): paused
+[thermal] 61 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 62.34): paused
+[thermal] 62 C: resumed
+[thermal] 85 C now, 85 C average (cpu 85.0, gpu 62.59): paused
+[thermal] 62 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 62.88): paused
+[thermal] 63 C: resumed
+[thermal] 90 C now, 90 C average (cpu 90.0, gpu 62.94): paused
+[thermal] 62 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 63.16): paused
+[thermal] 63 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 63.25): paused
+[thermal] 63 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 63.56): paused
+[thermal] 63 C: resumed
+[thermal] 85 C now, 85 C average (cpu 85.0, gpu 63.75): paused
+[thermal] 63 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 63.75): paused
+[thermal] 63 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 63.94): paused
+[thermal] 63 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 64.12): paused
+[thermal] 63 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 64.19): paused
+[thermal] 64 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 64.44): paused
+[thermal] 64 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 64.41): paused
+[thermal] 64 C: resumed
+[thermal] 90 C now, 90 C average (cpu 90.0, gpu 64.5): paused
+[thermal] 64 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 64.78): paused
+[thermal] 65 C: resumed
+[thermal] 87 C now, 87 C average (cpu 87.0, gpu 64.75): paused
+[thermal] 65 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 65.0): paused
+[thermal] 65 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 65.22): paused
+[thermal] 64 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 65.19): paused
+[thermal] 65 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 65.25): paused
+[thermal] 66 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 65.56): paused
+[thermal] 65 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 65.62): paused
+[thermal] 65 C: resumed
+[thermal] 90 C now, 90 C average (cpu 90.0, gpu 65.69): paused
+[thermal] 65 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 65.81): paused
+[thermal] 65 C: resumed
+[thermal] 89 C now, 89 C average (cpu 89.0, gpu 65.84): paused
+[thermal] 65 C: resumed
+[thermal] 90 C now, 90 C average (cpu 90.0, gpu 66.0): paused
+[thermal] 65 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 66.03): paused
+[thermal] 66 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 66.12): paused
+[thermal] 66 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 66.44): paused
+[thermal] 68 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 66.5): paused
+[thermal] 68 C: resumed
+[thermal] 94 C now, 87 C average (cpu 94.0, gpu 66.75): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 66.69): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 66.81): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 66.81): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 66.88): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.03): paused
+[thermal] 66 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 66.91): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.06): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.09): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 66.94): paused
+[thermal] 66 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 66.75): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 66.91): paused
+[thermal] 66 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 66.88): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 66.94): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.12): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 67.03): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.06): paused
+[thermal] 66 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.0): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 67.03): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.25): paused
+[thermal] 66 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 67.06): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.19): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.12): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.38): paused
+[thermal] 66 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 67.25): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.28): paused
+[thermal] 66 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.38): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.28): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.25): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.31): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.38): paused
+[thermal] 67 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 67.34): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.38): paused
+[thermal] 67 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.56): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.41): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.56): paused
+[thermal] 66 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.59): paused
+[thermal] 66 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.47): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.66): paused
+[thermal] 66 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.56): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.66): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.75): paused
+[thermal] 67 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 67.62): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.81): paused
+[thermal] 67 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.84): paused
+[thermal] 67 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 67.88): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.81): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.81): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.75): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.84): paused
+[thermal] 67 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 68.03): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 67.88): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 68.09): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 68.12): paused
+[thermal] 67 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 68.09): paused
+[thermal] 67 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 68.38): paused
+[thermal] 67 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 68.22): paused
+[thermal] 67 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 68.34): paused
+[thermal] 67 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 68.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 68.41): paused
+[thermal] 67 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 68.31): paused
+[thermal] 69 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 68.53): paused
+[thermal] 68 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 68.66): paused
+[thermal] 68 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 68.62): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 68.91): paused
+[thermal] 68 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 68.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 68.97): paused
+[thermal] 68 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.16): paused
+[thermal] 68 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.31): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.47): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.56): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.53): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.62): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.72): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.66): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+{(13, 13): 135210} positions for training
+epoch 1 train 3.428 test policy 3.179 value mse 0.129
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.38): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.47): paused
+[thermal] 69 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.28): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 88 C now, 88 C average (cpu 88.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.38): paused
+[thermal] 68 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 69.47): paused
+[thermal] 68 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.62): paused
+[thermal] 68 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.62): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.66): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.66): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.72): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+epoch 2 train 3.182 test policy 3.147 value mse 0.076
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.28): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.47): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.47): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.56): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+epoch 3 train 3.117 test policy 3.098 value mse 0.099
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.06): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.47): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.03): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.03): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+epoch 4 train 3.077 test policy 3.060 value mse 0.061
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.47): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.06): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.06): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+epoch 5 train 3.049 test policy 3.069 value mse 0.027
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.66): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.47): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.72): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.09): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.88): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.03): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.03): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 91 C now, 91 C average (cpu 91.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.03): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 70 C: resumed
+[thermal] 100 C now, 100 C average (cpu 100.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 69 C: resumed
+epoch 6 train 3.027 test policy 3.046 value mse 0.059
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.5): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.09): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.97): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.75): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.94): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.88): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.91): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 71.0): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.78): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.75): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.69): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.69): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.53): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.47): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.5): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.56): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.59): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.62): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.66): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.72): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.5): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.47): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.56): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.53): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.44): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.47): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.16): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.28): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+epoch 7 train 3.007 test policy 3.020 value mse 0.036
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.44): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.38): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.47): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.31): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.34): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.41): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.25): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.38): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.31): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 70 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.28): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.22): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.25): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.75): paused
+[thermal] 68 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.5): paused
+[thermal] 68 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.62): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.69): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.66): paused
+[thermal] 68 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.66): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.72): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+epoch 8 train 2.990 test policy 3.017 value mse 0.025
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.06): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.69): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.88): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 92 C now, 92 C average (cpu 92.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+epoch 9 train 2.976 test policy 2.995 value mse 0.016
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.19): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 70 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 70 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 95 C now, 95 C average (cpu 95.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.06): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 70 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.09): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.16): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.97): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 70.03): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 70.0): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.84): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 70.12): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.62): paused
+[thermal] 69 C: resumed
+[thermal] 97 C now, 97 C average (cpu 97.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.88): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.94): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.62): paused
+[thermal] 68 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.53): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.78): paused
+[thermal] 68 C: resumed
+[thermal] 93 C now, 93 C average (cpu 93.0, gpu 69.59): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.78): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.62): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.81): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.91): paused
+[thermal] 69 C: resumed
+[thermal] 96 C now, 96 C average (cpu 96.0, gpu 69.75): paused
+[thermal] 69 C: resumed
+[thermal] 94 C now, 94 C average (cpu 94.0, gpu 69.66): paused
+[thermal] 69 C: resumed
+epoch 10 train 2.964 test policy 2.992 value mse 0.019
+epoch 11 train 2.956 test policy 2.984 value mse 0.014
+epoch 12 train 2.951 test policy 2.982 value mse 0.013
+wrote ../net13-v1.bin
+[thermal] finished; paused about 1437 s of 3475 s
