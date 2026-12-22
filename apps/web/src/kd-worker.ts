@@ -88,6 +88,7 @@ async function ready(job: KdJob): Promise<Mod> {
 async function run(job: KdJob): Promise<KdReply> {
   const m = await ready(job);
   // The net was trained on boards up to 39 x 32: a taller board is turned on its side.
+  // KataGoDots is compiled for at most 39 points each way (kdFits in board-size.ts).
   const flip = job.height > 32 && job.width <= 32;
   const w = flip ? job.height : job.width;
   const h = flip ? job.width : job.height;

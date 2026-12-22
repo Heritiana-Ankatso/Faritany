@@ -1,6 +1,7 @@
 // KataGoDots as the computer player, seen from the app (see kd-worker.ts).
 import { Capacitor } from '@capacitor/core';
 import { newGame, play, type Game, type Player } from '@faritany/rules';
+import { kdFits } from './board-size';
 import type { Choice } from './engine-client';
 import type { KdJob, KdReply } from './kd-worker';
 
@@ -24,7 +25,16 @@ export function modelUrl(): string {
   return base + 'katagodots/net.dat';
 }
 
-function get(): Worker {
+/** The board size the worker's net was opened for. */
+let workerFor = '';
+
+/**
+ * The worker, new for each board size: the net keeps memory for every size it opened, and a
+ * few sizes in one worker fill the WebAssembly memory (KataGoDots then fails with bad_alloc).
+ */
+function get(key: string): Worker {
+  if (worker && workerFor !== key) { worker.terminate(); worker = null; }
+  workerFor = key;
   worker ??= new Worker(new URL('./kd-worker.ts', import.meta.url), { type: 'module' });
   return worker;
 }
@@ -46,10 +56,11 @@ function describe(game: Game): Pick<KdJob, 'stones' | 'moves'> {
 
 /** KataGoDots' move for the player to move in `game`, or null if cancelled or failed. */
 export function chooseKdMove(game: Game, seconds: number): Promise<Choice | null> {
-  const mine = generation;
-  const w = get();
-  const id = nextId++;
   const o = game.options;
+  if (!kdFits(o)) return Promise.resolve(null);
+  const mine = generation;
+  const w = get(`${o.width}x${o.height}${o.captureAgain ? 'a' : ''}`);
+  const id = nextId++;
   const job: KdJob = {
     id, type: 'search', modelUrl: modelUrl(), width: o.width, height: o.height, captureAgain: o.captureAgain,
     ...describe(game), maxMs: seconds * 1000, maxVisits: 400,
