@@ -1,8 +1,9 @@
 import {
-  DEFAULT_OPTIONS, type Game, type Options, type Player, SIZES, isLegal, newGame, play, replay, requestStop, resign, score, winner,
+  DEFAULT_OPTIONS, type Game, type Options, type Player, isLegal, newGame, play, replay, requestStop, resign, score, winner,
 } from '@faritany/rules';
 import { captureMoves, nextCapture, previousCapture } from './capture-jump';
 import { type Choice, cancelSearch, chooseMove as chooseOwnMove, warmUp } from './engine-client';
+import { BOARD_LIMITS, KD_MAX, chosenSize, kdFits, sizeName, validSide } from './board-size';
 import { DEFAULT_KD_TIME, KD_TIMES, chooseKdMove, setKdProgress } from './kd-client';
 import { type Key, type Lang, lang, setLang, t, translatePage } from './i18n';
 import { renderJumpLesson } from './jump-lesson';
@@ -41,6 +42,8 @@ interface Setup {
   engine: 'faritany' | 'katagodots';
   /** KataGoDots' thinking time, an index of KD_TIMES. */
   kdTime: number;
+  /** The last width and height the player chose as their own size. */
+  custom?: { width: number; height: number };
 }
 
 interface Saved {
@@ -97,7 +100,13 @@ view.autoTurn = prefs.turn;
 
 /** The computer's move in `g`, from the engine chosen in the setup. */
 function chooseMove(g: Game, level: number): Promise<Choice | null> {
+  if (setup.engine === 'katagodots' && !kdFits(g.options)) return Promise.resolve(null);
   return setup.engine === 'katagodots' ? chooseKdMove(g, KD_TIMES[setup.kdTime] ?? KD_TIMES[DEFAULT_KD_TIME]) : chooseOwnMove(g, level);
+}
+
+/** Why the computer has no move: KataGoDots cannot play on this board, or the engine failed. */
+function failedNotice(g: Game): string {
+  return setup.engine === 'katagodots' && !kdFits(g.options) ? t('kdTooBig', KD_MAX) : t('engineFailed');
 }
 
 /** 'level 3' or 'KataGoDots, 8 s'. */
@@ -372,7 +381,7 @@ async function think(): Promise<void> {
   if (game !== g || !thinking) return;
   thinking = false;
   if (!choice || !isLegal(g, choice.move)) {
-    notice = t('engineFailed');
+    notice = failedNotice(g);
     refresh();
     return;
   }
@@ -456,7 +465,7 @@ async function askComputerToStop(): Promise<void> {
   if (game !== g || !thinking) return;
   thinking = false;
   if (!choice) {
-    notice = t('engineFailed');
+    notice = failedNotice(g);
     refresh();
     return;
   }
@@ -794,8 +803,7 @@ function openSetup(): void {
   radio(setupForm, 'engine', setup.engine);
   radio(setupForm, 'kdtime', String(setup.kdTime));
   $<HTMLInputElement>('level').value = String(setup.level);
-  const size = Object.entries(SIZES).find(([, s]) => s.width === o.width && s.height === o.height)?.[0] ?? 'medium';
-  radio(setupForm, 'size', size);
+  showSize(setupForm, '', 'size', o);
   radio(setupForm, 'start', o.start);
   radio(setupForm, 'again', o.captureAgain ? 'yes' : 'no');
   $('discard').hidden = game.moves.length === 0 || game.over;
@@ -811,9 +819,55 @@ function syncSetup(): void {
   $('own-opts').hidden = kd;
   $('kd-opts').hidden = !kd;
   describeLevel();
+  const size = syncSize(setupForm, '', 'size');
+  const tooBig = mode === 'computer' && kd && size !== null && !kdFits(size);
+  $('kd-size').hidden = !tooBig;
+  $('kd-size').textContent = tooBig ? t('kdTooBig', KD_MAX) : '';
+  $<HTMLButtonElement>('begin').disabled = tooBig;
+}
+
+// ---- board size (setup and host dialogs share it; `pre` is the id prefix of the custom fields)
+
+/** Show the size of `o` in a dialog: its named size, or the custom numbers. */
+function showSize(form: HTMLFormElement, pre: string, name: string, o: Options): void {
+  const named = sizeName(o);
+  radio(form, name, named);
+  const custom = named === 'custom' ? o : setup.custom ?? { width: 20, height: 24 };
+  $<HTMLInputElement>(pre + 'cw').value = String(custom.width);
+  $<HTMLInputElement>(pre + 'ch').value = String(custom.height);
+  syncSize(form, pre, name);
+}
+
+/** Show or hide the custom fields; the size chosen, or null while a typed number is out of range. */
+function syncSize(form: HTMLFormElement, pre: string, name: string): { width: number; height: number } | null {
+  const named = new FormData(form).get(name);
+  const custom = named === 'custom';
+  const cw = $<HTMLInputElement>(pre + 'cw');
+  const ch = $<HTMLInputElement>(pre + 'ch');
+  $(pre + 'custom-size').hidden = !custom;
+  // Hidden fields must not stop the form (a required field out of sight cannot be focused).
+  cw.disabled = ch.disabled = !custom;
+  const ok = validSide(cw.value) && validSide(ch.value);
+  $(pre + 'custom-label').textContent = ok ? t('points', cw.value.trim(), ch.value.trim()) : '';
+  if (custom && !ok) return null;
+  return chosenSize(named, cw.value, ch.value, setup.custom ?? { width: 20, height: 24 });
+}
+
+/** The size chosen in a dialog, remembering a custom one for next time. */
+function takeSize(form: HTMLFormElement, pre: string, name: string): { width: number; height: number } {
+  const size = syncSize(form, pre, name) ?? chosenSize('custom', $<HTMLInputElement>(pre + 'cw').value, $<HTMLInputElement>(pre + 'ch').value, setup.custom ?? { width: 20, height: 24 });
+  if (sizeName(size) === 'custom') setup = { ...setup, custom: size };
+  return size;
+}
+
+function translateSizes(): void {
+  for (const pre of ['', 'h']) $(pre + 'size-help').textContent = t('sizeHelp', BOARD_LIMITS.min, BOARD_LIMITS.max);
+  syncSize(setupForm, '', 'size');
+  syncSize(hostForm, 'h', 'hsize');
 }
 
 setupForm.addEventListener('change', syncSetup);
+setupForm.addEventListener('input', syncSetup);
 $('level').addEventListener('input', describeLevel);
 setupDlg.addEventListener('close', () => {
   if (setupDlg.returnValue !== 'start') return;
@@ -824,8 +878,9 @@ setupDlg.addEventListener('close', () => {
     level: Math.min(LEVELS, Math.max(1, Number(form.get('level')) || DEFAULT_LEVEL)),
     engine: form.get('engine') === 'katagodots' ? 'katagodots' : 'faritany',
     kdTime: Math.min(KD_TIMES.length - 1, Math.max(0, Number(form.get('kdtime') ?? DEFAULT_KD_TIME))),
+    custom: setup.custom,
   };
-  const size = SIZES[(form.get('size') as keyof typeof SIZES) ?? 'medium'] ?? SIZES.medium;
+  const size = takeSize(setupForm, '', 'size');
   startGame({ ...size, captureAgain: form.get('again') === 'yes', start: form.get('start') === 'cross' ? 'cross' : 'empty' });
 });
 for (const el of document.querySelectorAll<HTMLElement>('[data-size]')) {
@@ -986,6 +1041,7 @@ function translateAll(): void {
   translatePage();
   showApkOffer();
   for (const el of document.querySelectorAll<HTMLElement>('[data-w]')) el.textContent = t('points', el.dataset.w!, el.dataset.h!);
+  translateSizes();
   $('version').textContent = versionText();
   describeLevel();
   refreshHistory();
@@ -1336,19 +1392,20 @@ const codeDlg = $<HTMLDialogElement>('hostcode');
 
 function openHostSetup(): void {
   const o = game.options;
-  const size = Object.entries(SIZES).find(([, s]) => s.width === o.width && s.height === o.height)?.[0] ?? 'medium';
   radio(hostForm, 'hcolour', String(setup.human));
-  radio(hostForm, 'hsize', size);
+  showSize(hostForm, 'h', 'hsize', o);
   radio(hostForm, 'hstart', o.start);
   radio(hostForm, 'hagain', o.captureAgain ? 'yes' : 'no');
   hostDlg.returnValue = '';
   hostDlg.showModal();
 }
 
+for (const ev of ['change', 'input']) hostForm.addEventListener(ev, () => syncSize(hostForm, 'h', 'hsize'));
+
 hostDlg.addEventListener('close', () => {
   if (hostDlg.returnValue !== 'start') return;
   const form = new FormData(hostForm);
-  const size = SIZES[(form.get('hsize') as keyof typeof SIZES) ?? 'medium'] ?? SIZES.medium;
+  const size = takeSize(hostForm, 'h', 'hsize');
   const options: Options = { ...size, captureAgain: form.get('hagain') === 'yes', start: form.get('hstart') === 'cross' ? 'cross' : 'empty' };
   void hostGame(options, form.get('hcolour') === '2' ? 2 : 1);
 });

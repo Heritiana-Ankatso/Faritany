@@ -212,7 +212,14 @@
           <label><input type="radio" name="hsize" value="small" /><span><i class="mini s"></i><b data-t="small"></b><small data-size="13x13"></small></span></label>
           <label><input type="radio" name="hsize" value="medium" /><span><i class="mini m"></i><b data-t="medium"></b><small data-size="20x24"></small></span></label>
           <label><input type="radio" name="hsize" value="large" /><span><i class="mini l"></i><b data-t="large"></b><small data-size="32x39"></small></span></label>
+          <label><input type="radio" name="hsize" value="custom" /><span><i class="mini c"></i><b data-t="customSize"></b><small id="hcustom-label"></small></span></label>
         </fieldset>
+        <div class="custom-size" id="hcustom-size" hidden>
+          <label><span data-t="sizeAcross"></span><input type="number" id="hcw" name="hcw" inputmode="numeric" min="5" max="60" step="1" required /></label>
+          <span class="times" aria-hidden="true">×</span>
+          <label><span data-t="sizeDown"></span><input type="number" id="hch" name="hch" inputmode="numeric" min="5" max="60" step="1" required /></label>
+          <p class="muted small size-help" id="hsize-help"></p>
+        </div>
         <fieldset class="seg">
           <legend data-t="start"></legend>
           <label><input type="radio" name="hstart" value="empty" /><span data-t="empty"></span></label>
@@ -289,7 +296,15 @@
           <label><input type="radio" name="size" value="small" /><span><i class="mini s"></i><b data-t="small"></b><small data-size="13x13"></small></span></label>
           <label><input type="radio" name="size" value="medium" /><span><i class="mini m"></i><b data-t="medium"></b><small data-size="20x24"></small></span></label>
           <label><input type="radio" name="size" value="large" /><span><i class="mini l"></i><b data-t="large"></b><small data-size="32x39"></small></span></label>
+          <label><input type="radio" name="size" value="custom" /><span><i class="mini c"></i><b data-t="customSize"></b><small id="custom-label"></small></span></label>
         </fieldset>
+        <div class="custom-size" id="custom-size" hidden>
+          <label><span data-t="sizeAcross"></span><input type="number" id="cw" name="cw" inputmode="numeric" min="5" max="60" step="1" required /></label>
+          <span class="times" aria-hidden="true">×</span>
+          <label><span data-t="sizeDown"></span><input type="number" id="ch" name="ch" inputmode="numeric" min="5" max="60" step="1" required /></label>
+          <p class="muted small size-help" id="size-help"></p>
+        </div>
+        <p class="size-warn" id="kd-size" hidden></p>
         <fieldset class="seg">
           <legend data-t="start"></legend>
           <label><input type="radio" name="start" value="empty" /><span data-t="empty"></span></label>
@@ -303,7 +318,7 @@
         <p id="discard" class="muted" data-t="discard"></p>
         <menu class="actions">
           <button value="cancel" formnovalidate data-t="cancel"></button>
-          <button value="start" class="primary" data-t="begin"></button>
+          <button value="start" class="primary" id="begin" data-t="begin"></button>
         </menu>
       </form>
     </dialog>

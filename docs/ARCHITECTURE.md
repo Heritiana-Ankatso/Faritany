@@ -28,7 +28,7 @@ Immutable: `play` returns a new `Game`. Tests in `test/rules.test.ts`.
 - `src/nn.rs`: policy/value net inference, no dependencies (format from `nn/train_net.py`).
 - `src/protocol.rs`: GTP-like text commands (table in the README); `main.rs`: stdin/stdout CLI,
   `bench`, `levelbench`, `randgames`; `lib.rs` (module list); `wasm.rs` + `clock.rs`: WebAssembly entry, JS clock.
-- `tests/`: `rules.rs`, `tactics.rs`, `levels.rs`, `nn.rs` (with `fixtures/`).
+- `tests/`: `rules.rs`, `tactics.rs`, `levels.rs`, `nn.rs` (with `fixtures/`), `sizes.rs` (every board size the app offers).
 - `wasm/`: **committed** build (`faritany_engine.wasm`, JS loader `faritany-engine.js` + `.d.ts`),
   `build.sh`, `source-hash.sh` / `source.sha256` (hash of the sources it was built from), `smoke-test.mjs`.
 - `tools/crosscheck.ts`: replays engine random games through `packages/rules`.
@@ -41,13 +41,14 @@ Immutable: `play` returns a new `Game`. Tests in `test/rules.test.ts`.
 - Computer player: `engine-client.ts` (picks level, runs parallel searches, merges) → `engine-worker.ts` (one search in a Worker, loads the wasm) ; `levels.ts` (level budgets, mirror `LEVEL_TABLE`).
 - KataGoDots opponent: `kd-client.ts` (thinking times, fetches the net) → `kd-worker.ts` (runs `engine/katagodots` in a Worker).
 - Content: `i18n.ts` (en/fr strings, `t()`), `learn.ts` (how-to/lessons text + diagrams), `jump-lesson.ts` and `traps-lesson.ts` (interactive lessons; positions in `traps-data.ts`).
+- Board size: `board-size.ts` (the three pages or your own width and height, 5 to 60 points each way; KataGoDots up to 39).
 - Game data: `record.ts` (read/write game record text, several games per text), `history.ts` (saved games, localStorage), `capture-jump.ts` (review: jump between captures), `prefs.ts`, `sound.ts`.
 - Device: `device.ts` (save and share records, full screen, keep the screen on; Android side `DevicePlugin.java`).
 - Two devices: `net/protocol.ts` (host keeps the game, guest shows it), `net/lan.ts` (Android LAN server and sockets), `net/join-link.ts` (join links and QR addresses), `net/qr.ts` (QR code drawing).
 - Updates: `update.ts` (web: new build via `version.json`), `release.ts` (Android: checks GitHub Releases for newer APK), `native-update.ts` (Android in-app updater: changed web files only, or the APK).
 - `public/`: `sw.js` (service worker), `manifest.webmanifest`, icon.
 - `android/`: Capacitor project (`mg.faritany.app`); `signing.sha256` pins the release cert. `capacitor.config.json`.
-- Tests: `test/` (vitest) for capture-jump, history, jump-lesson, traps-lesson, record, view, net, bundle-manifest, release.
+- Tests: `test/` (vitest) for board-size, capture-jump, history, jump-lesson, traps-lesson, record, view, net, bundle-manifest, release.
 
 ## packages/study + docs/lessons
 `packages/study/src` (`collect`, `long`, `patterns`, `race`, `traps`): solver-based studies on the engine's
