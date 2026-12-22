@@ -47,3 +47,18 @@ policy as the prior, net value instead of random games, or mixed with them) in
 `search.rs`, measured against the current engine with `engine/match/runner.ts`.
 That should wait for a first trained net: if its held-out policy loss and value error
 are poor, more data or a larger net come first.
+
+## Laptops: keep it cool
+
+Run every heavy job through the guard, which pauses it (nothing is lost) at 85 °C and
+resumes at 70 °C, reading the CPU and the NVIDIA GPU temperature, at lowest priority:
+
+```sh
+python3 engine/nn/thermal_run.py --log temps.csv -- \
+    python3 engine/nn/label.py --workers 4 ... --out lab13.txt
+python3 engine/nn/thermal_run.py --log temps.csv -- \
+    python3 engine/nn/train_net.py --threads 4 --amp --ckpt run.pt ...
+```
+
+`label.py` appends each finished game to its output, `train_net.py --ckpt` saves every
+epoch and resumes, so a stop at any moment loses at most one game or one epoch.

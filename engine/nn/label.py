@@ -45,6 +45,7 @@ class Proc:
 
 def work(a):
     args, seed = a
+    part = open(f"{args.out}.part{seed % 1000}", "a")  # appended game by game: a stop loses nothing
     rnd = random.Random(seed)
     w, h = map(int, args.size.split("x"))
     eng = Proc([args.engine]); kd = Proc([args.kd])
@@ -87,8 +88,12 @@ def work(a):
             except RuntimeError:
                 break
             ply += 1; filled += 1
-    eng.close(); kd.close()
-    return lines
+        for l in lines:
+            part.write(l + "\n")
+        part.flush()
+        lines = []
+    eng.close(); kd.close(); part.close()
+    return []
 
 
 def main():
@@ -97,18 +102,20 @@ def main():
     ap.add_argument("--engine", required=True)
     ap.add_argument("--size", default="13x13")
     ap.add_argument("--games", type=int, default=20, help="games per worker")
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=4, help="parallel games; keep low on a laptop")
     ap.add_argument("--max-fill", type=float, default=0.6)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     with Pool(a.workers) as p:
         res = p.map(work, [(a, a.seed * 100 + k) for k in range(a.workers)])
+    import glob, os
     n = 0
-    with open(a.out, "w") as f:
-        for r in res:
-            for l in r:
-                f.write(l + "\n"); n += 1
+    with open(a.out, "a") as f:
+        for part in sorted(glob.glob(a.out + ".part*")):
+            for l in open(part):
+                f.write(l); n += 1
+            os.remove(part)
     print("wrote", n, "positions to", a.out)
 
 
