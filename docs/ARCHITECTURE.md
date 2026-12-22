@@ -26,6 +26,8 @@ Immutable: `play` returns a new `Game`. Tests in `test/rules.test.ts`.
 - `src/tactics.rs`: forced-capture solver, threats, forks (also used for teaching).
 - `src/encircle.rs`: fewest moves to wall round any group (min cut by max flow), root priors; off by default (`tune encircle`).
 - `src/nn.rs`: policy/value net inference, no dependencies (format from `nn/train_net.py`).
+- `nn/` (Python): `train_net.py` trainer, `label.py` teacher labelling, `thermal_run.py` pauses a job when the machine is hot (README there).
+- `src/puct.rs`: tree search guided by a net (`loadnet`, `tune puct_visits`); off by default.
 - `src/protocol.rs`: GTP-like text commands (table in the README); `main.rs`: stdin/stdout CLI,
   `bench`, `levelbench`, `randgames`; `lib.rs` (module list); `wasm.rs` + `clock.rs`: WebAssembly entry, JS clock.
 - `tests/`: `rules.rs`, `tactics.rs`, `levels.rs`, `nn.rs` (with `fixtures/`), `sizes.rs` (every board size the app offers).

@@ -99,12 +99,12 @@ def export(net, path):
     open(path, "wb").write(b"".join(out))
 
 
-def load(paths):
+def load(paths, teacher=False):
     groups = {}
     for p in paths:
         for line in open(p):
             t = line.split()
-            w, h, turn, last, diff = map(int, t[:5])
+            w, h, turn, last = map(int, t[:4])
             pol = np.zeros(w * h, dtype=np.float32)
             if len(t) > 7:
                 for kv in t[7].split(","):
@@ -113,9 +113,13 @@ def load(paths):
             if pol.sum() == 0:
                 continue
             pol /= pol.sum()
-            d = diff if turn == 1 else -diff
-            z = 1.0 if d > 0 else (-1.0 if d < 0 else 0.0)
-            v = 0.5 * z + 0.5 * math.tanh(d / 10.0)
+            if teacher:  # label.py: the teacher net's value for the player to move
+                v = float(t[4])
+            else:        # selfplay: final Blue-minus-Red score
+                diff = int(t[4])
+                d = diff if turn == 1 else -diff
+                z = 1.0 if d > 0 else (-1.0 if d < 0 else 0.0)
+                v = 0.5 * z + 0.5 * math.tanh(d / 10.0)
             groups.setdefault((w, h), []).append((planes(w, h, turn, last, t[5], t[6]), pol, v))
     return groups
 
@@ -143,24 +147,38 @@ def main():
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--teacher", action="store_true", help="data from label.py (teacher value)")
+    ap.add_argument("--threads", type=int, default=4, help="CPU threads (laptop: keep low)")
+    ap.add_argument("--amp", action="store_true", help="fp16 autocast on CUDA (about 2x faster)")
+    ap.add_argument("--ckpt", default=None, help="checkpoint file: saved every epoch, resumed if it exists")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a = ap.parse_args()
     rng = random.Random(1)
-    groups = load(a.data)
+    groups = load(a.data, a.teacher)
     # hold out a tenth for the report
     test = {k: v[::10] for k, v in groups.items()}
     train = {k: [x for i, x in enumerate(v) if i % 10] for k, v in groups.items()}
     print({k: len(v) for k, v in train.items()}, "positions for training")
+    torch.set_num_threads(a.threads)
     net = Net(a.filters, a.blocks).to(a.device)
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, a.epochs)
-    for ep in range(a.epochs):
+    start = 0
+    import os
+    if a.ckpt and os.path.exists(a.ckpt):
+        ck = torch.load(a.ckpt, map_location=a.device)
+        net.load_state_dict(ck["net"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
+        start = ck["epoch"]
+        print("resumed from epoch", start, flush=True)
+    scaler = torch.amp.GradScaler("cuda", enabled=a.amp and a.device.startswith("cuda"))
+    for ep in range(start, a.epochs):
         net.train(); tl = n = 0
         for x, p, v in batches(train, a.batch, rng):
             x, p, v = x.to(a.device), p.to(a.device), v.to(a.device)
-            lp, pv = net(x)
-            loss = -(p * F.log_softmax(lp, 1)).sum(1).mean() + F.mse_loss(pv, v)
-            opt.zero_grad(); loss.backward(); opt.step()
+            with torch.autocast("cuda", dtype=torch.float16, enabled=scaler.is_enabled()):
+                lp, pv = net(x)
+            loss = -(p * F.log_softmax(lp.float(), 1)).sum(1).mean() + F.mse_loss(pv.float(), v)
+            opt.zero_grad(); scaler.scale(loss).backward(); scaler.step(opt); scaler.update()
             tl += loss.item(); n += 1
         sched.step()
         net.eval(); el = [0, 0, 0]
@@ -171,6 +189,8 @@ def main():
                 el[0] += -(p * F.log_softmax(lp, 1)).sum(1).sum().item()
                 el[1] += ((pv - v) ** 2).sum().item()
                 el[2] += len(v)
+        if a.ckpt:
+            torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "epoch": ep + 1}, a.ckpt)
         print(f"epoch {ep + 1} train {tl / max(n, 1):.3f} test policy {el[0] / max(el[2], 1):.3f} value mse {el[1] / max(el[2], 1):.3f}", flush=True)
     export(net.cpu(), a.out)
     print("wrote", a.out)

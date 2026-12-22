@@ -19,6 +19,9 @@ int kd_play(int, int, int);
 int kd_next();
 int kd_search(int, int, float, unsigned);
 int kd_playouts();
+int kd_label();
+float kd_label_value();
+float kd_label_policy(int);
 const char* kd_error();
 }
 
@@ -55,6 +58,13 @@ int main() {
       else if (k == "time") ms = (int)v;
       else if (k == "seed") seed = (unsigned)v;
       ok("");
+    } else if (cmd == "label") {
+      // label: one net evaluation: "value p:prob p:prob ..." over points with prob >= 0.0005
+      if (kd_label() != 0) { bad(kd_error()); continue; }
+      std::ostringstream o;
+      o << kd_label_value();
+      for (int i = 0; i < w * h; i++) { float p = kd_label_policy(i); if (p >= 0.0005f) o << ' ' << i << ':' << p; }
+      ok(o.str());
     } else if (cmd == "bestmove") {
       int m = kd_search(visits, ms, 1.1f, seed);
       if (m == -2) bad(kd_error());
